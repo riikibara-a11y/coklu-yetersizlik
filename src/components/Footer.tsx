@@ -5,16 +5,16 @@ import { Logo } from "./Logo";
 /** Üç yetersizlik alanı birbirine yaklaşıp uzaklaşır; kesişimleri yeni bir renk doğurur. */
 function OverlapArt() {
   const circles = [
-    { cx: 92, cy: 78, c: "#6d84e3", label: "Görme", lx: 62, ly: 62, cls: "orbit-a" },
-    { cx: 148, cy: 78, c: "#f6b89c", label: "İşitme", lx: 178, ly: 62, cls: "orbit-b" },
-    { cx: 120, cy: 126, c: "#93d3be", label: "Hareket", lx: 120, ly: 166, cls: "orbit-c" },
+    { cx: 92, cy: 78, c: "#6d84e3", label: "Görme", lx: 72, ly: 66, cls: "orbit-a" },
+    { cx: 148, cy: 78, c: "#f6b89c", label: "İşitme", lx: 168, ly: 66, cls: "orbit-b" },
+    { cx: 120, cy: 126, c: "#93d3be", label: "Hareket", lx: 120, ly: 150, cls: "orbit-c" },
   ];
   return (
     <svg viewBox="0 0 240 190" className="h-auto w-full max-w-[16rem]" role="img" aria-label="Kesişen üç daire: görme, işitme ve hareket">
       {circles.map((c) => (
         <g key={c.label} className={c.cls}>
           <circle cx={c.cx} cy={c.cy} r="46" fill={c.c} opacity="0.75" style={{ mixBlendMode: "screen" }} />
-          <text x={c.lx} y={c.ly} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" opacity="0.95">
+          <text x={c.lx} y={c.ly} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="800" fill="#fff">
             {c.label}
           </text>
         </g>
