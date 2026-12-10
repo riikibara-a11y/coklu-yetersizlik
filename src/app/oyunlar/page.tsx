@@ -19,7 +19,9 @@ export default function OyunlarPage() {
                 className="group card flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-blue-400"
               >
                 <div className={`relative h-36 bg-gradient-to-br ${g.color} p-6 text-white`}>
-                  <span className="font-mono text-sm text-white/70">Oyun 0{i + 1}</span>
+                  <span className="text-sm font-bold text-white/75">
+                    Oyun 0{i + 1} · {g.genre}
+                  </span>
                   <p className="mt-2 font-display text-2xl font-extrabold">{g.title}</p>
                   <span
                     aria-hidden

@@ -10,15 +10,38 @@ export const navItems = [
 
 export const games = [
   {
-    slug: "birlesik-etki",
-    title: "Birleşik Etki Laboratuvarı",
-    short: "Yetersizlik kartlarını birleştir, ortaya çıkan yeni ihtiyaçları keşfet.",
+    slug: "okul-kosusu",
+    title: "Okul Koşusu",
+    genre: "Sonsuz koşu",
+    short: "Engellerden kaç, soru kartlarını topla, 100.000 puana ulaş.",
     color: "from-blue-500 to-navy-700",
   },
   {
-    slug: "mit-mi-gercek-mi",
-    title: "Mit mi, Gerçek mi?",
-    short: "Çoklu yetersizlikle ilgili yaygın inançları ayırt et.",
-    color: "from-blue-600 to-accent",
+    slug: "mit-avcisi",
+    title: "Mit Avcısı",
+    genre: "Nişancı",
+    short: "Dört yönden gelen yaratıkları vur; mitleri avla, gerçeklere dokunma.",
+    color: "from-accent to-navy-700",
+  },
+  {
+    slug: "destek-yilani",
+    title: "Destek Yılanı",
+    genre: "Yılan",
+    short: "Beş öğrenciye doğru destekleri topla, yanlışlardan kaçın.",
+    color: "from-mint to-blue-600",
+  },
+  {
+    slug: "engeli-kir",
+    title: "Engeli Kır",
+    genre: "Tuğla kırma",
+    short: "Ortamdaki engelleri kır, güçlendirmeleri topla, üç bölümü bitir.",
+    color: "from-peach to-accent",
+  },
+  {
+    slug: "birlesik-etki",
+    title: "Birleşik Etki Laboratuvarı",
+    genre: "Keşif",
+    short: "Yetersizlikleri birleştir, gerçek hayattan bir günün nasıl değiştiğini oku.",
+    color: "from-lavender to-blue-600",
   },
 ] as const;

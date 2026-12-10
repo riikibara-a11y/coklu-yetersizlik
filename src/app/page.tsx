@@ -146,7 +146,9 @@ export default function Home() {
                     href={`/oyunlar/${g.slug}`}
                     className={`group flex h-full flex-col rounded-2xl bg-gradient-to-br ${g.color} p-5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-white/40`}
                   >
-                    <span className="font-mono text-sm text-white/70">0{i + 1}</span>
+                    <span className="text-sm font-bold text-white/75">
+                      0{i + 1} · {g.genre}
+                    </span>
                     <span className="mt-2 text-lg font-extrabold leading-snug">{g.title}</span>
                     <span className="mt-2 flex-1 text-sm text-white/85">{g.short}</span>
                     <span className="mt-4 text-sm font-bold">Oyna →</span>

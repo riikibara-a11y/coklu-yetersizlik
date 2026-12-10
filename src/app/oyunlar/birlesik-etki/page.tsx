@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <GameShell
       slug="birlesik-etki"
-      howTo="İki ya da üç yetersizlik kartı seç. Tek başına işe yarayan desteklerin birlikte nasıl çakıştığını ve ortaya hangi yeni ihtiyaçların çıktığını gör."
+      howTo="İki ya da üç kart seç; kesişimde yaşayan bir çocuğun okuldaki bir anını oku."
     >
       <CombinedEffect />
     </GameShell>
