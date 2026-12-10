@@ -2,23 +2,39 @@
 
 /* ---------- Tasarım belirteçleri ---------- */
 @theme {
-  --color-navy-950: #06111f;
-  --color-navy-900: #0b1f3a;
-  --color-navy-800: #12355b;
-  --color-navy-700: #18467a;
-  --color-blue-600: #1e5aa8;
-  --color-blue-500: #2f7de1;
-  --color-blue-400: #5b9cf0;
-  --color-blue-300: #8fc1f5;
-  --color-blue-100: #dcebfc;
-  --color-blue-50: #eef5fd;
-  --color-ink: #0b1220;
-  --color-muted: #4a5a70;
-  --color-line: #d6e2f0;
-  --color-accent: #d7263d;
-  --color-accent-soft: #fde8eb;
-  --color-success: #13795b;
-  --color-success-soft: #e3f5ee;
+  /* Koyu yüzeyler: mürekkep mavisi / arduvaz */
+  --color-navy-950: #161b33;
+  --color-navy-900: #232a4d;
+  --color-navy-800: #343d68;
+  --color-navy-700: #4a5486;
+  /* Pastel mavi (periwinkle) */
+  --color-blue-600: #4c63c9;
+  --color-blue-500: #6d84e3;
+  --color-blue-400: #97a9ef;
+  --color-blue-300: #bcc8f6;
+  --color-blue-100: #e4e9fc;
+  --color-blue-50: #f2f4fe;
+  /* Uyumlu pastel yardımcı renkler */
+  --color-peach: #f6b89c;
+  --color-peach-soft: #fdeee6;
+  --color-mint: #93d3be;
+  --color-mint-soft: #e5f5ef;
+  --color-lavender: #c3b4ef;
+  --color-lavender-soft: #f0ecfc;
+  --color-butter: #f4d985;
+  /* Anlamsal belirteçler (koyu temada değişir) */
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-tint: #f2f4fe;
+  --color-heading: #232a4d;
+  --color-brand: #4c63c9;
+  --color-ink: #1d2236;
+  --color-muted: #5a6180;
+  --color-line: #dfe3f3;
+  --color-accent: #e0566a;
+  --color-accent-soft: #fdebee;
+  --color-success: #2b8a6c;
+  --color-success-soft: #e5f5ef;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
@@ -47,8 +63,9 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-page);
   color: var(--color-ink);
+  transition: background-color 0.3s ease, color 0.3s ease;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -70,23 +87,31 @@ h1, h2, h3, h4 {
   border-radius: 6px;
 }
 
-/* ---------- Erişilebilirlik ayarları ---------- */
-html[data-font="readable"] {
-  --font-body: var(--font-readable);
-  --font-heading: var(--font-readable);
+/* ---------- Koyu tema ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #12152a;
+  --color-surface: #1b1f38;
+  --color-tint: #232848;
+  --color-heading: #eef0ff;
+  --color-brand: #a9b8f5;
+  --color-ink: #dde1f3;
+  --color-muted: #a3a9c8;
+  --color-line: #30365c;
+  --color-accent-soft: #3b2232;
+  --color-success-soft: #173a33;
+  --color-peach-soft: #3a2a2a;
+  --color-mint-soft: #17352f;
+  --color-lavender-soft: #2a2648;
 }
-
-html[data-contrast="high"] {
-  --color-muted: #1b2533;
-  --color-line: #0b1220;
-  --color-blue-500: #0d4ea6;
-  --color-blue-600: #0a3f87;
+html[data-theme="dark"] .surface-dark {
+  background:
+    radial-gradient(900px 420px at 8% -10%, rgba(109, 132, 227, 0.28), transparent 60%),
+    radial-gradient(700px 360px at 105% 0%, rgba(246, 184, 156, 0.14), transparent 60%),
+    linear-gradient(180deg, #0e1124, #0a0c1b);
 }
-html[data-contrast="high"] body {
-  background: #fff;
-}
-html[data-contrast="high"] .surface-dark {
-  background: #000 !important;
+html[data-theme="dark"] .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.6);
 }
 
 html[data-motion="reduce"] *,
@@ -119,6 +144,43 @@ html[data-motion="reduce"] .train-move {
   transform: translateX(380px);
 }
 
+/* ---------- Sayfa geçişi: boya sıçraması ---------- */
+.splat-blob {
+  transform: scale(0);
+  animation: splat-grow 0.55s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes splat-grow {
+  from { transform: scale(0) rotate(var(--r0)); }
+  to { transform: scale(var(--s)) rotate(var(--r1)); }
+}
+.splat-drop {
+  transform: scale(0);
+  animation: splat-drop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+@keyframes splat-drop {
+  0% { transform: translate(0, 0) scale(0); }
+  60% { transform: translate(calc(var(--dx) * 0.85), calc(var(--dy) * 0.85)) scale(1.25); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+
+/* ---------- Alt bilgi animasyonu ---------- */
+.orbit-a, .orbit-b, .orbit-c {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.orbit-a { animation: orbit-a 7s ease-in-out infinite; }
+.orbit-b { animation: orbit-b 7s ease-in-out infinite; }
+.orbit-c { animation: orbit-c 7s ease-in-out infinite; }
+@keyframes orbit-a { 0%, 100% { transform: translate(-14px, -8px); } 50% { transform: translate(4px, 4px) scale(1.04); } }
+@keyframes orbit-b { 0%, 100% { transform: translate(14px, -8px); } 50% { transform: translate(-4px, 4px) scale(1.04); } }
+@keyframes orbit-c { 0%, 100% { transform: translate(0, 14px); } 50% { transform: translate(0, -6px) scale(1.04); } }
+.pulse-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse-dot 7s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%, 30%, 100% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.6); opacity: 1; } 65% { transform: scale(1); opacity: 0.8; } }
+
 /* ---------- Yardımcılar ---------- */
 .container-page {
   width: 100%;
@@ -137,17 +199,18 @@ html[data-motion="reduce"] .train-move {
 
 .surface-dark {
   background:
-    radial-gradient(1200px 500px at 10% -10%, rgba(47, 125, 225, 0.35), transparent 60%),
-    radial-gradient(900px 400px at 110% 10%, rgba(143, 193, 245, 0.18), transparent 60%),
+    radial-gradient(1100px 480px at 8% -12%, rgba(109, 132, 227, 0.42), transparent 60%),
+    radial-gradient(800px 380px at 108% 0%, rgba(246, 184, 156, 0.22), transparent 60%),
+    radial-gradient(700px 300px at 50% 130%, rgba(195, 180, 239, 0.2), transparent 60%),
     linear-gradient(180deg, var(--color-navy-900), var(--color-navy-950));
   color: #fff;
 }
 
 .card {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 1.25rem;
-  box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04), 0 8px 24px -12px rgba(11, 31, 58, 0.12);
+  box-shadow: 0 1px 2px rgba(35, 42, 77, 0.04), 0 8px 24px -12px rgba(35, 42, 77, 0.14);
 }
 
 .chip {

@@ -3,52 +3,52 @@
 import { MotionConfig } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-export type A11ySettings = {
+export type SiteSettings = {
   fontScale: 1 | 1.15 | 1.3;
-  readableFont: boolean;
-  highContrast: boolean;
+  theme: "light" | "dark";
   reduceMotion: boolean;
 };
 
-const defaults: A11ySettings = {
+const defaults: SiteSettings = {
   fontScale: 1,
-  readableFont: false,
-  highContrast: false,
+  theme: "light",
   reduceMotion: false,
 };
 
-const STORAGE_KEY = "cy-a11y";
+export const STORAGE_KEY = "cy-settings";
+
+/** Sayfa boyanmadan önce temayı uygular (beyaz parlama olmasın diye). */
+export const themeBootScript = `try{var s=JSON.parse(localStorage.getItem("${STORAGE_KEY}")||"{}");var d=document.documentElement;if(s.theme==="dark")d.dataset.theme="dark";if(s.fontScale)d.style.setProperty("--font-scale",s.fontScale);if(s.reduceMotion)d.dataset.motion="reduce";}catch(e){}`;
 
 type Ctx = {
-  settings: A11ySettings;
-  update: (patch: Partial<A11ySettings>) => void;
+  settings: SiteSettings;
+  update: (patch: Partial<SiteSettings>) => void;
   reset: () => void;
 };
 
-const A11yContext = createContext<Ctx | null>(null);
+const SettingsContext = createContext<Ctx | null>(null);
 
-export function useA11y() {
-  const ctx = useContext(A11yContext);
-  if (!ctx) throw new Error("useA11y must be used inside A11yProvider");
+export function useSettings() {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error("useSettings must be used inside A11yProvider");
   return ctx;
 }
 
-function apply(s: A11ySettings) {
+function apply(s: SiteSettings) {
   const root = document.documentElement;
   root.style.setProperty("--font-scale", String(s.fontScale));
-  root.dataset.font = s.readableFont ? "readable" : "default";
-  root.dataset.contrast = s.highContrast ? "high" : "default";
+  root.dataset.theme = s.theme;
   root.dataset.motion = s.reduceMotion ? "reduce" : "default";
 }
 
 export function A11yProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<A11ySettings>(defaults);
+  const [settings, setSettings] = useState<SiteSettings>(defaults);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = { ...defaults, ...JSON.parse(raw) } as A11ySettings;
+        const parsed = { ...defaults, ...JSON.parse(raw) } as SiteSettings;
         // eslint-disable-next-line react-hooks/set-state-in-effect -- tarayıcı deposundan tek seferlik okuma
         setSettings(parsed);
         apply(parsed);
@@ -58,7 +58,7 @@ export function A11yProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const update = useCallback((patch: Partial<A11ySettings>) => {
+  const update = useCallback((patch: Partial<SiteSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       apply(next);
@@ -78,8 +78,8 @@ export function A11yProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <A11yContext.Provider value={{ settings, update, reset }}>
+    <SettingsContext.Provider value={{ settings, update, reset }}>
       <MotionConfig reducedMotion={settings.reduceMotion ? "always" : "user"}>{children}</MotionConfig>
-    </A11yContext.Provider>
+    </SettingsContext.Provider>
   );
 }

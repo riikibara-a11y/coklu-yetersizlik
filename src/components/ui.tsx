@@ -1,32 +1,5 @@
 import Link from "next/link";
-import { sourceById } from "@/data/sources";
 import { Reveal } from "./Reveal";
-
-/** Metin içi APA atfı: (MEB, 2024; Kizir ve Çifci Tekinarslan, 2018) */
-export function Cite({ ids, page }: { ids: string[]; page?: string }) {
-  return (
-    <span className="whitespace-normal text-muted">
-      (
-      {ids.map((id, i) => {
-        const s = sourceById[id];
-        if (!s) return null;
-        return (
-          <span key={id}>
-            {i > 0 && "; "}
-            <Link
-              href={`/kaynakca#${id}`}
-              className="underline decoration-blue-300 decoration-2 underline-offset-2 hover:text-blue-600 hover:decoration-blue-600"
-            >
-              {s.short}
-              {page && i === ids.length - 1 ? `, ${page}` : ""}
-            </Link>
-          </span>
-        );
-      })}
-      )
-    </span>
-  );
-}
 
 export function PageHero({
   eyebrow,
@@ -58,8 +31,8 @@ export function SectionTitle({ id, kicker, title, children }: { id?: string; kic
   return (
     <Reveal>
       <div id={id} className="scroll-mt-24">
-        {kicker && <p className="text-sm font-bold uppercase tracking-[0.14em] text-blue-600">{kicker}</p>}
-        <h2 className="mt-2 text-3xl font-extrabold text-navy-900 sm:text-4xl">{title}</h2>
+        {kicker && <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand">{kicker}</p>}
+        <h2 className="mt-2 text-3xl font-extrabold text-heading sm:text-4xl">{title}</h2>
         {children && <div className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{children}</div>}
       </div>
     </Reveal>
@@ -76,13 +49,13 @@ export function Callout({
   children: React.ReactNode;
 }) {
   const styles = {
-    info: "border-blue-500 bg-blue-50",
+    info: "border-blue-500 bg-tint",
     warn: "border-accent bg-accent-soft",
     success: "border-success bg-success-soft",
   }[tone];
   return (
     <aside className={`rounded-2xl border-l-4 p-5 ${styles}`}>
-      <p className="font-bold text-navy-900">{title}</p>
+      <p className="font-bold text-heading">{title}</p>
       <div className="mt-1.5 leading-relaxed text-ink">{children}</div>
     </aside>
   );
@@ -95,7 +68,7 @@ export function OnThisPage({ items }: { items: { id: string; label: string }[] }
       <ol className="mt-3 space-y-1.5 text-sm">
         {items.map((it, i) => (
           <li key={it.id}>
-            <a href={`#${it.id}`} className="flex gap-2 rounded-lg px-2 py-1 text-navy-800 hover:bg-blue-50">
+            <a href={`#${it.id}`} className="flex gap-2 rounded-lg px-2 py-1 text-heading hover:bg-tint">
               <span className="font-mono text-blue-500">{String(i + 1).padStart(2, "0")}</span>
               {it.label}
             </a>
@@ -114,8 +87,8 @@ export function NextPage({ href, label, desc }: { href: string; label: string; d
         className="group card mt-16 flex items-center justify-between gap-6 p-6 transition hover:-translate-y-0.5 hover:border-blue-400"
       >
         <span>
-          <span className="text-sm font-semibold text-blue-600">Sıradaki bölüm</span>
-          <span className="mt-1 block text-2xl font-extrabold text-navy-900">{label}</span>
+          <span className="text-sm font-semibold text-brand">Sıradaki bölüm</span>
+          <span className="mt-1 block text-2xl font-extrabold text-heading">{label}</span>
           <span className="mt-1 block text-muted">{desc}</span>
         </span>
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-navy-900 text-xl text-white transition group-hover:translate-x-1">

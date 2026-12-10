@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { navItems } from "@/data/nav";
-import { A11yButton } from "./A11yPanel";
+import { SettingsButton } from "./A11yPanel";
 import { Logo } from "./Logo";
 
 export function Header() {
@@ -37,10 +37,7 @@ export function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 font-display text-white" aria-label="Çoklu Yetersizlik – ana sayfa">
           <Logo className="size-9" />
-          <span className="leading-tight">
-            <span className="block text-[0.95rem] font-extrabold tracking-tight">Çoklu Yetersizlik</span>
-            <span className="block text-[0.7rem] font-medium text-blue-300">Anla · Destekle · Kapsa</span>
-          </span>
+          <span className="text-[1.05rem] font-extrabold tracking-tight">Çoklu Yetersizlik</span>
         </Link>
 
         <nav aria-label="Ana menü" className="hidden xl:block">
@@ -72,7 +69,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <A11yButton />
+          <SettingsButton />
           <button
             type="button"
             className="rounded-full p-2 text-white hover:bg-white/10 xl:hidden"

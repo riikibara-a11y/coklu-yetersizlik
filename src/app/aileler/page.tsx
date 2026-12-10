@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { Callout, Cite, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
+import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
 import { sourceById } from "@/data/sources";
 
 export const metadata: Metadata = { title: "Aileler" };
@@ -39,7 +39,7 @@ export default function AilelerPage() {
       <PageHero
         eyebrow="Bölüm 4"
         title="Aileler"
-        lead="Çoklu yetersizliği olan bir çocuğun en sürekli öğretmeni ailesidir. Bu bölüm ailelerin deneyimlerini, okulla iş birliğini ve MEB’in ailelere yönelik rehberlerini ele alıyor."
+        lead="Çoklu yetersizliği olan bir çocuğun en sürekli öğretmeni ailesidir."
       />
 
       <div className="container-page mt-16 grid gap-12 lg:grid-cols-[1fr_16rem]">
@@ -48,12 +48,12 @@ export default function AilelerPage() {
             <SectionTitle id="deneyim" kicker="Araştırmalar ne diyor?" title="Ailelerin deneyimi">
               Bakımın en büyük yükü çoğu zaman birincil bakıcı olan annelere düşer. Ağır ve çoklu yetersizliği olan çocuğu bulunan beş
               anneyle yapılan nitel bir çalışmada anneler aşağıdaki alanlarda sorun yaşadıklarını anlattı; kendilerini yalnız ve güçsüz
-              hisseden annelerin baş etme yollarının oldukça sınırlı olduğu görüldü <Cite ids={["kizir2018"]} />.
+              hisseden annelerin baş etme yollarının oldukça sınırlı olduğu görüldü.
             </SectionTitle>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {challenges.map((c, i) => (
                 <Reveal key={c.t} delay={(i % 3) * 0.07} className="card p-6">
-                  <p className="text-lg font-extrabold text-navy-900">{c.t}</p>
+                  <p className="text-lg font-extrabold text-heading">{c.t}</p>
                   <p className="mt-2 leading-relaxed text-muted">{c.d}</p>
                 </Reveal>
               ))}
@@ -61,7 +61,7 @@ export default function AilelerPage() {
             <Reveal className="mt-6">
               <Callout tone="warn" title="Tek yetersizliğe göre seçilen kurum yetmeyebilir">
                 MEB’in görme yetersizliği aile rehberi, ek yetersizliği olan çocuklar için bütün yetersizlik alanlarında programı bulunan
-                kurumların seçilmesini önerir; aksi hâlde bazı alanlardaki çalışmalar eksik kalır <Cite ids={["meb2025c"]} />.
+                kurumların seçilmesini önerir; aksi hâlde bazı alanlardaki çalışmalar eksik kalır.
               </Callout>
             </Reveal>
           </section>
@@ -69,9 +69,8 @@ export default function AilelerPage() {
           <section>
             <SectionTitle id="isbirligi" kicker="Ortak dil" title="Okul-aile iş birliği">
               Çoklu yetersizlikte aile, ekibin vazgeçilmez üyesidir. Aile görüşmesi öğretmenlerin en sık başvurduğu değerlendirme
-              yöntemlerinden biridir; ama aileyle iş birliği eksikliği de en sık bildirilen sorunlar arasındadır{" "}
-              <Cite ids={["isitan2023"]} />. Ailelerin eğitim ekibiyle düzenli buluşup çocuğun ilerlemesini birlikte değerlendirmesi
-              önerilir <Cite ids={["cpir"]} />.
+              yöntemlerinden biridir; ama aileyle iş birliği eksikliği de en sık bildirilen sorunlar arasındadır. Ailelerin eğitim ekibiyle düzenli buluşup çocuğun ilerlemesini birlikte değerlendirmesi
+              önerilir.
             </SectionTitle>
             <Reveal className="mt-8">
               <ol className="grid gap-0 overflow-hidden rounded-3xl ring-1 ring-line md:grid-cols-4">
@@ -81,16 +80,15 @@ export default function AilelerPage() {
                   { t: "Evde sürdür", d: "Okulda öğretilen beceriler evde de çalışılır." },
                   { t: "Birlikte izle", d: "İlerleme düzenli olarak okul ve aile arasında konuşulur." },
                 ].map((x, i) => (
-                  <li key={x.t} className={`p-6 ${i % 2 ? "bg-blue-50" : "bg-white"}`}>
+                  <li key={x.t} className={`p-6 ${i % 2 ? "bg-tint" : "bg-surface"}`}>
                     <p className="font-mono text-sm text-blue-500">0{i + 1}</p>
-                    <p className="mt-1 text-lg font-extrabold text-navy-900">{x.t}</p>
+                    <p className="mt-1 text-lg font-extrabold text-heading">{x.t}</p>
                     <p className="mt-1 text-sm leading-relaxed">{x.d}</p>
                   </li>
                 ))}
               </ol>
               <p className="mt-3 text-sm text-muted">
-                BEP geliştirme biriminin üyeleri ve aile katılımı Özel Eğitim Hizmetleri Yönetmeliği’nde tanımlanır{" "}
-                <Cite ids={["oehy2018"]} />.
+                BEP geliştirme biriminin üyeleri ve aile katılımı Özel Eğitim Hizmetleri Yönetmeliği’nde tanımlanır.
               </p>
             </Reveal>
           </section>
@@ -98,11 +96,11 @@ export default function AilelerPage() {
           <section>
             <SectionTitle id="evde" kicker="Pratik öneriler" title="Evde yapılabilecekler">
               Aşağıdaki öneriler sitedeki kaynaklarda öne çıkan ilkelerden derlenmiştir (işlevsel beceriler, seçim yapma, tutarlı iletişim,
-              sağlık planı) <Cite ids={["meb2024", "harding2011"]} />.
+              sağlık planı).
             </SectionTitle>
             <ul className="mt-8 grid gap-3 md:grid-cols-2">
               {homeTips.map((t, i) => (
-                <Reveal as="li" key={t} delay={(i % 2) * 0.06} className="flex gap-4 rounded-2xl bg-white p-5 ring-1 ring-line">
+                <Reveal as="li" key={t} delay={(i % 2) * 0.06} className="flex gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success-soft font-bold text-success">✓</span>
                   <span className="leading-relaxed">{t}</span>
                 </Reveal>
@@ -126,10 +124,10 @@ export default function AilelerPage() {
                       rel="noopener noreferrer"
                       className="group card flex h-full flex-col p-6 transition hover:-translate-y-1 hover:border-blue-400"
                     >
-                      <span className="chip w-fit bg-blue-50 text-blue-600">PDF · MEB</span>
-                      <span className="mt-3 flex-1 font-extrabold leading-snug text-navy-900">{s.italic}</span>
+                      <span className="chip w-fit bg-tint text-brand">PDF · MEB</span>
+                      <span className="mt-3 flex-1 font-extrabold leading-snug text-heading">{s.italic}</span>
                       <span className="mt-3 text-sm text-muted">{s.note}</span>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-blue-600">
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand">
                         Kitapçığı aç <ExternalLink className="size-4" aria-hidden />
                         <span className="sr-only">(yeni sekmede açılır)</span>
                       </span>

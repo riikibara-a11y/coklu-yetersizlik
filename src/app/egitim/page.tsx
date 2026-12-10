@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { Callout, Cite, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
+import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Eğitim ve Destek" };
 
@@ -37,7 +37,7 @@ export default function EgitimPage() {
       <PageHero
         eyebrow="Bölüm 3"
         title="Eğitim ve destek"
-        lead="Çoklu yetersizliği olan bireyler yoğun, tutarlı ve sürekli desteğe ihtiyaç duyar. Bu bölüm, tanılamadan sınıftaki öğretime kadar sürecin her adımını kaynaklara dayanarak özetliyor."
+        lead="Çoklu yetersizliği olan bireyler yoğun, tutarlı ve sürekli desteğe ihtiyaç duyar."
       />
 
       <div className="container-page mt-16 grid gap-12 lg:grid-cols-[1fr_16rem]">
@@ -45,14 +45,14 @@ export default function EgitimPage() {
           {/* TANILAMA */}
           <section>
             <SectionTitle id="tanilama" kicker="Adım adım" title="Tanılama ve değerlendirme">
-              Çoklu yetersizliğin tanılanması çok disiplinli bir yaklaşım ve uzman iş birliği gerektirir <Cite ids={["meb2024"]} />. Karar
-              verilirken yetersizliklerin tek tek değil, birlikte öğrenmeyi nasıl etkilediğine bakılır <Cite ids={["cpir"]} />.
+              Çoklu yetersizliğin tanılanması çok disiplinli bir yaklaşım ve uzman iş birliği gerektirir. Karar
+              verilirken yetersizliklerin tek tek değil, birlikte öğrenmeyi nasıl etkilediğine bakılır.
             </SectionTitle>
             <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {steps.map((s, i) => (
                 <Reveal as="li" key={s.t} delay={i * 0.05} className="card relative p-5">
                   <span className="font-mono text-sm font-bold text-blue-500">Adım {i + 1}</span>
-                  <p className="mt-1 text-lg font-extrabold text-navy-900">{s.t}</p>
+                  <p className="mt-1 text-lg font-extrabold text-heading">{s.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{s.d}</p>
                 </Reveal>
               ))}
@@ -62,30 +62,30 @@ export default function EgitimPage() {
                 <Callout tone="warn" title="Standart testlerin sınırı">
                   Standart testlerin norm gruplarında ağır ve çoklu yetersizliği olan bireyler yer almaz; testler belirli süre ve kurallarla
                   uygulanır. Öğrencinin düşük performansının duyu kaybından mı yoksa fiziksel yetersizlikten mi kaynaklandığı
-                  anlaşılamadığında sonuçlar doğru yorumlanamaz <Cite ids={["meb2025b"]} />.
+                  anlaşılamadığında sonuçlar doğru yorumlanamaz.
                 </Callout>
               </Reveal>
               <Reveal delay={0.08}>
                 <Callout title="Türkiye’de RAM süreci">
                   Antalya’daki üç RAM’da yapılan bir çalışma, ağır ve çoklu yetersizliği olan bireylerin değerlendirme sürecinin bütün
                   aşamalarında sorun yaşandığını gösterdi. Öneriler: RAM öğretmenlerine uygulamalı eğitim, bu gruba özgü değerlendirme
-                  prosedürü ve ölçme araçları <Cite ids={["yurekli2022"]} />.
+                  prosedürü ve ölçme araçları.
                 </Callout>
               </Reveal>
             </div>
             <Reveal className="card mt-6 p-6">
-              <p className="font-extrabold text-navy-900">Sınıfta en sık kullanılan değerlendirme yöntemleri</p>
+              <p className="font-extrabold text-heading">Sınıfta en sık kullanılan değerlendirme yöntemleri</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {["Aile görüşmesi", "Öğrenci gözlemi", "Kaba değerlendirme araçları", "Önceki kurumdan bilgi", "Portfolyo"].map((x) => (
-                  <li key={x} className="chip bg-blue-50 text-navy-800">
+                  <li key={x} className="chip bg-tint text-heading">
                     {x}
                   </li>
                 ))}
               </ul>
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 Öğretmenlerin en çok yaşadığı sorunlar: uzman ve aileyle iş birliği eksikliği, çocuğun fiziksel olarak hazır olmaması,
-                materyal yetersizliği ve okulda uzman bulunmaması <Cite ids={["isitan2023"]} />. Değerlendirmenin sık ve öğretim sırasında
-                yapılması, bu öğrencilerde ilerlemenin daha net görülmesini sağlar <Cite ids={["meb2025b"]} />.
+                materyal yetersizliği ve okulda uzman bulunmaması. Değerlendirmenin sık ve öğretim sırasında
+                yapılması, bu öğrencilerde ilerlemenin daha net görülmesini sağlar.
               </p>
             </Reveal>
           </section>
@@ -113,11 +113,8 @@ export default function EgitimPage() {
               ].map((x, i) => (
                 <Reveal key={x.t} delay={i * 0.07} className="card flex flex-col p-6">
                   <p className="chip w-fit bg-navy-900 text-white">{x.c}</p>
-                  <p className="mt-3 text-lg font-extrabold text-navy-900">{x.t}</p>
+                  <p className="mt-3 text-lg font-extrabold text-heading">{x.t}</p>
                   <p className="mt-2 flex-1 text-sm leading-relaxed">{x.d}</p>
-                  <p className="mt-3 text-xs">
-                    <Cite ids={["oehy2018"]} />
-                  </p>
                 </Reveal>
               ))}
             </div>
@@ -129,20 +126,20 @@ export default function EgitimPage() {
                   { v: "%39", l: "alternatif belgeyle mezun oluyor (tüm gruplar içinde en yüksek)" },
                 ].map((x) => (
                   <div key={x.v} className="border-line p-6 md:border-r last:border-r-0">
-                    <p className="font-display text-4xl font-extrabold text-blue-600">{x.v}</p>
+                    <p className="font-display text-4xl font-extrabold text-brand">{x.v}</p>
                     <p className="mt-2 text-sm leading-relaxed">{x.l}</p>
                   </div>
                 ))}
               </div>
-              <p className="border-t border-line bg-blue-50 px-6 py-3 text-sm">
-                ABD’de çoklu yetersizliği olan öğrenciler, 2021–23 verileri <Cite ids={["nces2024"]} />
+              <p className="border-t border-line bg-tint px-6 py-3 text-sm">
+                ABD’de çoklu yetersizliği olan öğrenciler, 2021–23 verileri
               </p>
             </Reveal>
             <p className="mt-6 leading-relaxed">
               MEB (2024), öğrencilerin öğrendikleri becerileri akranlarıyla birlikte sergileyebilmeleri için kaynaştırma/bütünleştirme
-              uygulamalarının sürdürülmesi gerektiğini vurgular <Cite ids={["meb2024"]} />. Ek yetersizliği olan çocuklar için aileye
+              uygulamalarının sürdürülmesi gerektiğini vurgular. Ek yetersizliği olan çocuklar için aileye
               önerilen ise bütün yetersizlik alanlarında programı bulunan kurumları seçmektir; aksi hâlde bazı alanlardaki çalışmalar eksik
-              kalır <Cite ids={["meb2025c"]} />.
+              kalır.
             </p>
           </section>
 
@@ -150,7 +147,7 @@ export default function EgitimPage() {
           <section>
             <SectionTitle id="bep" kicker="Kişiye özel plan" title="Bireyselleştirilmiş Eğitim Programı (BEP)">
               BEP; bireyin gelişim özellikleri, eğitim ihtiyaçları ve performansı doğrultusunda hazırlanan, destek eğitim hizmetlerini de
-              içeren özel eğitim programıdır <Cite ids={["oehy2018"]} />.
+              içeren özel eğitim programıdır.
             </SectionTitle>
             <Reveal className="mt-6">
               <div className="surface-dark rounded-3xl p-8">
@@ -159,18 +156,15 @@ export default function EgitimPage() {
                   Bedensel yetersizliği olan bireyin zihinsel, görme, işitme gibi başka bir yetersizliği de varsa, o ek yetersizlik alanının
                   programındaki modüllerden uygun hedefler seçilerek bireyin eğitim programına eklenmelidir.
                 </p>
-                <p className="mt-3 text-sm text-blue-100/80">
-                  <Cite ids={["meb2021"]} page="s. 25" />
-                </p>
               </div>
             </Reveal>
             <p className="mt-6 leading-relaxed">
               Yani MEB’in çoklu yetersizliğe ayrılmış bir destek eğitim programı yoktur; çoklu yetersizlikte BEP, tek yetersizliğe göre
               hazırlanmış programlardan hedefler birleştirilerek, ekip çalışmasıyla oluşturulur. BEP işlevsel becerileri, iletişimi, öz
-              bakımı, hareketi ve sağlık gereksinimlerini birlikte ele almalıdır <Cite ids={["meb2024", "cpir"]} />.
+              bakımı, hareketi ve sağlık gereksinimlerini birlikte ele almalıdır.
             </p>
             <Reveal className="mt-6">
-              <Link href="/oyunlar/bep-ustasi" className="inline-flex items-center gap-2 font-bold text-blue-600 hover:underline">
+              <Link href="/oyunlar/bep-ustasi" className="inline-flex items-center gap-2 font-bold text-brand hover:underline">
                 BEP Ustası oyununda bir BEP hazırla <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Reveal>
@@ -203,9 +197,9 @@ export default function EgitimPage() {
                 },
               ].map((x, i) => (
                 <Reveal key={x.t} delay={(i % 2) * 0.07} className="card p-6">
-                  <p className="text-lg font-extrabold text-navy-900">{x.t}</p>
+                  <p className="text-lg font-extrabold text-heading">{x.t}</p>
                   <p className="mt-2 leading-relaxed">
-                    {x.d} <Cite ids={x.c} />
+                    {x.d}
                   </p>
                 </Reveal>
               ))}
@@ -213,9 +207,8 @@ export default function EgitimPage() {
             <Reveal className="mt-6">
               <Callout tone="success" title="Matematik örneği">
                 2005–2017 araştırmalarını inceleyen bir sistematik derleme, somut temsiller, demirlenmiş (anchored) öğretim ve öğretim
-                teknolojisinin umut verici olduğunu bildirdi <Cite ids={["bowman2019"]} />. Türkçe bir derleme de manipülatifleri, görsel
-                temsilleri, şema temelli strateji öğretimini, sabit bekleme süreli öğretimi ve eş zamanlı ipucuyla öğretimi etkili buldu{" "}
-                <Cite ids={["altindag2023"]} />.
+                teknolojisinin umut verici olduğunu bildirdi. Türkçe bir derleme de manipülatifleri, görsel
+                temsilleri, şema temelli strateji öğretimini, sabit bekleme süreli öğretimi ve eş zamanlı ipucuyla öğretimi etkili buldu.
               </Callout>
             </Reveal>
           </section>
@@ -224,7 +217,7 @@ export default function EgitimPage() {
           <section>
             <SectionTitle id="aac" kicker="İletişim" title="AAC ve yardımcı teknoloji">
               Konuşarak iletişim kuramayan öğrenciler için alternatif ve destekleyici iletişim (AAC) teknikleri kullanılabilir. İletişim
-              becerilerinin artması öz saygıyı ve sosyal kabulü artırır, problem davranışları azaltır <Cite ids={["meb2024"]} />.
+              becerilerinin artması öz saygıyı ve sosyal kabulü artırır, problem davranışları azaltır.
             </SectionTitle>
             <Reveal className="mt-8">
               <div className="grid gap-0 overflow-hidden rounded-3xl ring-1 ring-line md:grid-cols-4">
@@ -232,7 +225,7 @@ export default function EgitimPage() {
                   <div
                     key={l.t}
                     className="p-6"
-                    style={{ background: ["#eef5fd", "#dcebfc", "#8fc1f5", "#1e5aa8"][i], color: i === 3 ? "#fff" : undefined }}
+                    style={{ background: ["#f2f4fe", "#e4e9fc", "#bcc8f6", "#4c63c9"][i], color: i === 3 ? "#fff" : undefined }}
                   >
                     <p className="font-mono text-sm opacity-70">0{i + 1}</p>
                     <p className="mt-1 text-lg font-extrabold">{l.t}</p>
@@ -245,13 +238,13 @@ export default function EgitimPage() {
               </p>
             </Reveal>
             <Reveal className="card mt-6 p-6">
-              <p className="text-lg font-extrabold text-navy-900">Araştırmadan bir örnek</p>
+              <p className="text-lg font-extrabold text-heading">Araştırmadan bir örnek</p>
               <p className="mt-2 leading-relaxed">
                 Ağır ve çoklu öğrenme yetersizliği olan altı yaşındaki iki çocukla yapılan bir çalışmada nesne referansları, jestler ve
                 işaretlerden oluşan bir AAC planı uygulandı ve her iki çocuğun iletişim becerileri gelişti. Başarının anahtarları: çocuğun
-                alıcı dil düzeyini anlamak ve ekip üyelerinin uzlaştığı tutarlı bir yaklaşım <Cite ids={["harding2011"]} />.
+                alıcı dil düzeyini anlamak ve ekip üyelerinin uzlaştığı tutarlı bir yaklaşım.
               </p>
-              <Link href="/oyunlar/denizin-sesi" className="mt-4 inline-flex items-center gap-2 font-bold text-blue-600 hover:underline">
+              <Link href="/oyunlar/denizin-sesi" className="mt-4 inline-flex items-center gap-2 font-bold text-brand hover:underline">
                 Deniz’in Sesi oyununda AAC’yi dene <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Reveal>
@@ -261,28 +254,28 @@ export default function EgitimPage() {
           <section>
             <SectionTitle id="destek" kicker="Ekip" title="Destek hizmetleri ve öğretmenler">
               Çoklu yetersizliği olan bireyler için iyi yetiştirilmiş eğitimciler, ilişkili hizmetler (fizyoterapi, dil ve konuşma terapisi,
-              sağlık hizmetleri) ve yoğun, tutarlı, sürekli eğitim gereklidir <Cite ids={["meb2024"]} />.
+              sağlık hizmetleri) ve yoğun, tutarlı, sürekli eğitim gereklidir.
             </SectionTitle>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               <Reveal className="card p-6">
-                <p className="font-extrabold text-navy-900">Uzaktan eğitim</p>
+                <p className="font-extrabold text-heading">Uzaktan eğitim</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   Görme ve çoklu yetersizliği olan öğrencilerle çalışan öğretmenler; yetersizlik düzeyi, internete erişim ve teknoloji
-                  kullanımında olumsuz deneyimler bildirdi, aile desteğiyle uyarlamalar yaptı <Cite ids={["toret2025"]} />.
+                  kullanımında olumsuz deneyimler bildirdi, aile desteğiyle uyarlamalar yaptı.
                 </p>
               </Reveal>
               <Reveal delay={0.07} className="card p-6">
-                <p className="font-extrabold text-navy-900">Öğretmen adayları</p>
+                <p className="font-extrabold text-heading">Öğretmen adayları</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   Bu öğrencilerle yapılan öğretmenlik uygulaması adayların algılarını olumlu yönde değiştirdi; adaylar kuramsal derslerin
-                  uygulamayla desteklenmesi gerektiğini belirtti <Cite ids={["demiryurek2023"]} />.
+                  uygulamayla desteklenmesi gerektiğini belirtti.
                 </p>
               </Reveal>
               <Reveal delay={0.14} className="card p-6">
-                <p className="font-extrabold text-navy-900">Öğretmen algıları</p>
+                <p className="font-extrabold text-heading">Öğretmen algıları</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   218 özel eğitim öğretmeninin metaforları “yoğun ilgi ve destek gereksinimi”, “bireysel farklılık” ve “eşsiz ve biriciklik”
-                  gibi kategorilerde toplandı <Cite ids={["sardohan2022"]} />.
+                  gibi kategorilerde toplandı.
                 </p>
               </Reveal>
             </div>

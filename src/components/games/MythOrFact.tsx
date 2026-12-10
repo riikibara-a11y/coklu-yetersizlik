@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { Cite } from "@/components/ui";
 
 type Item = { text: string; fact: boolean; why: string; cite: string[] };
 
@@ -129,8 +128,8 @@ export function MythOrFact() {
         {!finished ? (
           <motion.div key={i} initial={{ opacity: 0, rotateX: -12, y: 20 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}>
             <div className="card mt-6 p-8 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Bu ifade…</p>
-              <p className="mt-4 font-display text-2xl font-bold leading-snug text-navy-900 sm:text-3xl">“{item.text}”</p>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Bu ifade…</p>
+              <p className="mt-4 font-display text-2xl font-bold leading-snug text-heading sm:text-3xl">“{item.text}”</p>
               <div className="mt-8 grid grid-cols-2 gap-3">
                 {[
                   { v: false, label: "Mit", sub: "Yanlış inanış" },
@@ -167,11 +166,11 @@ export function MythOrFact() {
               {answer !== null && (
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4" aria-live="polite">
                   <div className={`rounded-2xl border-l-4 p-5 ${answer === item.fact ? "border-success bg-success-soft" : "border-accent bg-accent-soft"}`}>
-                    <p className="font-extrabold text-navy-900">
+                    <p className="font-extrabold text-heading">
                       {answer === item.fact ? "Doğru bildin!" : "Tam tersi."} Bu bir {item.fact ? "gerçek" : "mit"}.
                     </p>
                     <p className="mt-1 leading-relaxed">
-                      {item.why} <Cite ids={item.cite} />
+                      {item.why}
                     </p>
                   </div>
                   <button type="button" onClick={next} autoFocus className="mt-4 rounded-full bg-navy-900 px-6 py-3 font-bold text-white hover:bg-navy-800">
@@ -195,7 +194,7 @@ export function MythOrFact() {
                   ? "İyi gidiyorsun! Yanlış yaptığın ifadelerin kaynaklarına göz atabilirsin."
                   : "Bu mitler çok yaygın; yalnız değilsin. Tanımlar ve Anlamak bölümleri iyi bir başlangıç olur."}
             </p>
-            <button type="button" onClick={reset} className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-navy-900">
+            <button type="button" onClick={reset} className="mt-6 inline-flex items-center gap-2 rounded-full bg-surface px-6 py-3 font-bold text-heading">
               <RotateCcw className="size-4" aria-hidden /> Tekrar oyna
             </button>
           </motion.div>

@@ -3,15 +3,14 @@
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { Cite } from "@/components/ui";
 
 type Key = "zihinsel" | "gorme" | "isitme" | "bedensel" | "osb" | "saglik";
 
 const cards: Record<Key, { label: string; color: string; alone: string; tool: string }> = {
-  zihinsel: { label: "Zihinsel", color: "#2f7de1", alone: "Somut materyal, bol tekrar, küçük adımlar", tool: "Görev analizi" },
+  zihinsel: { label: "Zihinsel", color: "#6d84e3", alone: "Somut materyal, bol tekrar, küçük adımlar", tool: "Görev analizi" },
   gorme: { label: "Görme", color: "#13795b", alone: "Braille, dokunsal materyal, büyütme", tool: "Braille" },
   isitme: { label: "İşitme", color: "#e0a400", alone: "İşaret dili, dudak okuma, görsel ipucu", tool: "İşaret dili" },
-  bedensel: { label: "Bedensel", color: "#d7263d", alone: "Erişilebilir ortam, uyarlanmış araçlar", tool: "Fizyoterapi" },
+  bedensel: { label: "Bedensel", color: "#e0566a", alone: "Erişilebilir ortam, uyarlanmış araçlar", tool: "Fizyoterapi" },
   osb: { label: "Otizm", color: "#7b4fd6", alone: "Görsel program, yapılandırılmış ortam", tool: "Görsel takvim" },
   saglik: { label: "Sağlık", color: "#4a5a70", alone: "Sağlık planı, ilaç ve nöbet takibi", tool: "Sağlık planı" },
 };
@@ -123,7 +122,7 @@ export function CombinedEffect() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
       <div>
-        <h2 className="text-lg font-extrabold text-navy-900">1. Kartları seç (en fazla 3)</h2>
+        <h2 className="text-lg font-extrabold text-heading">1. Kartları seç (en fazla 3)</h2>
         <div role="group" aria-label="Yetersizlik kartları" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {(Object.keys(cards) as Key[]).map((k) => {
             const c = cards[k];
@@ -138,7 +137,7 @@ export function CombinedEffect() {
                 onClick={() => toggle(k)}
                 whileTap={{ scale: 0.96 }}
                 className={`relative overflow-hidden rounded-2xl border-2 p-4 text-left transition ${
-                  on ? "text-white shadow-lg" : "bg-white hover:-translate-y-0.5"
+                  on ? "text-white shadow-lg" : "bg-surface hover:-translate-y-0.5"
                 } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
                 style={{ borderColor: c.color, background: on ? c.color : undefined }}
               >
@@ -181,7 +180,7 @@ export function CombinedEffect() {
               const dx = selected.length === 1 ? 0 : (pos.x - 200) * 1.1;
               const dy = selected.length === 3 ? (pos.y - 143) * 1.0 : 0;
               return (
-                <text key={k} x={pos.x + dx} y={pos.y + dy + 5} textAnchor="middle" fontWeight="800" fontSize="15" fill="#0b1220">
+                <text key={k} x={pos.x + dx} y={pos.y + dy + 5} textAnchor="middle" fontWeight="800" fontSize="15" fill="#1d2236">
                   {cards[k].label}
                 </text>
               );
@@ -196,9 +195,9 @@ export function CombinedEffect() {
       </div>
 
       <div aria-live="polite">
-        <h2 className="text-lg font-extrabold text-navy-900">2. Kesişimde ne oluyor?</h2>
+        <h2 className="text-lg font-extrabold text-heading">2. Kesişimde ne oluyor?</h2>
         {selected.length < 2 ? (
-          <div className="mt-4 rounded-2xl bg-blue-50 p-6">
+          <div className="mt-4 rounded-2xl bg-tint p-6">
             <p className="leading-relaxed">
               {selected.length === 0
                 ? "İki ya da üç kart seç. Tek bir yetersizlik için önerilen desteğin, ikinci bir yetersizlik eklenince neden yetmediğini burada göreceksin."
@@ -219,7 +218,7 @@ export function CombinedEffect() {
                     exit={{ opacity: 0, y: -12 }}
                     className="card overflow-hidden"
                   >
-                    <div className="flex items-center gap-2 border-b border-line bg-blue-50 px-5 py-3">
+                    <div className="flex items-center gap-2 border-b border-line bg-tint px-5 py-3">
                       <span className="size-3 rounded-full" style={{ background: cards[a].color }} />
                       <span className="font-bold">{cards[a].label}</span>
                       <span className="text-muted">+</span>
@@ -236,11 +235,6 @@ export function CombinedEffect() {
                         <p className="mt-1 text-sm leading-relaxed">{p.need}</p>
                       </div>
                     </div>
-                    {p.cite && (
-                      <p className="px-5 pb-4 text-xs">
-                        <Cite ids={p.cite} />
-                      </p>
-                    )}
                   </motion.article>
                 );
               })}
@@ -250,24 +244,24 @@ export function CombinedEffect() {
                 <p className="font-bold">Üç yetersizlik = üç kesişim + ortada bir tane daha</p>
                 <p className="mt-1 text-sm text-blue-100/90">
                   Çakışmalar kart sayısından hızlı artar. Bu yüzden çoklu yetersizlikte tek bir uzman yetmez; çok disiplinli bir ekip ve
-                  tamamen kişiye özel bir program gerekir <Cite ids={["meb2024"]} />.
+                  tamamen kişiye özel bir program gerekir.
                 </p>
               </motion.div>
             )}
             <button
               type="button"
               onClick={() => setSelected([])}
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-bold text-navy-900 hover:bg-blue-50"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-bold text-heading hover:bg-tint"
             >
               <RotateCcw className="size-4" aria-hidden /> Baştan başla
             </button>
           </div>
         )}
-        <div className="mt-6 rounded-2xl border-l-4 border-blue-500 bg-white p-5 ring-1 ring-line">
-          <p className="font-bold text-navy-900">Neden önemli?</p>
+        <div className="mt-6 rounded-2xl border-l-4 border-blue-500 bg-surface p-5 ring-1 ring-line">
+          <p className="font-bold text-heading">Neden önemli?</p>
           <p className="mt-1 text-sm leading-relaxed">
             IDEA, çoklu yetersizliği tam da bu yüzden tanımlar: yetersizliklerin birleşik etkisi, yalnızca birine yönelik programlarla
-            karşılanamayacak ihtiyaçlar doğurur <Cite ids={["cfr300"]} />.
+            karşılanamayacak ihtiyaçlar doğurur.
           </p>
         </div>
       </div>

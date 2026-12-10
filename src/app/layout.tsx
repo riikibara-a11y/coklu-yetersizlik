@@ -1,36 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { A11yProvider } from "@/components/A11yProvider";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { A11yProvider, themeBootScript } from "@/components/A11yProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { PageTransition } from "@/components/PageTransition";
 import "./globals.css";
 
 const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
 const heading = Plus_Jakarta_Sans({ variable: "--font-heading", subsets: ["latin", "latin-ext"], display: "swap" });
-const readable = Atkinson_Hyperlegible({
-  variable: "--font-readable",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
-    default: "Çoklu Yetersizlik · Anla, Destekle, Kapsa",
+    default: "Çoklu Yetersizlik",
     template: "%s · Çoklu Yetersizlik",
   },
   description:
-    "Çoklu yetersizliğin tanımı, nedenleri, özellikleri, tanılama, eğitim ve destek hizmetleri, Türkiye’deki durum ve interaktif öğrenme oyunları. Kaynaklara dayalı bilgilendirme sitesi.",
+    "Çoklu yetersizliğin tanımı, nedenleri, özellikleri, eğitim ve destek hizmetleri, Türkiye’deki durum ve öğretici oyunlar.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1f3a",
+  themeColor: "#232a4d",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" data-scroll-behavior="smooth" className={`${body.variable} ${heading.variable} ${readable.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="tr" data-scroll-behavior="smooth" suppressHydrationWarning className={`${body.variable} ${heading.variable} h-full`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body className="flex min-h-full flex-col overflow-x-hidden">
         <A11yProvider>
           <a
             href="#icerik"
@@ -38,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             İçeriğe atla
           </a>
+          <PageTransition />
           <Header />
           <main id="icerik" tabIndex={-1} className="flex-1 outline-none">
             {children}

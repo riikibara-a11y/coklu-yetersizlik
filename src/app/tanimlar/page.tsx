@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Glossary } from "@/components/Glossary";
 import { Reveal } from "@/components/Reveal";
-import { Callout, Cite, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
+import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Tanımlar" };
 
@@ -31,9 +31,8 @@ export default function TanimlarPage() {
         title="Çoklu yetersizlik nedir?"
         lead={
           <>
-            Tek bir cümleyle: birden fazla yetersizliğin aynı bireyde <strong className="text-white">eş zamanlı</strong> görülmesi. Ama
-            farklı kurumlar bu cümleyi farklı ayrıntılarla tamamlıyor. Bu bölümde ABD’nin IDEA düzenlemesini, MEB’in tanımını ve Türk
-            mevzuatını yan yana koyuyoruz.
+            Birden fazla yetersizliğin aynı bireyde <strong className="text-white">eş zamanlı</strong> görülmesi. Farklı kurumlar bu
+            tanımı farklı ayrıntılarla tamamlar.
           </>
         }
       />
@@ -46,8 +45,7 @@ export default function TanimlarPage() {
             <Reveal>
               <figure className="card mt-6 overflow-hidden">
                 <div className="bg-navy-900 p-6 text-white">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">34 C.F.R. § 300.8(c)(7) · Özgün metin</p>
-                  <blockquote className="mt-3 font-display text-lg leading-relaxed">
+                  <blockquote className="font-display text-lg leading-relaxed">
                     “Multiple disabilities means concomitant impairments (such as intellectual disability-blindness or intellectual
                     disability-orthopedic impairment), the combination of which causes such severe educational needs that they cannot be
                     accommodated in special education programs solely for one of the impairments. Multiple disabilities does not include
@@ -55,12 +53,12 @@ export default function TanimlarPage() {
                   </blockquote>
                 </div>
                 <div className="p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600">Türkçe açıklama</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Türkçe açıklama</p>
                   <p className="mt-2 leading-relaxed">
                     Çoklu yetersizlik; zihinsel yetersizlik–körlük ya da zihinsel yetersizlik–ortopedik yetersizlik gibi{" "}
                     <strong>eş zamanlı görülen yetersizliklerin, birleşik etkileri nedeniyle</strong> yalnızca bu yetersizliklerden birine
                     yönelik özel eğitim programlarında karşılanamayacak kadar ağır eğitsel ihtiyaçlar doğurmasıdır. İşitme-görme
-                    yetersizliği bu kategoriye dâhil değildir. <Cite ids={["cfr300"]} />
+                    yetersizliği bu kategoriye dâhil değildir.
                   </p>
                 </div>
               </figure>
@@ -71,8 +69,8 @@ export default function TanimlarPage() {
                 { t: "Birleşik etki", d: "Belirleyici olan, yetersizliklerin birlikte yarattığı eğitsel ihtiyaçtır." },
                 { t: "Bir istisna", d: "İşitme-görme yetersizliği IDEA’da ayrı bir kategori olarak tanımlanır." },
               ].map((x, i) => (
-                <Reveal key={x.t} delay={i * 0.07} className="rounded-2xl bg-blue-50 p-5">
-                  <p className="font-extrabold text-navy-900">{x.t}</p>
+                <Reveal key={x.t} delay={i * 0.07} className="rounded-2xl bg-tint p-5">
+                  <p className="font-extrabold text-heading">{x.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-ink">{x.d}</p>
                 </Reveal>
               ))}
@@ -80,7 +78,7 @@ export default function TanimlarPage() {
             <div className="mt-6">
               <Callout title="Terimin söylemedikleri">
                 “Çoklu yetersizlik” geniş bir terimdir: kaç yetersizlik olduğunu, hangileri olduğunu ya da her birinin ne kadar ağır
-                olduğunu tek başına söylemez <Cite ids={["cpir"]} />. Bu yüzden her çocuk ayrı ayrı tanınmalıdır.
+                olduğunu tek başına söylemez. Bu yüzden her çocuk ayrı ayrı tanınmalıdır.
               </Callout>
             </div>
           </section>
@@ -89,16 +87,16 @@ export default function TanimlarPage() {
           <section>
             <SectionTitle id="meb" kicker="Türkiye · MEB" title="MEB’e göre çoklu yetersizlik">
               MEB Özel Eğitim ve Rehberlik Hizmetleri Genel Müdürlüğü’nün 2024 kitapçığında çoklu yetersizlik, “birden fazla yetersizlik
-              türünün bireyde eş zamanlı olarak görülmesi durumu” olarak tanımlanır <Cite ids={["meb2024"]} />.
+              türünün bireyde eş zamanlı olarak görülmesi durumu” olarak tanımlanır.
             </SectionTitle>
             <Reveal>
               <div className="card mt-6 p-6">
                 <p className="leading-relaxed">
                   Aynı kaynağa göre çoklu yetersizliği olan bireyler, <strong>tek bir yetersizlikten etkilenen bireylere sunulan özel eğitim
                   hizmetlerinden yararlanamayan</strong> ve kendilerine özel hazırlanmış programlara ve uyarlamalara ihtiyaç duyan
-                  bireylerdir. Her birey, etkilendiği yetersizlik türü ve derecesi bakımından biriciktir <Cite ids={["meb2024"]} />.
+                  bireylerdir. Her birey, etkilendiği yetersizlik türü ve derecesi bakımından biriciktir.
                 </p>
-                <p className="mt-5 text-sm font-bold uppercase tracking-[0.14em] text-blue-600">Örnek kombinasyonlar</p>
+                <p className="mt-5 text-sm font-bold uppercase tracking-[0.14em] text-brand">Örnek kombinasyonlar</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {combos.map((c) => (
                     <li key={c} className="chip bg-navy-900 text-white">
@@ -108,7 +106,7 @@ export default function TanimlarPage() {
                 </ul>
                 <p className="mt-4 text-sm text-muted">
                   Sardohan Yıldırım ve Eldeniz Çetin (2022) ise çoklu yetersizliği “bir yetersizliğe başka bir ya da daha fazla sayıda
-                  yetersizliğin eşlik etmesi” olarak ifade eder <Cite ids={["sardohan2022"]} />.
+                  yetersizliğin eşlik etmesi” olarak ifade eder.
                 </p>
               </div>
             </Reveal>
@@ -121,13 +119,10 @@ export default function TanimlarPage() {
             </SectionTitle>
             <div className="mt-6 grid gap-5 md:grid-cols-2">
               <Reveal className="card p-6">
-                <p className="chip bg-blue-50 text-blue-600">2006 · Resmî Gazete 26184</p>
-                <p className="mt-4 font-display text-lg font-bold leading-snug text-navy-900">
+                <p className="chip bg-tint text-brand">2006 · Resmî Gazete 26184</p>
+                <p className="mt-4 font-display text-lg font-bold leading-snug text-heading">
                   “Birden fazla yetersizliği olan birey: Birden fazla alanda görülen yetersizlik nedeniyle özel eğitim ve destek eğitim
                   hizmetine ihtiyacı olan bireyi”
-                </p>
-                <p className="mt-3 text-sm">
-                  <Cite ids={["oehy2006"]} />
                 </p>
               </Reveal>
               <Reveal delay={0.08} className="card border-accent/40 p-6">
@@ -137,26 +132,21 @@ export default function TanimlarPage() {
                   <strong>Madde 13 “Birden fazla yetersizliği olan bireylerin eğitimi”</strong> başlığı altında yalnızca eğitim ortamı
                   açısından düzenlenir.
                 </p>
-                <p className="mt-3 text-sm">
-                  <Cite ids={["oehy2018"]} />
-                </p>
               </Reveal>
             </div>
             <Reveal className="mt-5">
               <Callout tone="warn" title="Neden önemli?">
                 Kizir ve Çifci Tekinarslan (2018), mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup bulunmadığını; ağır
-                düzeyde yetersizliğin daha çok zihinsel yetersizliğin bir alt dalı olarak ele alındığını vurgular{" "}
-                <Cite ids={["kizir2018"]} />. Tanımın olmaması, hizmetlerin planlanmasını ve istatistik tutulmasını zorlaştırır.
+                düzeyde yetersizliğin daha çok zihinsel yetersizliğin bir alt dalı olarak ele alındığını vurgular. Tanımın olmaması, hizmetlerin planlanmasını ve istatistik tutulmasını zorlaştırır.
               </Callout>
             </Reveal>
             <Reveal className="mt-5">
-              <div className="rounded-2xl bg-blue-50 p-5">
-                <p className="font-bold text-navy-900">MEB yayınlarında en yakın tanım</p>
+              <div className="rounded-2xl bg-tint p-5">
+                <p className="font-bold text-heading">MEB yayınlarında en yakın tanım</p>
                 <p className="mt-1 leading-relaxed">
                   MEB’in ortaöğretim kaynaştırma rehberinde <em>çok ağır düzeyde zihinsel yetersizliği olan birey</em>, zihinsel
                   yetersizliğin yanı sıra diğer yetersizlikleri de taşıyan; öz bakım, günlük yaşam ve temel akademik becerileri
-                  edinemediği için ömür boyu bakım ve sürekli gözetime ihtiyaç duyan birey olarak tanımlanır{" "}
-                  <Cite ids={["meb2025d"]} />.
+                  edinemediği için ömür boyu bakım ve sürekli gözetime ihtiyaç duyan birey olarak tanımlanır.
                 </p>
               </div>
             </Reveal>
@@ -170,17 +160,17 @@ export default function TanimlarPage() {
             </SectionTitle>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <Reveal className="card p-6">
-                <p className="font-display text-3xl font-extrabold text-blue-600">IQ / GB &lt; 35</p>
+                <p className="font-display text-3xl font-extrabold text-brand">IQ / GB &lt; 35</p>
                 <p className="mt-2 text-sm">ya da gelişim yaşı 24 ayın altında: ağır veya ileri düzey zihinsel yetersizlik</p>
               </Reveal>
               <Reveal delay={0.08} className="card p-6">
-                <p className="font-display text-3xl font-extrabold text-blue-600">GMFCS IV–V</p>
+                <p className="font-display text-3xl font-extrabold text-brand">GMFCS IV–V</p>
                 <p className="mt-2 text-sm">desteksiz yürüyememe: ileri düzey motor yetersizlik</p>
               </Reveal>
             </div>
             <p className="mt-4 leading-relaxed">
               Zandbelt ve arkadaşlarının (2025) kapsam derlemesi bu ölçütleri kullanmış, ancak incelenen çalışmalarda PIMD’nin tanım ve
-              terminolojisinde birlik olmadığını saptamıştır <Cite ids={["zandbelt2025"]} />.
+              terminolojisinde birlik olmadığını saptamıştır.
             </p>
           </section>
 
@@ -198,7 +188,7 @@ export default function TanimlarPage() {
                     <span aria-hidden className="absolute -right-2 -top-6 font-display text-8xl font-extrabold text-blue-50">
                       {x.n}
                     </span>
-                    <p className="relative text-lg font-extrabold text-navy-900">{x.t}</p>
+                    <p className="relative text-lg font-extrabold text-heading">{x.t}</p>
                     <p className="relative mt-1 text-muted">{x.d}</p>
                   </li>
                 ))}

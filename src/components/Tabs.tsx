@@ -25,7 +25,7 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 rounded-2xl bg-blue-50 p-1.5">
+      <div role="tablist" aria-label={label} className="flex flex-wrap gap-2 rounded-2xl bg-tint p-1.5">
         {items.map((t, i) => (
           <button
             key={t.id}
@@ -40,7 +40,7 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKey(e, i)}
             className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-              active === i ? "text-white" : "text-navy-800 hover:bg-white"
+              active === i ? "text-white" : "text-heading hover:bg-surface"
             }`}
           >
             {active === i && (

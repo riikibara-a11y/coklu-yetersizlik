@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
-import { Callout, Cite, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
+import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Türkiye’de Durum" };
 
@@ -48,9 +48,9 @@ export default function TurkiyePage() {
                     {e.y}
                   </span>
                   <div className="card p-5">
-                    <p className="text-lg font-extrabold text-navy-900">{e.t}</p>
+                    <p className="text-lg font-extrabold text-heading">{e.t}</p>
                     <p className="mt-1 leading-relaxed">
-                      {e.d} <Cite ids={e.c} />
+                      {e.d}
                     </p>
                   </div>
                 </Reveal>
@@ -64,20 +64,20 @@ export default function TurkiyePage() {
               <Reveal>
                 <Callout tone="warn" title="Sayı bilinmiyor">
                   Türkiye’de çoklu yetersizliği olan bireylerin sayısı ve oranı kesin olarak bilinmemektedir. Bireyler çoğu zaman başat
-                  yetersizlikleriyle tanılanır <Cite ids={["meb2024"]} />.
+                  yetersizlikleriyle tanılanır.
                 </Callout>
               </Reveal>
               <Reveal delay={0.08}>
                 <Callout tone="warn" title="Ayrı bir kategori yok">
                   Mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup bulunmaz; ağır düzey çoğunlukla zihinsel yetersizliğin bir
-                  alt dalı olarak ele alınır <Cite ids={["kizir2018"]} />.
+                  alt dalı olarak ele alınır.
                 </Callout>
               </Reveal>
             </div>
             <Reveal className="mt-5">
               <Callout tone="success" title="RAM raporuna yazılır">
                 MEB’in zihinsel yetersizlik aile rehberine göre, çocukta zihinsel yetersizliğe ek yetersizlik ya da sağlık sorunu varsa bu
-                durum RAM raporunda belirtilir <Cite ids={["meb2025e"]} />.
+                durum RAM raporunda belirtilir.
               </Callout>
             </Reveal>
           </section>
@@ -90,10 +90,7 @@ export default function TurkiyePage() {
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {research.map((r, i) => (
                 <Reveal as="li" key={r.t} delay={(i % 3) * 0.06} className="card p-5">
-                  <p className="font-extrabold text-navy-900">{r.t}</p>
-                  <p className="mt-2 text-sm">
-                    <Cite ids={r.c} />
-                  </p>
+                  <p className="font-extrabold text-heading">{r.t}</p>
                 </Reveal>
               ))}
             </ul>
@@ -109,10 +106,10 @@ export default function TurkiyePage() {
                 { t: "Uzaktan eğitimde öğretmen eğitimi ve öğrencilerin dijital erişimi", c: ["toret2025"] },
                 { t: "Mevzuatta çoklu yetersizlik tanımının ve hizmetlerin açıkça düzenlenmesi", c: ["oehy2018", "kizir2018"] },
               ].map((x, i) => (
-                <Reveal as="li" key={x.t} delay={i * 0.05} className="flex items-start gap-4 rounded-2xl bg-white p-5 ring-1 ring-line">
+                <Reveal as="li" key={x.t} delay={i * 0.05} className="flex items-start gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-bold text-white">{i + 1}</span>
                   <span className="leading-relaxed">
-                    <strong className="text-navy-900">{x.t}</strong> <Cite ids={x.c} />
+                    <strong className="text-heading">{x.t}</strong>
                   </span>
                 </Reveal>
               ))}

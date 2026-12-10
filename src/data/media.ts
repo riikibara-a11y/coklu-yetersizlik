@@ -1,14 +1,33 @@
+/*
+ * FİLM, KİTAP VE VİDEO LİSTESİ
+ * ---------------------------------------------------------------
+ * Bu dosyayı GitHub'da kalem simgesiyle düzenleyebilirsin.
+ *
+ * FİLM KAYNAKLARI (oynatıcıdaki 3 büyük düğme):
+ *   - src alanına bir bağlantı yapıştır. Şunların hepsi çalışır:
+ *       • YouTube bağlantısı:  "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+ *       • Video dosyası:       "https://.../film.mp4"  (.mp4 / .webm)
+ *       • Gömme (embed) adresi: bir sitenin "Paylaş > Yerleştir" menüsündeki
+ *         <iframe src="..."> içindeki adres
+ *   - Boş bırakılan ("") kaynak düğmesi soluk görünür ve tıklanamaz.
+ *   - "ad" düğmenin üzerinde yazan metindir.
+ *
+ * KİTAPLAR:
+ *   - "kapak": public/kitaplar klasöründeki görselin adı.
+ *   - "oku": kitabı sitede açmak için gömme adresi (ör. Scribd'de
+ *     "Embed" menüsündeki adres: "https://www.scribd.com/embeds/123456789/content").
+ *     Boş bırakılırsa "Sitede oku" düğmesi görünmez.
+ */
+
+export type MediaSource = { ad: string; src: string };
+
 export type Film = {
   title: string;
   original?: string;
   year: number;
   country: string;
-  youtubeId: string;
-  trailerLabel: string;
   summary: string;
-  why: string;
-  note?: string;
-  watch: { label: string; url: string }[];
+  kaynaklar: [MediaSource, MediaSource, MediaSource];
 };
 
 export const films: Film[] = [
@@ -16,40 +35,38 @@ export const films: Film[] = [
     title: "Out of My Mind",
     year: 2024,
     country: "ABD",
-    youtubeId: "AvVxyoQQzFs",
-    trailerLabel: "Resmî fragman · Disney+",
     summary:
-      "Altıncı sınıftaki Melody serebral palsilidir, konuşamaz ve tekerlekli sandalye kullanır. Zekâsı keskindir ama okulda kimse bunu görmez; ta ki bir iletişim cihazıyla kendini ifade etmeye başlayana dek.",
-    why: "AAC’yi (alternatif ve destekleyici iletişim) ve “görünenin ardındaki zekâ” fikrini en iyi anlatan yapım. Başrol oyuncusu da serebral palsili.",
-    watch: [
-      { label: "Disney+’ta izle", url: "https://www.disneyplus.com/movies/out-of-my-mind/5U9QeQMDIDaj" },
-      { label: "Basın bülteni", url: "https://press.disneyplus.com/news/disney-plus-out-of-my-mind-trailer-and-key-art-world-cerebral-palsy-day" },
+      "Altıncı sınıftaki Melody serebral palsilidir, konuşamaz ve tekerlekli sandalye kullanır. Zekâsı keskindir ama okulda kimse bunu görmez; ta ki bir iletişim cihazıyla kendini ifade etmeye başlayana dek. Başrol oyuncusu da serebral palsili.",
+    kaynaklar: [
+      { ad: "Fragman", src: "https://www.youtube.com/watch?v=AvVxyoQQzFs" },
+      { ad: "Kaynak 2", src: "" },
+      { ad: "Kaynak 3", src: "" },
     ],
   },
   {
     title: "Benim Dünyam",
     year: 2013,
     country: "Türkiye",
-    youtubeId: "wNqX4XWmUX4",
-    trailerLabel: "Fragman",
     summary:
       "Ela iki yaşında geçirdiği hastalıkla hem görme hem işitme yetisini kaybeder. Hayatı, kendini ona adayan Mahir Hoca’yla tanışınca değişir. Başrollerde Beren Saat ve Uğur Yücel.",
-    why: "Türkçe olduğu için sınıfa en kolay ulaşacak film. İletişim öğretiminin sabır ve tutarlılık gerektirdiğini gösterir.",
-    note: "Ela’da görme ve işitme yetersizliği birlikte vardır. IDEA bu durumu çoklu yetersizlikten ayrı bir kategori olarak tanımlar.",
-    watch: [{ label: "Beyazperde sayfası", url: "https://www.beyazperde.com/filmler/film-222761/" }],
+    kaynaklar: [
+      { ad: "Fragman", src: "https://www.youtube.com/watch?v=wNqX4XWmUX4" },
+      { ad: "Kaynak 2", src: "" },
+      { ad: "Kaynak 3", src: "" },
+    ],
   },
   {
     title: "Marie’nin Hikâyesi",
     original: "Marie Heurtin",
     year: 2014,
     country: "Fransa",
-    youtubeId: "Ci0ijeiTOxA",
-    trailerLabel: "Fragman · İngilizce altyazılı",
     summary:
       "19. yüzyıl Fransası’nda görme ve işitme yetersizliği olan Marie, bir rahibenin sabırlı çabasıyla dokunsal işaretlerle iletişim kurmayı öğrenir. Gerçek bir hikâyeye dayanır.",
-    why: "Dokunsal iletişimin ve nesneler aracılığıyla anlam kurmanın adım adım nasıl ilerlediğini gösterir.",
-    note: "Marie’de de görme ve işitme yetersizliği birlikte vardır; IDEA’da ayrı kategori.",
-    watch: [{ label: "Unifrance sayfası", url: "https://en.unifrance.org/movie/36665/marie-heurtin" }],
+    kaynaklar: [
+      { ad: "Fragman", src: "https://www.youtube.com/watch?v=Ci0ijeiTOxA" },
+      { ad: "Kaynak 2", src: "" },
+      { ad: "Kaynak 3", src: "" },
+    ],
   },
 ];
 
@@ -58,7 +75,8 @@ export type Book = {
   author: string;
   publisher: string;
   summary: string;
-  url: string;
+  kapak: string;
+  oku: string;
 };
 
 export const books: Book[] = [
@@ -67,8 +85,9 @@ export const books: Book[] = [
     author: "Sharon M. Draper",
     publisher: "Timaş Genç",
     summary:
-      "Out of My Mind filminin uyarlandığı roman. Melody’nin iletişim cihazıyla sesini bulması. Yazarın kızı da serebral palsili. Seri “İçimdeki Melodi” ve “İçimdeki Hayal” ile devam eder.",
-    url: "https://www.kitapyurdu.com/kitap/icimdeki-muzik/389502.html",
+      "Out of My Mind filminin uyarlandığı roman. Melody’nin iletişim cihazıyla sesini bulması. Yazarın kızı da serebral palsili.",
+    kapak: "icimdeki-muzik.jpg",
+    oku: "",
   },
   {
     title: "Hayalet Çocuk",
@@ -76,15 +95,16 @@ export const books: Book[] = [
     publisher: "Pena Yayınları",
     summary:
       "Gerçek yaşam öyküsü. Yıllarca hareket edemeyen ve konuşamayan, ama her şeyi algılayan bir gencin iletişim teknolojisiyle “bedeninden kaçışı”.",
-    url: "https://www.kitapyurdu.com/kitap/hayalet-cocuk/374873.html",
+    kapak: "hayalet-cocuk.jpg",
+    oku: "",
   },
   {
     title: "Stuck in Neutral",
     author: "Terry Trueman",
-    publisher: "HarperTeen (İngilizce)",
-    summary:
-      "Ağır serebral palsili 14 yaşındaki Shawn’ın iç sesi. Çevresi onu bitkisel hayatta sanır, oysa zihni keskin ve esprilidir.",
-    url: "https://www.ala.org/winner/stuck-neutral-1",
+    publisher: "HarperTeen",
+    summary: "Ağır serebral palsili 14 yaşındaki Shawn’ın iç sesi. Çevresi onu bitkisel hayatta sanır, oysa zihni keskin ve esprilidir.",
+    kapak: "stuck-in-neutral.jpg",
+    oku: "",
   },
 ];
 
@@ -96,6 +116,12 @@ export type Video = {
 };
 
 export const videos: Video[] = [
+  {
+    title: "Ağır ve Çoklu Yetersizliği Olan Çocukların Eğitiminde Kullanılan Stratejiler",
+    channel: "Sanal Üniversite Özel Eğitim · Doç. Dr. Pınar Şafak",
+    youtubeId: "sVXTT3ddmHM",
+    summary: "Ağır ve çoklu yetersizliği olan çocukların eğitiminde kullanılan öğretim stratejileri üzerine Türkçe seminer.",
+  },
   {
     title: "What is AAC?",
     channel: "Cincinnati Children’s",

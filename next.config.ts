@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   // Statik dışa aktarım (GitHub Pages) cacheComponents/partialPrefetching ile henüz desteklenmiyor.
   turbopack: {
     rules: {

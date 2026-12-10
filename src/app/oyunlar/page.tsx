@@ -1,28 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Lightbulb } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { Callout, PageHero } from "@/components/ui";
+import { PageHero } from "@/components/ui";
 import { games } from "@/data/nav";
 
-export const metadata: Metadata = { title: "İnteraktif Oyunlar" };
+export const metadata: Metadata = { title: "Oyunlar" };
 
 export default function OyunlarPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Bölüm 6"
-        title="Oynayarak anla"
-        lead="Beş kısa oyun, çoklu yetersizliğin farklı bir yönünü gösteriyor. Hepsi klavyeyle oynanabilir ve her oyunun sonunda kaynaklara dayalı bir açıklama var."
-      />
+      <PageHero eyebrow="Oyunlar" title="Oynayarak anla" lead="Her oyun çoklu yetersizliğin farklı bir yönünü konu alıyor." />
       <div className="container-page mt-12">
-        <Reveal>
-          <Callout title="Bu oyunlar bir simülasyon değil">
-            Bir oyunu birkaç dakika oynamak, yetersizlikle yaşamanın nasıl bir şey olduğunu gösteremez. Bu yüzden oyunlar “engelliliği
-            deneyimlemeye” değil; destek araçlarının, öğretim kararlarının ve birleşik etkinin nasıl işlediğini anlamaya odaklanır.
-          </Callout>
-        </Reveal>
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+        <ul className="grid gap-6 md:grid-cols-2">
           {games.map((g, i) => (
             <Reveal as="li" key={g.slug} delay={(i % 2) * 0.08}>
               <Link
@@ -39,18 +28,7 @@ export default function OyunlarPage() {
                     →
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="leading-relaxed">{g.short}</p>
-                  <p className="mt-4 flex items-start gap-2 text-sm text-muted">
-                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-blue-500" aria-hidden />
-                    <span>
-                      <strong className="text-navy-900">Öğreneceğin:</strong> {g.learn}
-                    </span>
-                  </p>
-                  <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-                    <Clock className="size-4 text-blue-500" aria-hidden /> Yaklaşık {g.minutes} dakika
-                  </p>
-                </div>
+                <p className="p-6 leading-relaxed">{g.short}</p>
               </Link>
             </Reveal>
           ))}
