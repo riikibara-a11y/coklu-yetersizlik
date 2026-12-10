@@ -24,6 +24,7 @@
   --color-butter: #f4d985;
   /* Anlamsal belirteçler (koyu temada değişir) */
   --color-page: #ffffff;
+  --color-motif: rgba(76, 99, 201, 0.075);
   --color-surface: #ffffff;
   --color-tint: #f2f4fe;
   --color-heading: #232a4d;
@@ -37,7 +38,7 @@
   --color-success-soft: #e5f5ef;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, sans-serif;
 
   --animate-train: train 14s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -70,6 +71,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Arka planda şeffaf motifler: Venn daireleri, Braille, göz, kulak, yapboz, kalp */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--color-motif);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='38' cy='44' r='16'/%3E%3Ccircle cx='58' cy='44' r='16'/%3E%3Ccircle cx='48' cy='61' r='16'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='170' cy='30' r='3.2'/%3E%3Ccircle cx='183' cy='30' r='3.2'/%3E%3Ccircle cx='170' cy='43' r='3.2'/%3E%3Ccircle cx='183' cy='56' r='3.2'/%3E%3Ccircle cx='205' cy='30' r='3.2'/%3E%3Ccircle cx='205' cy='43' r='3.2'/%3E%3Ccircle cx='218' cy='43' r='3.2'/%3E%3C/g%3E%3Cpath d='M110 140c14-14 34-14 48 0-14 14-34 14-48 0z'/%3E%3Ccircle cx='134' cy='140' r='6'/%3E%3Cpath d='M222 150c0-14 22-16 22 2 0 10-10 12-10 20 0 6-4 9-8 9'/%3E%3Cpath d='M228 154c0-6 9-6 9 0'/%3E%3Cpath d='M40 210h16v-6a6 6 0 1 1 12 0v6h16v16h-6a6 6 0 1 0 0 12h6v16H40z'/%3E%3Cpath d='M176 236c-8-8-20-2-14 8l14 12 14-12c6-10-6-16-14-8z'/%3E%3Cpath d='M250 238v10M245 243h10M110 250v8M106 254h8M100 70v8M96 74h8'/%3E%3Cpath d='M150 96c6-8 12 8 18 0s12 8 18 0'/%3E%3C/svg%3E") repeat 0 0 / 280px 280px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='38' cy='44' r='16'/%3E%3Ccircle cx='58' cy='44' r='16'/%3E%3Ccircle cx='48' cy='61' r='16'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='170' cy='30' r='3.2'/%3E%3Ccircle cx='183' cy='30' r='3.2'/%3E%3Ccircle cx='170' cy='43' r='3.2'/%3E%3Ccircle cx='183' cy='56' r='3.2'/%3E%3Ccircle cx='205' cy='30' r='3.2'/%3E%3Ccircle cx='205' cy='43' r='3.2'/%3E%3Ccircle cx='218' cy='43' r='3.2'/%3E%3C/g%3E%3Cpath d='M110 140c14-14 34-14 48 0-14 14-34 14-48 0z'/%3E%3Ccircle cx='134' cy='140' r='6'/%3E%3Cpath d='M222 150c0-14 22-16 22 2 0 10-10 12-10 20 0 6-4 9-8 9'/%3E%3Cpath d='M228 154c0-6 9-6 9 0'/%3E%3Cpath d='M40 210h16v-6a6 6 0 1 1 12 0v6h16v16h-6a6 6 0 1 0 0 12h6v16H40z'/%3E%3Cpath d='M176 236c-8-8-20-2-14 8l14 12 14-12c6-10-6-16-14-8z'/%3E%3Cpath d='M250 238v10M245 243h10M110 250v8M106 254h8M100 70v8M96 74h8'/%3E%3Cpath d='M150 96c6-8 12 8 18 0s12 8 18 0'/%3E%3C/svg%3E") repeat 0 0 / 280px 280px;
+}
+
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
@@ -91,6 +104,7 @@ h1, h2, h3, h4 {
 html[data-theme="dark"] {
   color-scheme: dark;
   --color-page: #12152a;
+  --color-motif: rgba(169, 184, 245, 0.06);
   --color-surface: #1b1f38;
   --color-tint: #232848;
   --color-heading: #eef0ff;

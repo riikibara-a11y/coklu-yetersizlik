@@ -14,7 +14,7 @@ function resolve(src: string): { kind: "video" | "iframe"; url: string; poster?:
   if (yt)
     return {
       kind: "iframe",
-      url: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&hl=tr`,
+      url: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&hl=tr&cc_lang_pref=tr&fs=1`,
       poster: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
     };
   if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(src)) return { kind: "video", url: src };

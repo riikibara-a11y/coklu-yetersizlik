@@ -207,8 +207,7 @@ export default function AnlamakPage() {
           {/* SAĞLIK */}
           <section>
             <SectionTitle id="saglik" kicker="Sağlık" title="Eğitim ve sağlık birlikte planlanmalı">
-              Zandbelt ve arkadaşlarının (2025) 22 çalışmayı ve 894 çocuğu kapsayan derlemesinde, ağır ve çoklu yetersizliği olan çocuklarda
-              en sık bildirilen sağlık sorunları şunlardır:
+              Ağır ve çoklu yetersizliği olan çocuklarda en sık görülen sağlık sorunları şunlardır:
             </SectionTitle>
             <Reveal>
               <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">

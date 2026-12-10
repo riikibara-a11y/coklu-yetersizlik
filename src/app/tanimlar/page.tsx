@@ -45,7 +45,8 @@ export default function TanimlarPage() {
             <Reveal>
               <figure className="card mt-6 overflow-hidden">
                 <div className="bg-navy-900 p-6 text-white">
-                  <blockquote className="font-display text-lg leading-relaxed">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">İngilizce tanım</p>
+                  <blockquote className="mt-2 text-lg leading-relaxed">
                     “Multiple disabilities means concomitant impairments (such as intellectual disability-blindness or intellectual
                     disability-orthopedic impairment), the combination of which causes such severe educational needs that they cannot be
                     accommodated in special education programs solely for one of the impairments. Multiple disabilities does not include
@@ -54,7 +55,7 @@ export default function TanimlarPage() {
                 </div>
                 <div className="p-6">
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Türkçe açıklama</p>
-                  <p className="mt-2 leading-relaxed">
+                  <p className="mt-2 text-lg leading-relaxed">
                     Çoklu yetersizlik; zihinsel yetersizlik–körlük ya da zihinsel yetersizlik–ortopedik yetersizlik gibi{" "}
                     <strong>eş zamanlı görülen yetersizliklerin, birleşik etkileri nedeniyle</strong> yalnızca bu yetersizliklerden birine
                     yönelik özel eğitim programlarında karşılanamayacak kadar ağır eğitsel ihtiyaçlar doğurmasıdır. İşitme-görme
@@ -86,13 +87,12 @@ export default function TanimlarPage() {
           {/* MEB */}
           <section>
             <SectionTitle id="meb" kicker="Türkiye · MEB" title="MEB’e göre çoklu yetersizlik">
-              MEB Özel Eğitim ve Rehberlik Hizmetleri Genel Müdürlüğü’nün 2024 kitapçığında çoklu yetersizlik, “birden fazla yetersizlik
-              türünün bireyde eş zamanlı olarak görülmesi durumu” olarak tanımlanır.
+              MEB’e göre çoklu yetersizlik, “birden fazla yetersizlik türünün bireyde eş zamanlı olarak görülmesi durumu”dur.
             </SectionTitle>
             <Reveal>
               <div className="card mt-6 p-6">
                 <p className="leading-relaxed">
-                  Aynı kaynağa göre çoklu yetersizliği olan bireyler, <strong>tek bir yetersizlikten etkilenen bireylere sunulan özel eğitim
+                  Çoklu yetersizliği olan bireyler, <strong>tek bir yetersizlikten etkilenen bireylere sunulan özel eğitim
                   hizmetlerinden yararlanamayan</strong> ve kendilerine özel hazırlanmış programlara ve uyarlamalara ihtiyaç duyan
                   bireylerdir. Her birey, etkilendiği yetersizlik türü ve derecesi bakımından biriciktir.
                 </p>
@@ -105,8 +105,7 @@ export default function TanimlarPage() {
                   ))}
                 </ul>
                 <p className="mt-4 text-sm text-muted">
-                  Sardohan Yıldırım ve Eldeniz Çetin (2022) ise çoklu yetersizliği “bir yetersizliğe başka bir ya da daha fazla sayıda
-                  yetersizliğin eşlik etmesi” olarak ifade eder.
+                  Kısaca: bir yetersizliğe başka bir ya da daha fazla sayıda yetersizliğin eşlik etmesi.
                 </p>
               </div>
             </Reveal>
@@ -136,8 +135,8 @@ export default function TanimlarPage() {
             </div>
             <Reveal className="mt-5">
               <Callout tone="warn" title="Neden önemli?">
-                Kizir ve Çifci Tekinarslan (2018), mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup bulunmadığını; ağır
-                düzeyde yetersizliğin daha çok zihinsel yetersizliğin bir alt dalı olarak ele alındığını vurgular. Tanımın olmaması, hizmetlerin planlanmasını ve istatistik tutulmasını zorlaştırır.
+                Mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup yoktur; ağır düzeyde yetersizlik daha çok zihinsel
+                yetersizliğin bir alt dalı olarak ele alınır. Tanımın olmaması, hizmetlerin planlanmasını ve istatistik tutulmasını zorlaştırır.
               </Callout>
             </Reveal>
             <Reveal className="mt-5">
@@ -169,8 +168,7 @@ export default function TanimlarPage() {
               </Reveal>
             </div>
             <p className="mt-4 leading-relaxed">
-              Zandbelt ve arkadaşlarının (2025) kapsam derlemesi bu ölçütleri kullanmış, ancak incelenen çalışmalarda PIMD’nin tanım ve
-              terminolojisinde birlik olmadığını saptamıştır.
+              Bu ölçütler yaygın olarak kullanılsa da PIMD’nin tanım ve terminolojisinde henüz tam bir birlik yoktur.
             </p>
           </section>
 

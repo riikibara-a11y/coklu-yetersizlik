@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { PT_Sans } from "next/font/google";
 import { A11yProvider, themeBootScript } from "@/components/A11yProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
 import "./globals.css";
 
-const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"], display: "swap" });
-const heading = Plus_Jakarta_Sans({ variable: "--font-heading", subsets: ["latin", "latin-ext"], display: "swap" });
+const ptSans = PT_Sans({ variable: "--font-body", subsets: ["latin", "latin-ext"], weight: ["400", "700"], style: ["normal", "italic"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr" data-scroll-behavior="smooth" suppressHydrationWarning className={`${body.variable} ${heading.variable} h-full`}>
+    <html lang="tr" data-scroll-behavior="smooth" suppressHydrationWarning className={`${ptSans.variable} h-full`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

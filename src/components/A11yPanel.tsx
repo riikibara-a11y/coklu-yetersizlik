@@ -105,12 +105,23 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         </fieldset>
 
         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line p-4 hover:bg-tint">
-          <span className="font-semibold">Animasyonları azalt</span>
+          <span className="font-semibold">Animasyonları kapat</span>
           <input
             type="checkbox"
             role="switch"
             checked={settings.reduceMotion}
             onChange={(e) => update({ reduceMotion: e.target.checked })}
+            className="size-5 shrink-0 accent-blue-600"
+          />
+        </label>
+
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-line p-4 hover:bg-tint">
+          <span className="font-semibold">Ses efektlerini kapat</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={!settings.sound}
+            onChange={(e) => update({ sound: !e.target.checked })}
             className="size-5 shrink-0 accent-blue-600"
           />
         </label>

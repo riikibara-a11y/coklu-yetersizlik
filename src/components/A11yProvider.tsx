@@ -2,23 +2,26 @@
 
 import { MotionConfig } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { sfx } from "@/lib/sfx";
 
 export type SiteSettings = {
   fontScale: 1 | 1.15 | 1.3;
   theme: "light" | "dark";
   reduceMotion: boolean;
+  sound: boolean;
 };
 
 const defaults: SiteSettings = {
   fontScale: 1,
   theme: "light",
   reduceMotion: false,
+  sound: true,
 };
 
 export const STORAGE_KEY = "cy-settings";
 
 /** Sayfa boyanmadan önce temayı uygular (beyaz parlama olmasın diye). */
-export const themeBootScript = `try{var s=JSON.parse(localStorage.getItem("${STORAGE_KEY}")||"{}");var d=document.documentElement;if(s.theme==="dark")d.dataset.theme="dark";if(s.fontScale)d.style.setProperty("--font-scale",s.fontScale);if(s.reduceMotion)d.dataset.motion="reduce";}catch(e){}`;
+export const themeBootScript = `try{var s=JSON.parse(localStorage.getItem("${STORAGE_KEY}")||"{}");var d=document.documentElement;if(s.theme==="dark")d.dataset.theme="dark";if(s.fontScale)d.style.setProperty("--font-scale",s.fontScale);if(s.reduceMotion)d.dataset.motion="reduce";if(s.sound===false)d.dataset.sound="off";}catch(e){}`;
 
 type Ctx = {
   settings: SiteSettings;
@@ -39,6 +42,7 @@ function apply(s: SiteSettings) {
   root.style.setProperty("--font-scale", String(s.fontScale));
   root.dataset.theme = s.theme;
   root.dataset.motion = s.reduceMotion ? "reduce" : "default";
+  root.dataset.sound = s.sound ? "on" : "off";
 }
 
 export function A11yProvider({ children }: { children: React.ReactNode }) {
@@ -56,6 +60,18 @@ export function A11yProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* depo erişilemezse varsayılanlar geçerli */
     }
+  }, []);
+
+  // Tüm düğme ve bağlantılarda hafif tık sesi
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.("button, a, [role=switch], input[type=checkbox]");
+      if (!el || el.closest("[data-no-click-sound]")) return;
+      if (el.matches("input[type=checkbox], [role=switch]")) sfx.toggle();
+      else sfx.click();
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   const update = useCallback((patch: Partial<SiteSettings>) => {

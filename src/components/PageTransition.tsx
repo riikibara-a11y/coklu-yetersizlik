@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { sfx } from "@/lib/sfx";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -89,6 +90,7 @@ export function PageTransition() {
       e.stopPropagation();
       let path = url.pathname;
       if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length) || "/";
+      sfx.splash();
       setPhase({ kind: "cover", x: e.clientX, y: e.clientY, seed: Math.floor(Math.random() * 10000) });
       window.setTimeout(() => router.push(path + url.search + url.hash), COVER_MS);
       // Güvenlik: gezinme takılırsa perdeyi kaldır
@@ -106,6 +108,7 @@ export function PageTransition() {
     lastPath.current = pathname;
     if (phaseRef.current.kind === "cover") {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      sfx.wave();
       setPhase({ kind: "reveal", seed: Math.floor(Math.random() * 10000) });
     }
   }, [pathname]);

@@ -121,9 +121,9 @@ export default function EgitimPage() {
             <Reveal className="card mt-6 overflow-hidden">
               <div className="grid md:grid-cols-3">
                 {[
-                  { v: "%16", l: "okul gününün %80’inden fazlasını genel sınıfta geçiriyor" },
-                  { v: "%40", l: "standart lise diplomasıyla mezun oluyor (tüm gruplar içinde en düşük)" },
-                  { v: "%39", l: "alternatif belgeyle mezun oluyor (tüm gruplar içinde en yüksek)" },
+                  { v: "%16", l: "ABD’de çoklu yetersizliği olan öğrencilerin okul gününün %80’inden fazlasını genel sınıfta geçirenler" },
+                  { v: "%40", l: "standart lise diplomasıyla mezun olanlar (tüm gruplar içinde en düşük)" },
+                  { v: "%39", l: "alternatif belgeyle mezun olanlar (tüm gruplar içinde en yüksek)" },
                 ].map((x) => (
                   <div key={x.v} className="border-line p-6 md:border-r last:border-r-0">
                     <p className="font-display text-4xl font-extrabold text-brand">{x.v}</p>
@@ -131,13 +131,10 @@ export default function EgitimPage() {
                   </div>
                 ))}
               </div>
-              <p className="border-t border-line bg-tint px-6 py-3 text-sm">
-                ABD’de çoklu yetersizliği olan öğrenciler, 2021–23 verileri
-              </p>
             </Reveal>
             <p className="mt-6 leading-relaxed">
-              MEB (2024), öğrencilerin öğrendikleri becerileri akranlarıyla birlikte sergileyebilmeleri için kaynaştırma/bütünleştirme
-              uygulamalarının sürdürülmesi gerektiğini vurgular. Ek yetersizliği olan çocuklar için aileye
+              Öğrencilerin öğrendikleri becerileri akranlarıyla birlikte sergileyebilmeleri için kaynaştırma/bütünleştirme
+              uygulamalarının sürdürülmesi gerekir. Ek yetersizliği olan çocuklar için aileye
               önerilen ise bütün yetersizlik alanlarında programı bulunan kurumları seçmektir; aksi hâlde bazı alanlardaki çalışmalar eksik
               kalır.
             </p>

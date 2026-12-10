@@ -51,7 +51,7 @@ export const films: Film[] = [
       "Ela iki yaşında geçirdiği hastalıkla hem görme hem işitme yetisini kaybeder. Hayatı, kendini ona adayan Mahir Hoca’yla tanışınca değişir. Başrollerde Beren Saat ve Uğur Yücel.",
     kaynaklar: [
       { ad: "Fragman", src: "https://www.youtube.com/watch?v=wNqX4XWmUX4" },
-      { ad: "Kaynak 2", src: "" },
+      { ad: "Film", src: "https://www.youtube.com/embed/HK-DXhApYcw" },
       { ad: "Kaynak 3", src: "" },
     ],
   },
@@ -117,10 +117,10 @@ export type Video = {
 
 export const videos: Video[] = [
   {
-    title: "Ağır ve Çoklu Yetersizliği Olan Çocukların Eğitiminde Kullanılan Stratejiler",
-    channel: "Sanal Üniversite Özel Eğitim · Doç. Dr. Pınar Şafak",
-    youtubeId: "sVXTT3ddmHM",
-    summary: "Ağır ve çoklu yetersizliği olan çocukların eğitiminde kullanılan öğretim stratejileri üzerine Türkçe seminer.",
+    title: "Çoklu Yetersizlik – Kamu Spotu",
+    channel: "Salihli RAM",
+    youtubeId: "T2F7fauENSo",
+    summary: "Çoklu yetersizliği tanıtan kısa kamu spotu.",
   },
   {
     title: "What is AAC?",

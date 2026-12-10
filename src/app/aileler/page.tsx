@@ -94,10 +94,7 @@ export default function AilelerPage() {
           </section>
 
           <section>
-            <SectionTitle id="evde" kicker="Pratik öneriler" title="Evde yapılabilecekler">
-              Aşağıdaki öneriler sitedeki kaynaklarda öne çıkan ilkelerden derlenmiştir (işlevsel beceriler, seçim yapma, tutarlı iletişim,
-              sağlık planı).
-            </SectionTitle>
+            <SectionTitle id="evde" kicker="Pratik öneriler" title="Evde yapılabilecekler" />
             <ul className="mt-8 grid gap-3 md:grid-cols-2">
               {homeTips.map((t, i) => (
                 <Reveal as="li" key={t} delay={(i % 2) * 0.06} className="flex gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
@@ -109,7 +106,7 @@ export default function AilelerPage() {
           </section>
 
           <section>
-            <SectionTitle id="rehberler" kicker="Resmî kaynaklar" title="MEB aile rehber kitapçıkları">
+            <SectionTitle id="rehberler" kicker="İndirilebilir" title="MEB aile rehber kitapçıkları">
               MEB Özel Eğitim ve Rehberlik Hizmetleri Genel Müdürlüğü’nün ailelere yönelik ücretsiz kitapçıklarından çoklu yetersizlikle en
               ilgili olanlar:
             </SectionTitle>
