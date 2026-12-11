@@ -28,6 +28,8 @@ const TOOLS = {
   atla: { ad: "Sonraki soruya ışınlan", fiyat: 25, aciklama: "Yolu atla, sıradaki soru hemen gelsin" },
 } as const;
 const TURBO_SEC = 30;
+/** 2× hız bitince yavaşlamaya alışmak için verilen kısa kalkan (sn) */
+const TURBO_END_SHIELD = 1.5;
 
 /* Zorluk: koşu başlangıç hızından tavan hıza yumuşakça yaklaşır (eskiden doğrusal artıp 42'ye çıkıyordu) */
 type Diff = "kolay" | "orta" | "zor";
@@ -66,10 +68,26 @@ function rnd() {
   return Math.random();
 }
 
-/** Engel yoğunluğu 0→1, hedef puana (150.000) kadar yavaş yavaş artar:
- *  ≈20.000 puanda 0.26 · 40.000'de 0.40 · 60.000'de 0.53 · 100.000'de 0.75 · 150.000'de 1 */
-const density = (dist: number) => Math.min(1, dist / (TARGET / 6)) ** 0.7;
-/** İki engel sırası arasında oyuncuya kalan tepki süresi (sn): 1.4 sn'den 0.85 sn'ye iner */
+/** Puan → yoğunluk eşdeğeri. Eski eğride 20.000'deki yoğunluk artık 20–50.000'e, 30.000'deki
+ *  50–100.000'e, 40.000'deki 100–125.000'e, 50.000'deki 125–150.000'e yayılır. */
+const DENSITY_STEPS: [score: number, eq: number][] = [
+  [0, 0],
+  [20_000, 12_000],
+  [50_000, 20_000],
+  [100_000, 30_000],
+  [125_000, 40_000],
+  [150_000, 50_000],
+];
+/** Engel yoğunluğu 0→≈0.46: 20.000 puanda 0.17 · 50.000'de 0.24 · 100.000'de 0.32 · 150.000'de 0.46 */
+const density = (dist: number) => {
+  const sc = Math.min(dist * 6, TARGET);
+  const i = Math.max(1, DENSITY_STEPS.findIndex(([p]) => p >= sc));
+  const [p0, e0] = DENSITY_STEPS[i - 1];
+  const [p1, e1] = DENSITY_STEPS[i];
+  const eq = e0 + ((e1 - e0) * (sc - p0)) / (p1 - p0);
+  return (eq / TARGET) ** 0.7;
+};
+/** İki engel sırası arasında oyuncuya kalan tepki süresi (sn): 1.4 sn'den ≈1.15 sn'ye iner */
 const rowGapSec = (dist: number) => 1.4 - 0.55 * density(dist);
 
 const baseSpeed = (dist: number, diff: Diff) => {
@@ -358,6 +376,7 @@ export function SchoolRun() {
       s.dist += v * dt;
       s.qTimer -= dt;
       s.shield = Math.max(0, s.shield - dt);
+      if (s.turbo > 0 && s.turbo - dt <= 0) s.shield = Math.max(s.shield, TURBO_END_SHIELD);
       s.turbo = Math.max(0, s.turbo - dt);
       s.invuln = Math.max(0, s.invuln - dt);
       s.slide = Math.max(0, s.slide - dt);
