@@ -553,6 +553,8 @@ export function EmpathySim() {
     type Batch = { g: THREE.BufferGeometry; m: THREE.Material; list: THREE.Matrix4[]; colors: (THREE.Color | null)[]; cast: boolean };
     const batches = new Map<string, Batch>();
     const dummy = new THREE.Object3D();
+    // Önce yön (ry), sonra eğim (rx): yoksa döndürülmüş bankların sırtlığı ve yan duvardaki saatler yamuk çıkıyordu
+    dummy.rotation.order = "YXZ";
     const white = new THREE.Color("#ffffff");
     type PutOpts = { rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number; color?: string; cast?: boolean };
     const put = (key: string, g: () => THREE.BufferGeometry, m: () => THREE.Material, x: number, y: number, z: number, o: PutOpts = {}) => {
@@ -1182,7 +1184,26 @@ export function EmpathySim() {
 
     /* ---------------- Çarpışma ---------------- */
     const R = chair ? 0.42 : 0.3;
+    /* Rampa korkulukları: rampanın iki yanındaki demirler duvar gibi davranır, rampaya yalnızca uçlarından girilir */
+    const RAIL = 0.85;
+    const railHit = (px: number, pz: number) => {
+      const tx = toTile(px);
+      const tz = toTile(pz);
+      for (let dz = -1; dz <= 1; dz++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = tx + dx;
+          const z = tz + dz;
+          if (cell(x, z) !== "R") continue;
+          const horiz = cell(x - 1, z) === "R" || cell(x + 1, z) === "R";
+          const along = horiz ? px - center(x) : pz - center(z);
+          const across = horiz ? pz - center(z) : px - center(x);
+          if (Math.abs(along) > TILE / 2) continue;
+          for (const side of [-RAIL, RAIL]) if (Math.abs(across - side) < R) return true;
+        }
+      return false;
+    };
     const blockedAt = (px: number, pz: number) => {
+      if (railHit(px, pz)) return "|";
       for (const [ox, oz] of [
         [-R, -R],
         [R, -R],
