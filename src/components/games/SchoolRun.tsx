@@ -90,6 +90,18 @@ const density = (dist: number) => {
 /** İki engel sırası arasında oyuncuya kalan tepki süresi (sn): 1.4 sn'den ≈1.15 sn'ye iner */
 const rowGapSec = (dist: number) => 1.4 - 0.55 * density(dist);
 
+/** Her koşuda soruların sırası karışır (Fisher–Yates): kaybedip yeniden başlayan farklı sorular görür */
+function shuffledOrder() {
+  const order = sorular.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+/** Koşunun n. sorusu (1'den başlar) */
+const nthQuestion = (order: number[], n: number) => sorular[order[(n - 1) % order.length]];
+
 const baseSpeed = (dist: number, diff: Diff) => {
   const d = DIFF[diff];
   return d.v0 + (d.vmax - d.v0) * (1 - Math.exp(-dist / RAMP));
@@ -142,6 +154,7 @@ export function SchoolRun() {
     qTimer: 18,
     spawnedQ: 0,
     askedQ: 0,
+    qOrder: sorular.map((_, i) => i),
     skipped: 0,
     shield: 0,
     invuln: 0,
@@ -176,6 +189,7 @@ export function SchoolRun() {
       qTimer: nextQTimer(15, 5),
       spawnedQ: 0,
       askedQ: 0,
+      qOrder: shuffledOrder(),
       skipped: 0,
       shield: 0,
       invuln: 0,
@@ -278,7 +292,7 @@ export function SchoolRun() {
       s.askedQ += 1;
       if (!cardOnRoad) s.spawnedQ += 1;
       s.qTimer = nextQTimer(25, 10);
-      setQ({ soru: sorular[(s.askedQ - 1) % sorular.length], secilen: null, no: s.askedQ, coins: s.coins });
+      setQ({ soru: nthQuestion(s.qOrder, s.askedQ), secilen: null, no: s.askedQ, coins: s.coins });
     }
   };
 
@@ -430,7 +444,7 @@ export function SchoolRun() {
           o.dead = true;
           s.askedQ += 1;
           sfx.power();
-          const soru = sorular[(s.askedQ - 1) % sorular.length];
+          const soru = nthQuestion(s.qOrder, s.askedQ);
           setQ({ soru, secilen: null, no: s.askedQ, coins: s.coins });
           setPhase("question");
           s.halt = true;
