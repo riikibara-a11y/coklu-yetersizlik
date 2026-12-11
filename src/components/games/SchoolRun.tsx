@@ -66,6 +66,12 @@ function rnd() {
   return Math.random();
 }
 
+/** Engel yoğunluğu 0→1, hedef puana (150.000) kadar yavaş yavaş artar:
+ *  ≈20.000 puanda 0.26 · 40.000'de 0.40 · 60.000'de 0.53 · 100.000'de 0.75 · 150.000'de 1 */
+const density = (dist: number) => Math.min(1, dist / (TARGET / 6)) ** 0.7;
+/** İki engel sırası arasında oyuncuya kalan tepki süresi (sn): 1.4 sn'den 0.85 sn'ye iner */
+const rowGapSec = (dist: number) => 1.4 - 0.55 * density(dist);
+
 const baseSpeed = (dist: number, diff: Diff) => {
   const d = DIFF[diff];
   return d.v0 + (d.vmax - d.v0) * (1 - Math.exp(-dist / RAMP));
@@ -276,13 +282,14 @@ export function SchoolRun() {
   /* ---------------- Dünya üretimi ---------------- */
   const spawnRow = () => {
     const s = g.current;
-    const d = Math.min(1, s.dist / 4500);
+    const d = density(s.dist);
     const lanes = [-1, 0, 1].sort(() => rnd() - 0.5);
     const roll = rnd();
-    const count = roll < 0.22 * d ? 3 : roll < 0.62 - 0.25 * d ? 1 : 2;
+    // 3 şeritli duvar en fazla %15, tek engelli sıra en az %40
+    const count = roll < 0.15 * d ? 3 : roll < 0.65 - 0.25 * d ? 1 : 2;
     const pick = (): Kind => {
       const r = rnd();
-      if (r < 0.12 + 0.1 * d) return "bus";
+      if (r < 0.12 + 0.08 * d) return "bus";
       if (r < 0.42) return "car";
       if (r < 0.62) return "barrier";
       if (r < 0.78) return "boxes";
@@ -379,7 +386,8 @@ export function SchoolRun() {
       s.nextRow -= v * dt;
       if (s.nextRow <= 0) {
         spawnRow();
-        s.nextRow = Math.max(10, 18 - s.dist / 400) + rnd() * 3;
+        // Aralık hıza göre ölçeklenir: koşu hızlandıkça sıralar seyrekleşir, tepki süresi korunur
+        s.nextRow = v * rowGapSec(s.dist) + rnd() * 3;
       }
 
       for (const o of s.objs) {
