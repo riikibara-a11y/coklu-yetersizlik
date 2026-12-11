@@ -17,6 +17,9 @@
  *   - "oku": kitabı sitede açmak için gömme adresi (ör. Scribd'de
  *     "Embed" menüsündeki adres: "https://www.scribd.com/embeds/123456789/content").
  *     Boş bırakılırsa "Sitede oku" düğmesi görünmez.
+ *   - "summary": kartta görünen kısa özet.
+ *   - "kunye": kitaba tıklayınca açılan panelin üstündeki bilgiler (etiket, değer).
+ *   - "ozet": panelin altındaki uzun özet; her satır bir paragraf.
  */
 
 export type MediaSource = { ad: string; src: string };
@@ -74,37 +77,92 @@ export type Book = {
   title: string;
   author: string;
   publisher: string;
+  /** Kartta görünen kısa özet */
   summary: string;
   kapak: string;
   oku: string;
+  /** Panelin üstündeki künye satırları: [etiket, değer] */
+  kunye: [string, string][];
+  /** Panelin altındaki uzun özet (paragraflar) */
+  ozet: string[];
 };
 
 export const books: Book[] = [
   {
-    title: "İçimdeki Müzik",
-    author: "Sharon M. Draper",
-    publisher: "Timaş Genç",
+    title: "Haben",
+    author: "Haben Girma",
+    publisher: "Twelve (Hachette)",
     summary:
-      "Out of My Mind filminin uyarlandığı roman. Melody’nin iletişim cihazıyla sesini bulması. Yazarın kızı da serebral palsili.",
-    kapak: "icimdeki-muzik.jpg",
+      "Harvard Hukuk Fakültesi’nden mezun olan ilk görme-işitme yetersizliği olan kişinin anısı. Erişilebilirliğin bir lütuf değil, birlikte tasarlanacak bir hak olduğunu gösteriyor.",
+    kapak: "haben.jpg",
     oku: "",
+    kunye: [
+      ["Özgün ad", "Haben: The Deafblind Woman Who Conquered Harvard Law"],
+      ["Yazar", "Haben Girma"],
+      ["Yayınevi", "Twelve (Hachette Book Group)"],
+      ["Yayın tarihi", "6 Ağustos 2019"],
+      ["Sayfa", "288"],
+      ["Dil", "İngilizce"],
+      ["Tür", "Anı / otobiyografi"],
+      ["Konu", "Görme-işitme yetersizliği (sağır-körlük)"],
+      ["ISBN", "978-1-5387-2872-7"],
+    ],
+    ozet: [
+      "Haben Girma, Eritreli bir anne ile Etiyopyalı bir babanın kızı olarak Kaliforniya’da büyür; hem görme hem işitme yetersizliği vardır. Kitap, onun çocukluğundan başlayarak dünyayı dokunma, artık görme ve işitme ile birlikte yaratıcı çözümlerle nasıl keşfettiğini anlatır. Ailesinin göç hikâyesi ile kendi bağımsızlık arayışı yan yana ilerler.",
+      "Gençlik yıllarında Mali’de bir okul inşaatında gönüllü çalışmaktan Alaska’da buzula tırmanmaya, salsa öğrenmekten rehber köpeği Maxine ile yeni bir kampüste yolunu bulmaya kadar uzanan bölümler, engellerin çoğunun kişinin kendisinden değil çevrenin tasarımından kaynaklandığını gösterir. Haben, konuşmaları bir klavye ile kendisine aktarılan yazıyı Braille ekranında okuyarak sürdürür; okuru da bu iletişimin içine çeker.",
+      "Harvard Hukuk Fakültesi’ne giden yol, kitabın doruk noktasıdır: Haben, 2013’te bu okuldan mezun olan ilk görme-işitme yetersizliği olan kişi olur ve engelli hakları avukatı olarak çalışmaya başlar. Anı, bireysel bir başarı öyküsünün ötesinde, erişilebilirliğin herkes için daha iyi bir dünya kurduğunu savunur. Çoklu yetersizliği olan bireylerle çalışanlar için iletişim ve uyarlamaya dair somut örneklerle doludur.",
+    ],
   },
   {
-    title: "Hayalet Çocuk",
-    author: "Martin Pistorius ve Megan Lloyd-Davies",
-    publisher: "Pena Yayınları",
+    title: "Raising a Rare Girl",
+    author: "Heather Lanier",
+    publisher: "Penguin Press",
     summary:
-      "Gerçek yaşam öyküsü. Yıllarca hareket edemeyen ve konuşamayan, ama her şeyi algılayan bir gencin iletişim teknolojisiyle “bedeninden kaçışı”.",
-    kapak: "hayalet-cocuk.jpg",
+      "Nadir görülen Wolf-Hirschhorn sendromuyla doğan kızı Fiona’yı büyüten bir annenin anısı. “Normal” ve “mükemmel” kavramlarını sorgulayan dürüst ve şiirsel bir anlatı.",
+    kapak: "raising-a-rare-girl.jpg",
     oku: "",
+    kunye: [
+      ["Özgün ad", "Raising a Rare Girl: A Memoir"],
+      ["Yazar", "Heather Lanier"],
+      ["Yayınevi", "Penguin Press"],
+      ["Yayın tarihi", "7 Temmuz 2020"],
+      ["Sayfa", "320"],
+      ["Dil", "İngilizce"],
+      ["Tür", "Anı"],
+      ["Konu", "Wolf-Hirschhorn sendromu (4. kromozomda nadir delesyon)"],
+      ["ISBN", "978-0-525-55963-4"],
+    ],
+    ozet: [
+      "Şair ve deneme yazarı Heather Lanier, hamileliği boyunca “her şeyi doğru yapmaya” çalışır: doğru beslenir, doğru kitapları okur, kusursuz bir bebek bekler. Kızı Fiona doğduğunda çok küçüktür; aylar sonra, 4. kromozomdaki bir eksiklikten kaynaklanan ve çok nadir görülen Wolf-Hirschhorn sendromu tanısı konur. Doktorlar Fiona’nın yürüyemeyebileceğini, konuşamayabileceğini söyler.",
+      "Kitap, bu tanının ardından gelen tıbbi randevuları, terapileri, beslenme ve gelişim kaygılarını açık yüreklilikle anlatır. Ancak asıl yolculuk annenin içindedir: Lanier, çocuğunu “düzeltilmesi gereken bir sorun” olarak görmeye zorlayan bakışla yüzleşir. Fiona’nın kendi hızında öğrendiklerini, kahkahasını ve insanlarla kurduğu bağı izledikçe başarıyı ve gelişimi ölçen cetvellerin ne kadar dar olduğunu fark eder.",
+      "Raising a Rare Girl, bir ebeveynlik anısından çok, değer ve sevgi üzerine bir düşünme kitabıdır. Lanier, “iyi” ve “kötü” etiketlerinin bir insanı anlatmakta yetersiz kaldığını savunur ve okuru farklı bedenleri ve zihinleri merak ve kabulle karşılamaya davet eder. Ailelerin tanı sonrasında yaşadığı duygusal süreci anlamak isteyen öğretmen ve uzmanlar için güçlü bir kaynaktır.",
+    ],
   },
   {
-    title: "Stuck in Neutral",
-    author: "Terry Trueman",
-    publisher: "HarperTeen",
-    summary: "Ağır serebral palsili 14 yaşındaki Shawn’ın iç sesi. Çevresi onu bitkisel hayatta sanır, oysa zihni keskin ve esprilidir.",
-    kapak: "stuck-in-neutral.jpg",
+    title: "The Boy in the Moon",
+    author: "Ian Brown",
+    publisher: "Random House Canada",
+    summary:
+      "Gazeteci Ian Brown’ın, konuşamayan ve ağır çoklu yetersizliği olan oğlu Walker’ın iç dünyasını anlama arayışı. 2010 Charles Taylor Ödülü sahibi.",
+    kapak: "the-boy-in-the-moon.jpg",
     oku: "",
+    kunye: [
+      ["Özgün ad", "The Boy in the Moon: A Father’s Search for His Disabled Son"],
+      ["Yazar", "Ian Brown"],
+      ["Yayınevi", "Random House Canada"],
+      ["Yayın yılı", "2009"],
+      ["Sayfa", "304"],
+      ["Dil", "İngilizce"],
+      ["Tür", "Anı / edebi kurgu dışı"],
+      ["Konu", "Kardiyo-fasiyo-kütanöz (CFC) sendromu"],
+      ["Ödüller", "Charles Taylor Ödülü, B.C. National Award, Trillium Ödülü (2010)"],
+      ["ISBN", "978-0-307-35710-6"],
+    ],
+    ozet: [
+      "Kanadalı gazeteci Ian Brown’ın oğlu Walker, dünyada çok az kişide görülen kardiyo-fasiyo-kütanöz (CFC) sendromuyla doğar. Walker konuşamaz, tüple beslenir, kendine zarar verme davranışları vardır ve sürekli bakıma ihtiyaç duyar. Kitap, Brown ve eşinin yıllarca süren uykusuz gecelerini, yorgunluğu ve buna karşın oğullarına duydukları derin sevgiyi dürüstçe anlatır.",
+      "Önce The Globe and Mail gazetesinde bir yazı dizisi olarak başlayan anlatı, bir babanın sorusu etrafında döner: Walker’ın zihninde neler oluyor ve onun gibi bir hayatın anlamı nedir? Brown bu soruların peşinde CFC sendromlu çocukları olan aileleri, genetik araştırmacıları ve hekimleri ziyaret eder; Fransa’da L’Arche topluluklarının kurucusu Jean Vanier ile görüşür.",
+      "Kitap aynı zamanda Walker’ın bir bakım evine yerleşmesi gibi zor bir kararın ve bu kararın ardındaki suçluluk ile rahatlamanın da hikâyesidir. Brown, toplumun “verimlilik” ölçüsünün dışında kalan hayatların değerini sorgularken, bakım veren ailelerin desteklenmesi gerektiğini güçlü biçimde savunur. 2010’da Charles Taylor Edebi Kurgu Dışı Ödülü başta olmak üzere birçok ödül almıştır.",
+    ],
   },
 ];
 
