@@ -266,6 +266,23 @@ html[data-motion="reduce"] .train-move {
   to { transform: translateY(-110%); }
 }
 
+/* ---------- Oyun ekranları: küçük çerçevede (telefon) yazılar ve boşluklar küçülür ---------- */
+.game-frame { container: game / inline-size; }
+@container game (max-width: 560px) {
+  .game-screen { gap: 0.6rem; padding: 0.75rem 0.9rem; }
+  .game-screen h2 { font-size: 1.35rem; line-height: 1.2; }
+  .game-screen p { font-size: 0.85rem; line-height: 1.4; }
+  .game-screen button.rounded-xl { padding: 0.55rem 1.1rem; font-size: 1rem; }
+  /* Uzun açıklamalı ekranlarda ana düğme kaydırmadan görünsün: alta yapışır */
+  .game-screen > [data-game-action],
+  .game-screen > :has(> [data-game-action]) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    filter: drop-shadow(0 -6px 10px rgb(22 27 51 / 0.85));
+  }
+}
+
 /* ---------- Alt bilgi animasyonu ---------- */
 .orbit-a, .orbit-b, .orbit-c {
   transform-box: fill-box;

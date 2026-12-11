@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- joystick değeri, oyun döngüsünün okuduğu ref'e yazılır */
 
-import { Maximize2, Minimize2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Maximize2, Minimize2, Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSettings } from "@/components/A11yProvider";
 
@@ -124,6 +124,11 @@ export function useSwipe(target: React.RefObject<HTMLElement | null>, onSwipe: (
       st = 0,
       fired = false;
     const s = (e: TouchEvent) => {
+      // Dokunmatik tuş ve joystick üzerindeki hareketler kaydırma sayılmaz
+      if ((e.target as Element | null)?.closest?.("[data-no-swipe]")) {
+        fired = true;
+        return;
+      }
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
       st = performance.now();
@@ -246,60 +251,173 @@ export function stepParticles(ctx: CanvasRenderingContext2D, list: Particle[], d
 /* Arayüz parçaları                                                    */
 /* ------------------------------------------------------------------ */
 
-/** Oyun çerçevesi: tam ekran, ses ve duraklat düğmeleri. */
+/* ------------------------------------------------------------------ */
+/* Tam ekran                                                           */
+/* ------------------------------------------------------------------ */
+const AUTOFULL_KEY = "game-autofull";
+
+/** "Başlayınca tam ekran" tercihi: kayıt yoksa dokunmatik cihazlarda açık (önerilen), masaüstünde kapalı. */
+function useAutoFull() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(AUTOFULL_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tercih yalnızca tarayıcıda okunabilir
+    setOn(saved === null ? window.matchMedia("(pointer: coarse)").matches : saved === "1");
+  }, []);
+  const set = (v: boolean) => {
+    setOn(v);
+    localStorage.setItem(AUTOFULL_KEY, v ? "1" : "0");
+  };
+  return [on, set] as const;
+}
+
+type OrientationLock = { lock?: (o: "landscape") => Promise<void>; unlock?: () => void };
+
+/**
+ * Oyun çerçevesi: tam ekran, ses ve duraklat düğmeleri.
+ * Tam ekranda telefon yatay konuma kilitlenir. Öğe tam ekranını desteklemeyen tarayıcılarda (iPhone Safari)
+ * çerçeve sayfanın tamamını kaplayan sabit bir katmana dönüşür.
+ * `controls`: dokunmatik kontroller; tam ekranda çerçevenin içinde, normalde çerçevenin altında çizilir.
+ */
 export function GameFrame({
   children,
   onPause,
   paused,
   canPause,
   aspect,
+  controls,
 }: {
   children: React.ReactNode;
   onPause?: () => void;
   paused?: boolean;
   canPause?: boolean;
   aspect: string;
+  controls?: (full: boolean) => React.ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
+  const [native, setNative] = useState(false);
+  const [pseudo, setPseudo] = useState(false);
+  const full = native || pseudo;
+  const [autoFull, setAutoFull] = useAutoFull();
+  // Oyuncu tam ekrandan kendisi çıktıysa bu sayfada bir daha kendiliğinden açılmaz
+  const leftByUser = useRef(false);
   const { settings, update } = useSettings();
+  const [portrait, setPortrait] = useState(false);
 
   useEffect(() => {
-    const on = () => setFull(document.fullscreenElement === box.current);
+    const on = () => {
+      const isFull = document.fullscreenElement === box.current;
+      setNative(isFull);
+      if (isFull) setPseudo(false);
+      if (!isFull) (screen.orientation as unknown as OrientationLock | undefined)?.unlock?.();
+    };
     document.addEventListener("fullscreenchange", on);
     return () => document.removeEventListener("fullscreenchange", on);
   }, []);
 
-  const toggleFull = () => {
+  useEffect(() => {
+    const mq = window.matchMedia("(orientation: portrait)");
+    const on = () => setPortrait(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+
+  // Sabit katman açıkken sayfa arkada kaymasın
+  useEffect(() => {
+    if (!pseudo) return;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [pseudo]);
+
+  const enter = () => {
+    const el = box.current;
+    if (!el) return;
+    if (document.fullscreenEnabled && el.requestFullscreen) {
+      let settled = false;
+      el.requestFullscreen({ navigationUI: "hide" })
+        .then(() => (screen.orientation as unknown as OrientationLock | undefined)?.lock?.("landscape"))
+        .catch(() => {})
+        .finally(() => {
+          settled = true;
+          if (document.fullscreenElement !== el) setPseudo(true);
+        });
+      // Bazı gömülü tarayıcılarda istek hiç sonuçlanmaz: sayfayı kaplayan katmana geç
+      window.setTimeout(() => !settled && document.fullscreenElement !== el && setPseudo(true), 1000);
+    } else setPseudo(true);
+  };
+  const exit = () => {
+    leftByUser.current = true;
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void box.current?.requestFullscreen?.();
+    setPseudo(false);
+  };
+  const toggleFull = () => (full ? exit() : enter());
+
+  // Oyun ekranındaki ana düğmeye (Başla, Devam et…) basılınca tercih açıksa tam ekrana geç.
+  // Tıklama anında çağrılır: tarayıcı tam ekranı yalnızca kullanıcı hareketiyle açar.
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (!autoFull || full || leftByUser.current) return;
+    if ((e.target as Element).closest("[data-game-screen] [data-game-action]")) enter();
   };
 
   const btn = "grid size-10 place-items-center rounded-full bg-navy-950/55 text-white ring-1 ring-white/20 backdrop-blur hover:bg-navy-950/75";
+  const landscapeGame = (() => {
+    const [w, h] = aspect.split("/").map(Number);
+    return w >= h;
+  })();
 
   return (
-    <div
-      ref={box}
-      className={`relative mx-auto w-full select-none overflow-hidden rounded-3xl bg-navy-950 shadow-md ring-1 ring-navy-800 ${full ? "flex items-center justify-center rounded-none" : ""}`}
-      style={{ touchAction: "none" }}
-    >
-      <div className="relative w-full" style={{ aspectRatio: aspect, maxHeight: full ? "100vh" : undefined, maxWidth: full ? `calc(100vh * (${aspect.replace("/", "/")}))` : undefined }}>
-        {children}
-      </div>
-      <div className="absolute right-3 top-3 z-20 flex gap-2">
-        {canPause && (
-          <button type="button" onClick={onPause} className={btn} aria-label={paused ? "Devam et" : "Duraklat"}>
-            {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-          </button>
+    <>
+      <div
+        ref={box}
+        onClickCapture={onClickCapture}
+        className={`game-frame mx-auto w-full select-none overflow-hidden bg-navy-950 ${
+          full ? "flex items-center justify-center" : "rounded-3xl shadow-md ring-1 ring-navy-800"
+        } ${pseudo ? "fixed inset-0 z-[80] h-[100dvh]" : "relative"}`}
+        style={{ touchAction: "none", overscrollBehavior: "none" }}
+      >
+        <div
+          className="relative w-full"
+          style={{ aspectRatio: aspect, maxHeight: full ? "100dvh" : undefined, maxWidth: full ? `calc(100dvh * (${aspect}))` : undefined }}
+        >
+          {children}
+        </div>
+        {full && controls && (
+          <div className="pointer-events-none absolute inset-0 z-20 [&>*]:pointer-events-auto" data-no-swipe>
+            {controls(true)}
+          </div>
         )}
-        <button type="button" onClick={() => update({ sound: !settings.sound })} className={btn} aria-label={settings.sound ? "Sesi kapat" : "Sesi aç"}>
-          {settings.sound ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
-        </button>
-        <button type="button" onClick={toggleFull} className={btn} aria-label={full ? "Tam ekrandan çık" : "Tam ekran"}>
-          {full ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
-        </button>
+        {full && portrait && landscapeGame && (
+          <p className="pointer-events-none absolute inset-x-0 top-3 z-30 mx-auto flex w-fit items-center gap-2 rounded-full bg-navy-950/80 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20">
+            <RotateCw className="size-4" aria-hidden /> Daha geniş görüntü için telefonu yan çevir
+          </p>
+        )}
+        <div className="absolute right-3 top-3 z-30 flex gap-2">
+          {canPause && (
+            <button type="button" onClick={onPause} className={btn} aria-label={paused ? "Devam et" : "Duraklat"}>
+              {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+            </button>
+          )}
+          <button type="button" onClick={() => update({ sound: !settings.sound })} className={btn} aria-label={settings.sound ? "Sesi kapat" : "Sesi aç"}>
+            {settings.sound ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+          </button>
+          <button type="button" onClick={toggleFull} className={btn} aria-label={full ? "Tam ekrandan çık" : "Tam ekran"}>
+            {full ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
+          </button>
+        </div>
       </div>
-    </div>
+      {!full && controls && <div data-no-swipe>{controls(false)}</div>}
+      <label className="mx-auto mt-3 flex w-fit cursor-pointer items-center gap-2.5 rounded-full px-3 py-1.5 text-sm text-ink hover:bg-tint">
+        <input type="checkbox" className="size-4 accent-accent" checked={autoFull} onChange={(e) => setAutoFull(e.target.checked)} />
+        <span>
+          Başlayınca tam ekran ve yatay mod <span className="text-muted">(önerilen)</span>
+        </span>
+      </label>
+    </>
   );
 }
 
@@ -307,7 +425,8 @@ export function GameFrame({
 export function Screen({ children, tone = "dark" }: { children: React.ReactNode; tone?: "dark" | "clear" }) {
   return (
     <div
-      className={`absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-4 overflow-y-auto p-5 text-center text-white ${
+      data-game-screen
+      className={`game-screen absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-4 overflow-y-auto p-5 text-center text-white ${
         tone === "dark" ? "bg-navy-950/80 backdrop-blur-sm" : ""
       }`}
     >
@@ -320,6 +439,7 @@ export function BigButton({ children, onClick, tone = "accent" }: { children: Re
   return (
     <button
       type="button"
+      data-game-action
       onClick={onClick}
       className={`rounded-xl px-7 py-3 text-lg font-semibold transition active:scale-[0.98] ${
         tone === "accent" ? "bg-accent text-white shadow-sm shadow-accent/30" : "bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20"
@@ -331,7 +451,18 @@ export function BigButton({ children, onClick, tone = "accent" }: { children: Re
 }
 
 /** Dokunmatik joystick: değeri ref üzerinden (-1..1) okunur. */
-export function Joystick({ out, side, label }: { out: React.RefObject<{ x: number; y: number; active: boolean }>; side: "left" | "right"; label: string }) {
+export function Joystick({
+  out,
+  side,
+  label,
+  className,
+}: {
+  out: React.RefObject<{ x: number; y: number; active: boolean }>;
+  side: "left" | "right";
+  label: string;
+  /** Konum sınıfları; verilmezse çerçevenin alt köşesine yerleşir */
+  className?: string;
+}) {
   const base = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const pid = useRef<number | null>(null);
@@ -360,11 +491,16 @@ export function Joystick({ out, side, label }: { out: React.RefObject<{ x: numbe
     <div
       ref={base}
       aria-label={label}
-      className={`absolute bottom-4 z-20 size-28 rounded-full bg-white/10 ring-2 ring-white/25 backdrop-blur-sm ${side === "left" ? "left-4" : "right-4"}`}
+      data-no-swipe
+      className={`size-28 rounded-full bg-white/10 ring-2 ring-white/25 backdrop-blur-sm ${className ?? `absolute bottom-4 z-20 ${side === "left" ? "left-4" : "right-4"}`}`}
       style={{ touchAction: "none" }}
       onPointerDown={(e) => {
         pid.current = e.pointerId;
-        (e.target as Element).setPointerCapture(e.pointerId);
+        try {
+          (e.currentTarget as Element).setPointerCapture(e.pointerId);
+        } catch {
+          // İşaretçi yakalanamazsa (ör. olay sentetikse) joystick yine çalışır
+        }
         move(e);
       }}
       onPointerMove={(e) => pid.current === e.pointerId && move(e)}
@@ -387,7 +523,7 @@ export function DPad({ onDir }: { onDir: (d: "up" | "down" | "left" | "right") =
     onDir(d);
   };
   return (
-    <div className="grid grid-cols-3 gap-2" style={{ touchAction: "none" }} data-no-click-sound>
+    <div className="grid grid-cols-3 gap-2" style={{ touchAction: "none" }} data-no-click-sound data-no-swipe>
       <span />
       <button type="button" className={b} onPointerDown={press("up")} aria-label="Yukarı">
         ▲

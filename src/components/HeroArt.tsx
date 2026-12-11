@@ -3,72 +3,14 @@
 import { usePathname } from "next/navigation";
 
 /*
- * Sayfa başlıklarının sağındaki konuya özel çizimler.
- * Pastel palet korunur; hacim için degrade, ışık ve gölge, ayrıntı için doku ve küçük parçalar kullanılır.
+ * Sayfa başlıklarının sağındaki konuya özel süsleme.
+ * Düz çizgi stili: yarı saydam pastel dolgu + beyaz kontur. Her sahnede bir ana nesne,
+ * onu tamamlayan küçük nesneler ve sahneyi dengeleyen ufak süsler (nokta, halka, artı, kıvrım) bulunur.
  */
 const P = { peach: "#f6b89c", mint: "#93d3be", lav: "#c3b4ef", butter: "#f4d985", blue: "#97a9ef", coral: "#e0566a" };
-const LINE = "rgba(255,255,255,0.8)";
 const INK = "#232a4d";
-
-/* Doğrusal degrade: üst açık, alt koyu */
-const Lin = ({ id, a, b, x2 = 0, y2 = 1 }: { id: string; a: string; b: string; x2?: number; y2?: number }) => (
-  <linearGradient id={id} x1="0" y1="0" x2={x2} y2={y2}>
-    <stop offset="0" stopColor={a} />
-    <stop offset="1" stopColor={b} />
-  </linearGradient>
-);
-/* Kabarık yüzey: sol üstten ışık alan küre */
-const Rad = ({ id, a, b, cx = 0.35, cy = 0.3 }: { id: string; a: string; b: string; cx?: number; cy?: number }) => (
-  <radialGradient id={id} cx={cx} cy={cy} r="0.75">
-    <stop offset="0" stopColor={a} />
-    <stop offset="1" stopColor={b} />
-  </radialGradient>
-);
-
-function Defs() {
-  return (
-    <defs>
-      <filter id="ha-sh" x="-30%" y="-30%" width="160%" height="170%">
-        <feDropShadow dx="0" dy="7" stdDeviation="6" floodColor="#06111f" floodOpacity="0.38" />
-      </filter>
-      <filter id="ha-sh-s" x="-30%" y="-30%" width="160%" height="170%">
-        <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#06111f" floodOpacity="0.35" />
-      </filter>
-      <filter id="ha-blur">
-        <feGaussianBlur stdDeviation="4" />
-      </filter>
-      <Lin id="g-lav" a="#e3dbfc" b="#9d8cdb" />
-      <Lin id="g-blue" a="#ccd6ff" b="#6a7fd0" />
-      <Lin id="g-peach" a="#ffdccb" b="#e0906f" />
-      <Lin id="g-mint" a="#cdf1e4" b="#5fa98f" />
-      <Lin id="g-butter" a="#fff2c2" b="#d6af4c" />
-      <Lin id="g-coral" a="#f59aa6" b="#b8394d" />
-      <Lin id="g-paper" a="#fffdf7" b="#e6dfcf" />
-      <Lin id="g-wood" a="#d8a777" b="#8e5e3a" />
-      <Lin id="g-metal" a="#f3f5ff" b="#8c95bf" />
-      <Lin id="g-board" a="#36685a" b="#1f3f37" />
-      <Lin id="g-dark" a="#3a4270" b="#191d38" />
-      <Lin id="g-skin" a="#ffe0cc" b="#e7b08f" />
-      <Lin id="g-glass" a="#e9f3ff" b="#8fb0e8" />
-      <Rad id="r-white" a="#ffffff" b="#c9cee6" />
-      <Rad id="r-coral" a="#ff9fac" b="#c13f53" />
-      <Rad id="r-butter" a="#fff4c8" b="#d9a93f" />
-      <Rad id="r-mint" a="#d6f6ea" b="#4f9c80" />
-      <Rad id="r-lav" a="#efe9ff" b="#8f7fd0" />
-      <Rad id="r-blue" a="#dbe2ff" b="#5d72c6" />
-      <Rad id="r-peach" a="#ffe4d6" b="#d98b6b" />
-      <radialGradient id="r-gloss" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
-        <stop offset="1" stopColor="#fff" stopOpacity="0" />
-      </radialGradient>
-      <linearGradient id="g-spine" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0.38" stopColor="#000" stopOpacity="0" />
-        <stop offset="0.5" stopColor="#1b1f3a" stopOpacity="0.28" />
-        <stop offset="0.62" stopColor="#000" stopOpacity="0" />
-      </linearGradient>
-    </defs>
-  );
-}
+const S = { stroke: "rgba(255,255,255,0.75)", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const T = { ...S, strokeWidth: 2 } as const;
 
 function F({ d = 0, children }: { d?: number; children: React.ReactNode }) {
   return (
@@ -78,696 +20,440 @@ function F({ d = 0, children }: { d?: number; children: React.ReactNode }) {
   );
 }
 
-/* Sunucu ve tarayıcı aynı metni üretsin diye hesaplanan koordinatlar yuvarlanır */
-const r2 = (n: number) => Math.round(n * 100) / 100;
-
-/* Zemindeki yumuşak gölge */
-const Ground = ({ cx, cy, rx, ry = 6 }: { cx: number; cy: number; rx: number; ry?: number }) => (
-  <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#06111f" opacity={0.35} filter="url(#ha-blur)" />
+/* ---------- Küçük süsler ---------- */
+const Plus = ({ x, y, s = 6, c }: { x: number; y: number; s?: number; c: string }) => (
+  <path d={`M${x - s} ${y}h${s * 2}M${x} ${y - s}v${s * 2}`} stroke={c} strokeWidth={2.6} strokeLinecap="round" />
 );
-/* Parlak yüzey yansıması */
-const Gloss = ({ cx, cy, rx, ry, o = 0.6 }: { cx: number; cy: number; rx: number; ry: number; o?: number }) => (
-  <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#r-gloss)" opacity={o} />
+const Ring = ({ x, y, r = 6, c }: { x: number; y: number; r?: number; c: string }) => <circle cx={x} cy={y} r={r} fill="none" stroke={c} strokeWidth={2.4} />;
+const Dot = ({ x, y, r = 3.5, c }: { x: number; y: number; r?: number; c: string }) => <circle cx={x} cy={y} r={r} fill={c} />;
+const Squiggle = ({ x, y, c }: { x: number; y: number; c: string }) => (
+  <path d={`M${x} ${y}q5 -8 10 0t10 0t10 0t10 0`} fill="none" stroke={c} strokeWidth={2.6} strokeLinecap="round" />
 );
-/* Küçük parıltı */
-const Spark = ({ x, y, r = 6, c = "#fff" }: { x: number; y: number; r?: number; c?: string }) => (
-  <path d={`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`} fill={c} opacity={0.9} />
+const Spark = ({ x, y, r = 8, c = "#fff" }: { x: number; y: number; r?: number; c?: string }) => (
+  <path d={`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`} fill={c} fillOpacity={0.85} />
 );
-
-/* Kabartma Braille hücresi: açık noktalar kabarık, kapalılar hafif çukur */
-const Braille = ({ x, y, on }: { x: number; y: number; on: number[] }) => (
+const DotGrid = ({ x, y, cols, rows }: { x: number; y: number; cols: number; rows: number }) => (
+  <g fill="#fff" fillOpacity={0.28}>
+    {Array.from({ length: cols * rows }, (_, i) => (
+      <circle key={i} cx={x + (i % cols) * 11} cy={y + Math.floor(i / cols) * 11} r={2} />
+    ))}
+  </g>
+);
+/** Beyaz noktalı altılı Braille hücresi */
+const Dots = ({ x, y, on }: { x: number; y: number; on: number[] }) => (
   <g>
-    {[0, 1, 2, 3, 4, 5].map((i) => {
-      const cx = x + (i % 2) * 15;
-      const cy = y + Math.floor(i / 2) * 15;
-      return on.includes(i) ? (
-        <g key={i}>
-          <circle cx={cx + 1} cy={cy + 1.6} r={5.2} fill="#7d7461" opacity={0.35} />
-          <circle cx={cx} cy={cy} r={5} fill="url(#r-white)" />
-          <circle cx={cx - 1.6} cy={cy - 1.8} r={1.5} fill="#fff" />
-        </g>
-      ) : (
-        <circle key={i} cx={cx} cy={cy} r={3} fill="#cfc6b0" opacity={0.55} />
-      );
-    })}
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <circle key={i} cx={x + (i % 2) * 14} cy={y + Math.floor(i / 2) * 14} r={4.5} fill={on.includes(i) ? "#fff" : "rgba(255,255,255,0.18)"} />
+    ))}
+  </g>
+);
+/** Gövde + baş: aile figürleri */
+const Figure = ({ x, y, s = 1, c, hair }: { x: number; y: number; s?: number; c: string; hair?: "long" | "short" | "buns" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    {hair === "long" && <path d="M-15 -46c0-12 6-19 15-19s15 7 15 19v14h-30z" fill={P.peach} fillOpacity={0.7} />}
+    <path d="M-20 0v-20a20 20 0 0 1 40 0v20z" fill={c} fillOpacity={0.75} {...S} />
+    <circle cx="0" cy="-48" r="13" fill="#fff" fillOpacity={0.88} />
+    {hair === "short" && <path d="M-13 -50c0-10 6-14 13-14s13 4 13 14c-6-5-20-5-26 0z" fill={INK} fillOpacity={0.55} />}
+    {hair === "buns" && (
+      <>
+        <circle cx="-11" cy="-58" r="5" fill={P.lav} />
+        <circle cx="11" cy="-58" r="5" fill={P.lav} />
+      </>
+    )}
+    <circle cx="-4.5" cy="-48" r="1.6" fill={INK} />
+    <circle cx="4.5" cy="-48" r="1.6" fill={INK} />
+    <path d="M-4 -43q4 3 8 0" fill="none" stroke={INK} strokeWidth={1.4} strokeLinecap="round" />
   </g>
 );
 
-/* Göğüs hizasına kadar insan figürü (aile ve ekip çizimleri için) */
-function Person({ x, y, s = 1, shirt, hair, style }: { x: number; y: number; s?: number; shirt: string; hair: string; style: 0 | 1 | 2 | 3 }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {/* uzun saç arkada */}
-      {style === 1 && <path d="M-19 -62c-4 22 0 40 4 50h30c4-10 8-28 4-50z" fill={hair} />}
-      {/* gövde ve omuzlar */}
-      <path d="M-30 0v-16c0-16 12-26 30-26s30 10 30 26v16z" fill={`url(#${shirt})`} stroke={LINE} strokeWidth={1.6} />
-      <path d="M-30 0v-16c0-9 4-16 11-20" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={2} />
-      {/* yaka */}
-      <path d="M-9 -41l9 11 9-11" fill="#fff" fillOpacity={0.85} />
-      {/* kollar */}
-      <path d="M-22 -24v24M22 -24v24" stroke="#06111f" strokeOpacity={0.18} strokeWidth={2} />
-      {/* boyun */}
-      <rect x="-6" y="-50" width="12" height="11" rx="4" fill="url(#g-skin)" />
-      {/* baş */}
-      <circle cx="0" cy="-64" r="17" fill="url(#g-skin)" stroke={LINE} strokeWidth={1.4} />
-      <ellipse cx="-17" cy="-62" rx="3" ry="4.5" fill="#e7b08f" />
-      <ellipse cx="17" cy="-62" rx="3" ry="4.5" fill="#e7b08f" />
-      {/* saç modelleri */}
-      {style === 0 && <path d="M-17 -66c-2-16 10-22 18-22 11 0 19 8 16 22-6-8-16-11-34 0z" fill={hair} />}
-      {style === 1 && <path d="M-18 -60c-4-18 7-28 18-28 12 0 22 9 18 28-4-10-10-14-18-16-8 4-12 10-18 16z" fill={hair} />}
-      {style === 2 && (
-        <>
-          <path d="M-17 -64c-2-17 9-24 17-24s19 7 17 24c-8-9-24-9-34 0z" fill={hair} />
-          <circle cx="-19" cy="-70" r="7" fill={hair} />
-          <circle cx="19" cy="-70" r="7" fill={hair} />
-        </>
-      )}
-      {style === 3 && <path d="M-17 -68c0-14 8-20 17-20s17 6 17 20c-3-4-8-6-12-6-4 3-10 4-16 2-3 1-5 2-6 4z" fill={hair} />}
-      {/* yüz */}
-      <circle cx="-6" cy="-63" r="1.9" fill={INK} />
-      <circle cx="6" cy="-63" r="1.9" fill={INK} />
-      <circle cx="-9" cy="-57" r="3" fill="#f28c8c" opacity={0.35} />
-      <circle cx="9" cy="-57" r="3" fill="#f28c8c" opacity={0.35} />
-      <path d="M-5 -55q5 4 10 0" fill="none" stroke={INK} strokeWidth={1.6} strokeLinecap="round" />
-      <ellipse cx="-6" cy="-74" rx="6" ry="3" fill="#fff" opacity={0.18} />
-    </g>
-  );
-}
-
 const arts: Record<string, React.ReactNode> = {
-  /* ---------------- Tanımlar: açık kitap, tırnak, Braille harfleri ---------------- */
+  /* Tanımlar: açık kitap, tırnak, Braille harfleri, büyüteç, harf kartı */
   tanimlar: (
     <>
       <F>
-        <Ground cx={200} cy={246} rx={118} ry={9} />
-        <g filter="url(#ha-sh)">
-          {/* kapak */}
-          <path d="M86 88v146c44-10 86-6 114 8 28-14 70-18 114-8V88c-44-10-86-6-114 8-28-14-70-18-114-8z" fill="url(#g-blue)" stroke={LINE} strokeWidth={1.6} />
-          {/* sayfa yığını kenarları */}
-          {[10, 7, 4].map((o) => (
-            <path key={o} d={`M96 ${220 + o * 0.3}c40-9 78-6 104 ${8 + o * 0.5} 26-${14 - o * 0.5} 64-17 104-${8 - o * 0.3}`} fill="none" stroke="#d9d0bd" strokeWidth={1.4} />
-          ))}
-          {/* sayfalar */}
-          <path d="M200 96c-30-16-68-19-100-10v130c32-8 70-6 100 10z" fill="url(#g-paper)" />
-          <path d="M200 96c30-16 68-19 100-10v130c-32-8-70-6-100 10z" fill="url(#g-paper)" />
-          <path d="M100 86c32-9 70-6 100 10 30-16 68-19 100-10v130c-32-8-70-6-100 10-30-16-68-18-100-10z" fill="url(#g-spine)" />
-          <path d="M100 86c32-9 70-6 100 10 30-16 68-19 100-10v130c-32-8-70-6-100 10-30-16-68-18-100-10z" fill="none" stroke={LINE} strokeWidth={1.6} />
-          {/* sol sayfa: başlık, büyük harf ve satırlar */}
-          <rect x="114" y="104" width="46" height="6" rx="3" fill="#6a7fd0" opacity={0.75} />
-          <rect x="114" y="120" width="18" height="18" rx="3" fill={P.coral} opacity={0.8} />
-          <text x="123" y="134" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="Georgia, serif" fill="#fff">
-            Ç
-          </text>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <rect key={i} x={i < 2 ? 138 : 114} y={122 + i * 10} width={(i < 2 ? 48 : 72) - ((i * 13) % 22)} height="3" rx="1.5" fill="#8a8fb8" opacity={0.55} />
-          ))}
-          {/* sağ sayfa: şekil ve satırlar */}
-          <g opacity={0.85}>
-            <circle cx="232" cy="124" r="11" fill={P.blue} opacity={0.6} />
-            <circle cx="246" cy="124" r="11" fill={P.peach} opacity={0.6} />
-            <circle cx="239" cy="135" r="11" fill={P.mint} opacity={0.6} />
-          </g>
-          <rect x="262" y="116" width="26" height="3" rx="1.5" fill="#8a8fb8" opacity={0.55} />
-          <rect x="262" y="124" width="20" height="3" rx="1.5" fill="#8a8fb8" opacity={0.55} />
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <rect key={i} x="216" y={154 + i * 10} width={72 - ((i * 17) % 26)} height="3" rx="1.5" fill="#8a8fb8" opacity={0.55} />
-          ))}
-          <text x="150" y="208" fontSize="7" fill="#8a8fb8" textAnchor="middle">
-            12
-          </text>
-          <text x="252" y="208" fontSize="7" fill="#8a8fb8" textAnchor="middle">
-            13
-          </text>
-          {/* ayraç kurdelesi */}
-          <path d="M205 214v40l-6-7-6 7v-38c5 0 9-1 12-2z" fill="url(#g-coral)" />
-        </g>
+        <path d="M120 200c30-18 60-18 80 0v-110c-20-18-50-18-80 0z" fill={P.lav} fillOpacity={0.35} {...S} />
+        <path d="M280 200c-30-18-60-18-80 0v-110c20-18 50-18 80 0z" fill={P.blue} fillOpacity={0.35} {...S} />
+        <path d="M140 110h40M140 128h40M140 146h30M220 110h40M220 128h40" {...T} />
+        <circle cx="228" cy="158" r="9" fill={P.blue} fillOpacity={0.7} />
+        <circle cx="244" cy="158" r="9" fill={P.peach} fillOpacity={0.7} />
+        <circle cx="236" cy="170" r="9" fill={P.mint} fillOpacity={0.7} />
+        <path d="M140 164h28M140 178h18" {...T} strokeOpacity={0.5} />
+        <path d="M114 214c30-14 60-14 86 0 26-14 56-14 86 0" fill="none" {...T} strokeOpacity={0.45} />
       </F>
       <F d={1.2}>
-        <g filter="url(#ha-sh)">
-          <text x="296" y="128" fontSize="140" fontFamily="Georgia, 'Times New Roman', serif" fontWeight="700" fill="url(#g-butter)" stroke="#fff" strokeOpacity={0.5} strokeWidth={1.5}>
-            “
-          </text>
-        </g>
-        <Spark x={372} y={52} r={7} />
-        <Spark x={300} y={46} r={4} c={P.butter} />
+        <text x="300" y="80" fontSize="80" fontFamily="Georgia, serif" fill={P.butter} fillOpacity={0.8}>
+          “
+        </text>
       </F>
       <F d={0.6}>
-        <g transform="rotate(-8 70 70)" filter="url(#ha-sh-s)">
-          <rect x="28" y="38" width="86" height="62" rx="7" fill="url(#g-paper)" stroke={LINE} strokeWidth={1.4} />
-          <Braille x={42} y={52} on={[0, 2]} />
-          <Braille x={78} y={52} on={[0, 1, 3]} />
+        <Dots x={60} y={60} on={[0, 2]} />
+        <Dots x={95} y={60} on={[0, 1, 3]} />
+        <Dots x={318} y={222} on={[0, 1, 4]} />
+      </F>
+      <F d={0.9}>
+        <circle cx="330" cy="150" r="22" fill={P.mint} fillOpacity={0.3} {...S} />
+        <path d="M346 166l18 18" {...S} strokeWidth={6} />
+        <path d="M320 145h20M320 155h14" {...T} />
+      </F>
+      <F d={1.6}>
+        <g transform="rotate(-10 66 208)">
+          <rect x="48" y="190" width="36" height="36" rx="7" fill={P.peach} fillOpacity={0.7} {...S} />
+          <text x="66" y="216" textAnchor="middle" fontSize="20" fontWeight="700" fill={INK}>
+            A
+          </text>
         </g>
-        <g transform="rotate(10 334 236)" filter="url(#ha-sh-s)">
-          <rect x="304" y="206" width="58" height="62" rx="7" fill="url(#g-paper)" stroke={LINE} strokeWidth={1.4} />
-          <Braille x={320} y={221} on={[0, 1, 4]} />
-        </g>
+      </F>
+      <F d={2.2}>
+        <DotGrid x={22} y={124} cols={3} rows={4} />
+        <Plus x={372} y={40} c={P.butter} />
+        <Ring x={252} y={42} c={P.mint} />
+        <Squiggle x={150} y={256} c={P.lav} />
+        <Spark x={110} y={30} r={7} />
+        <Dot x={378} y={252} c={P.coral} />
       </F>
     </>
   ),
 
-  /* ---------------- Anlamak: kesişen daireler, göz, kulak ---------------- */
+  /* Anlamak: kesişen daireler, göz, kulak, el, yapboz parçası */
   anlamak: (
     <>
       <F>
-        <Ground cx={210} cy={270} rx={100} ry={8} />
-        <g style={{ mixBlendMode: "screen" }}>
-          <circle cx="172" cy="128" r="66" fill="url(#r-blue)" opacity={0.62} />
-          <circle cx="248" cy="128" r="66" fill="url(#r-peach)" opacity={0.62} />
-          <circle cx="210" cy="192" r="66" fill="url(#r-mint)" opacity={0.62} />
-        </g>
-        {[
-          [172, 128],
-          [248, 128],
-          [210, 192],
-        ].map(([cx, cy], i) => (
-          <g key={i}>
-            <circle cx={cx} cy={cy} r="66" fill="none" stroke={LINE} strokeWidth={2.2} />
-            <circle cx={cx} cy={cy} r="60" fill="none" stroke="#fff" strokeOpacity={0.14} strokeWidth={1} strokeDasharray="2 5" />
-            <path d={`M${cx - 46} ${cy - 30}a56 56 0 0 1 40-28`} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={3} strokeLinecap="round" />
-            <Gloss cx={cx - 26} cy={cy - 30} rx={20} ry={11} o={0.35} />
-          </g>
-        ))}
-        {/* üçünün kesiştiği yer */}
-        <circle cx="210" cy="150" r="9" fill="#fff" opacity={0.9} />
-        <circle cx="210" cy="150" r="18" fill="url(#r-gloss)" opacity={0.7} />
+        <circle cx="170" cy="130" r="60" fill={P.blue} fillOpacity={0.3} {...S} />
+        <circle cx="240" cy="130" r="60" fill={P.peach} fillOpacity={0.3} {...S} />
+        <circle cx="205" cy="190" r="60" fill={P.mint} fillOpacity={0.3} {...S} />
+        <circle cx="205" cy="150" r="5" fill="#fff" />
       </F>
       <F d={0.8}>
-        <g filter="url(#ha-sh)">
-          <clipPath id="eye-clip">
-            <path d="M14 82c26-38 98-38 124 0-26 38-98 38-124 0z" />
-          </clipPath>
-          <path d="M14 82c26-38 98-38 124 0-26 38-98 38-124 0z" fill="url(#r-white)" />
-          <g clipPath="url(#eye-clip)">
-            <circle cx="76" cy="82" r="25" fill="url(#r-lav)" />
-            <circle cx="76" cy="82" r="25" fill="none" stroke="#5f4fa8" strokeWidth={3} opacity={0.7} />
-            {Array.from({ length: 28 }, (_, i) => {
-              const a = (i / 28) * Math.PI * 2;
-              return <path key={i} d={`M${r2(76 + Math.cos(a) * 11)} ${r2(82 + Math.sin(a) * 11)}L${r2(76 + Math.cos(a) * 22)} ${r2(82 + Math.sin(a) * 22)}`} stroke="#fff" strokeOpacity={0.35} strokeWidth={1} />;
-            })}
-            <circle cx="76" cy="82" r="10" fill="#141831" />
-            <circle cx="84" cy="74" r="5" fill="#fff" />
-            <circle cx="70" cy="89" r="2" fill="#fff" opacity={0.7} />
-            <path d="M14 82c26-38 98-38 124 0" fill="none" stroke="#06111f" strokeOpacity={0.25} strokeWidth={10} />
-          </g>
-          {/* göz kapakları, kirpikler ve kapak çizgisi */}
-          <path d="M14 82c26-38 98-38 124 0" fill="none" stroke={LINE} strokeWidth={3} />
-          <path d="M14 82c26 38 98 38 124 0" fill="none" stroke={LINE} strokeWidth={1.8} />
-          <path d="M24 62c24-26 82-26 106 0" fill="none" stroke="#fff" strokeOpacity={0.4} strokeWidth={1.6} />
-          {[30, 40, 51, 63, 76, 89, 101, 112, 122].map((x, i) => {
-            const t = (x - 14) / 124;
-            const y = r2(82 - Math.sin(t * Math.PI) * 28.5);
-            const dx = r2((t - 0.5) * 26);
-            return <path key={i} d={`M${x} ${y}q${r2(dx * 0.2)} -6 ${dx} -9`} fill="none" stroke="#2c2f45" strokeWidth={2.2} strokeLinecap="round" />;
-          })}
-        </g>
+        <path d="M40 70c20-20 50-20 70 0-20 20-50 20-70 0z" fill={P.lav} fillOpacity={0.4} {...S} />
+        <circle cx="75" cy="70" r="9" fill="#fff" />
+        <path d="M48 52l-5-7M62 46l-2-8M75 44v-8M88 46l2-8M102 52l5-7" {...T} />
       </F>
       <F d={1.6}>
-        <g filter="url(#ha-sh)" transform="translate(0 -16)">
-          <path d="M340 158c32-2 50 24 48 58-2 28-18 40-26 58-5 14-18 22-32 18-12-3-14-16-7-25 7-9 9-18 4-27-7-12-21-18-21-40 0-25 12-41 34-42z" fill="url(#g-peach)" stroke={LINE} strokeWidth={2} />
-          {/* sarmal (helix) kıvrımı */}
-          <path d="M328 176c26-8 48 10 46 38-1 18-13 30-18 44" fill="none" stroke="#c5765a" strokeWidth={3.2} strokeLinecap="round" opacity={0.75} />
-          <path d="M330 175c26-8 46 10 44 37" fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.6} strokeLinecap="round" />
-          {/* anti-helix ve kulak kepçesi */}
-          <path d="M334 192c18-4 30 8 26 26-3 13-12 18-16 30" fill="none" stroke="#c5765a" strokeWidth={2.6} strokeLinecap="round" opacity={0.7} />
-          <ellipse cx="340" cy="224" rx="13" ry="17" fill="#b8664c" opacity={0.55} />
-          <ellipse cx="337" cy="226" rx="7" ry="10" fill="#8f4a36" opacity={0.45} />
-          {/* tragus ve kulak memesi */}
-          <path d="M322 222c7-6 13-1 11 7" fill="none" stroke="#c5765a" strokeWidth={2.4} strokeLinecap="round" />
-          <ellipse cx="334" cy="284" rx="9" ry="6" fill="#fff" opacity={0.18} />
-          <Gloss cx={356} cy={176} rx={10} ry={6} o={0.5} />
-        </g>
+        <path d="M330 210c0-22 34-25 34 3 0 15-15 18-15 30 0 9-6 14-12 14" fill="none" {...S} />
+        <path d="M340 216c0-9 14-9 14 0" fill="none" {...S} />
+        <path d="M374 206q8 14 0 28M384 198q13 22 0 44" fill="none" {...T} strokeOpacity={0.6} />
+      </F>
+      <F d={1.1}>
+        <path
+          d="M56 254v-36a6 6 0 0 1 12 0v-22a6 6 0 0 1 12 0v-6a6 6 0 0 1 12 0v6a6 6 0 0 1 12 0v34c0 16-10 26-24 26h-8c-10 0-16-8-16-14z"
+          fill={P.peach}
+          fillOpacity={0.35}
+          {...S}
+        />
+        <path d="M56 234c-8-8-18-2-12 7l12 13" fill="none" {...S} />
+        <path d="M80 196v20M92 190v26" {...T} strokeOpacity={0.5} />
+      </F>
+      <F d={0.4}>
+        <path d="M312 50h14a6 6 0 1 1 12 0h14v14a6 6 0 1 0 0 12v14h-40z" fill={P.butter} fillOpacity={0.55} {...S} />
+      </F>
+      <F d={2.2}>
+        <Plus x={136} y={38} c={P.peach} />
+        <Ring x={290} y={252} c={P.lav} />
+        <Spark x={372} y={120} r={7} />
+        <DotGrid x={150} y={258} cols={4} rows={2} />
+        <Squiggle x={16} y={140} c={P.mint} />
+        <Dot x={116} y={118} r={4} c={P.butter} />
       </F>
     </>
   ),
 
-  /* ---------------- Eğitim: kara tahta, kalem, ABC blokları ---------------- */
+  /* Eğitim: kara tahta, ABC blokları, kalem, mezuniyet kepi, cetvel, elma */
   egitim: (
     <>
       <F>
-        {/* şövale ayakları */}
-        <path d="M150 168l-26 82M250 168l26 82M200 170v82M136 224h128" stroke="url(#g-wood)" strokeWidth={7} strokeLinecap="round" />
-        <path d="M150 168l-26 82M250 168l26 82" stroke="#fff" strokeOpacity={0.3} strokeWidth={1.5} />
-        <Ground cx={200} cy={256} rx={90} ry={6} />
-        <g filter="url(#ha-sh)">
-          <rect x="96" y="44" width="208" height="132" rx="10" fill="url(#g-wood)" stroke={LINE} strokeWidth={1.6} />
-          <rect x="99" y="47" width="202" height="4" rx="2" fill="#fff" opacity={0.3} />
-          <rect x="108" y="56" width="184" height="108" rx="4" fill="url(#g-board)" />
-          {/* tebeşir lekeleri */}
-          <ellipse cx="150" cy="140" rx="34" ry="10" fill="#fff" opacity={0.06} />
-          <ellipse cx="250" cy="92" rx="30" ry="12" fill="#fff" opacity={0.05} />
-          {/* tebeşirle yazılar */}
-          <g fill="none" stroke="#f4f7ef" strokeLinecap="round" strokeLinejoin="round" opacity={0.92}>
-            <path d="M124 104l9-28 9 28M128 94h10" strokeWidth={2.4} />
-            <path d="M152 76v28M152 76c14 0 14 13 0 13M152 89c16 0 16 15 0 15" strokeWidth={2.4} />
-            <path d="M196 80c-6-6-20-4-20 10s14 16 20 10" strokeWidth={2.4} />
-            <path d="M126 128h8M130 124v8M142 128h8M160 125h8M160 131h8M178 122c6-3 10 2 6 6l-6 6h8" strokeWidth={1.8} />
-            <path d="M126 148c20-4 44-4 66 0" strokeWidth={1.4} opacity={0.6} />
-          </g>
-          <g transform="translate(250 108)" fill="none" stroke={P.butter} strokeWidth={2} strokeLinecap="round">
-            <circle r="11" />
-            {Array.from({ length: 8 }, (_, i) => {
-              const a = (i / 8) * Math.PI * 2;
-              return <path key={i} d={`M${r2(Math.cos(a) * 15)} ${r2(Math.sin(a) * 15)}L${r2(Math.cos(a) * 21)} ${r2(Math.sin(a) * 21)}`} />;
-            })}
-          </g>
-          <path d="M212 140c10-10 22-10 32 0s22 10 32 0" fill="none" stroke={P.mint} strokeWidth={2} strokeLinecap="round" />
-          {/* tebeşir rafı, tebeşirler ve silgi */}
-          <rect x="104" y="166" width="192" height="8" rx="3" fill="#7a4f33" />
-          <rect x="120" y="161" width="22" height="5" rx="2.5" fill="#fff" />
-          <rect x="148" y="161" width="14" height="5" rx="2.5" fill={P.peach} />
-          <rect x="238" y="156" width="36" height="10" rx="2" fill="url(#g-wood)" />
-          <rect x="238" y="163" width="36" height="5" rx="1.5" fill="#2f3a66" />
-        </g>
+        <rect x="110" y="60" width="180" height="110" rx="10" fill={P.mint} fillOpacity={0.3} {...S} />
+        <path d="M130 95h60M130 120h80M130 145h40" {...T} />
+        <circle cx="252" cy="100" r="11" fill="none" {...T} />
+        <path d="M240 150l12-22 12 22z" fill="none" {...T} />
+        <path d="M200 170v40M170 210h60" {...S} />
       </F>
       <F d={0.9}>
-        {[
-          { l: "A", x: 40, y: 216, c: "peach" },
-          { l: "C", x: 94, y: 216, c: "lav" },
-          { l: "B", x: 67, y: 172, c: "butter" },
-        ].map(({ l, x, y, c }) => (
-          <g key={l} filter="url(#ha-sh-s)">
-            {/* üst ve yan yüzler: küp hacmi */}
-            <path d={`M${x} ${y}l10-8h42l-10 8z`} fill={`url(#g-${c})`} opacity={0.9} />
-            <path d={`M${x + 42} ${y}l10-8v42l-10 8z`} fill={`url(#g-${c})`} />
-            <path d={`M${x + 42} ${y}l10-8v42l-10 8z`} fill="#06111f" opacity={0.22} />
-            <rect x={x} y={y} width="42" height="42" rx="4" fill={`url(#g-${c})`} stroke={LINE} strokeWidth={1.6} />
-            <rect x={x + 5} y={y + 5} width="32" height="32" rx="3" fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.4} />
-            {/* ahşap damarları */}
-            <path d={`M${x + 4} ${y + 12}q19 4 34 0M${x + 4} ${y + 30}q19 -4 34 0`} stroke="#06111f" strokeOpacity={0.08} strokeWidth={1.2} fill="none" />
-            <text x={x + 21} y={y + 30} textAnchor="middle" fontSize="24" fontWeight="800" fill={INK} fontFamily="Georgia, serif">
-              {l}
-            </text>
-            <text x={x + 22} y={y + 31} textAnchor="middle" fontSize="24" fontWeight="800" fill="#fff" opacity={0.25} fontFamily="Georgia, serif">
+        {["A", "B", "C"].map((l, i) => (
+          <g key={l} transform={`translate(${40 + i * 44} ${215 - (i === 1 ? 40 : 0)})`}>
+            <rect width="40" height="40" rx="7" fill={[P.peach, P.butter, P.lav][i]} fillOpacity={0.75} {...S} />
+            <text x="20" y="28" textAnchor="middle" fontSize="22" fontWeight="700" fill={INK}>
               {l}
             </text>
           </g>
         ))}
       </F>
       <F d={1.7}>
-        <g transform="rotate(35 330 110)" filter="url(#ha-sh)">
-          {/* silgi ve metal halka */}
-          <rect x="318" y="24" width="24" height="16" rx="5" fill="url(#r-coral)" />
-          <rect x="316" y="38" width="28" height="14" rx="2" fill="url(#g-metal)" />
-          {[41, 45, 49].map((y) => (
-            <rect key={y} x="316" y={y} width="28" height="1.4" fill="#6b739c" opacity={0.6} />
-          ))}
-          {/* altıgen gövde: üç yüz */}
-          <rect x="318" y="52" width="8" height="104" fill="#fff2c2" />
-          <rect x="326" y="52" width="8" height="104" fill={P.butter} />
-          <rect x="334" y="52" width="8" height="104" fill="#cfa947" />
-          <text x="330" y="100" fontSize="7" fontWeight="700" fill={INK} opacity={0.55} transform="rotate(90 330 100)" textAnchor="middle">
-            HB · OKUL
-          </text>
-          {/* açılmış ahşap uç ve grafit */}
-          <path d="M318 156l12 26 12-26z" fill="url(#g-peach)" />
-          <path d="M326 156l4 26 4-26z" fill="#fff" opacity={0.25} />
-          <path d="M325 172l5 12 5-12z" fill="#2c2f45" />
+        <g transform="rotate(35 330 110)">
+          <rect x="318" y="40" width="24" height="120" rx="4" fill={P.butter} fillOpacity={0.7} {...S} />
+          <path d="M318 160l12 24 12-24z" fill="#fff" fillOpacity={0.8} {...S} />
+          <path d="M318 58h24" {...T} />
         </g>
-        <Spark x={378} y={196} r={6} c={P.butter} />
+      </F>
+      <F d={0.5}>
+        <path d="M24 60l32-15 32 15-32 15z" fill={P.lav} fillOpacity={0.5} {...S} />
+        <path d="M37 66v13c0 7 38 7 38 0v-13" fill="none" {...S} />
+        <path d="M88 60v18" {...T} />
+        <circle cx="88" cy="81" r="3.5" fill={P.butter} />
+      </F>
+      <F d={1.3}>
+        <g transform="rotate(-8 300 262)">
+          <rect x="250" y="254" width="100" height="16" rx="3" fill={P.blue} fillOpacity={0.4} {...S} />
+          <path d="M262 254v6M274 254v9M286 254v6M298 254v9M310 254v6M322 254v9M334 254v6" {...T} strokeWidth={1.6} />
+        </g>
+      </F>
+      <F d={2}>
+        <path d="M372 206c-10-6-24 0-22 16 2 14 12 22 22 18 10 4 20-4 22-18 2-16-12-22-22-16z" fill={P.coral} fillOpacity={0.55} {...S} />
+        <path d="M372 206v-8" {...S} />
+        <path d="M374 200c4-6 12-6 14-2-4 4-10 5-14 2z" fill={P.mint} fillOpacity={0.8} />
+      </F>
+      <F d={2.4}>
+        <Plus x={200} y={30} c={P.butter} />
+        <Ring x={20} y={150} c={P.peach} />
+        <Spark x={384} y={146} r={6} />
+        <DotGrid x={150} y={20} cols={3} rows={2} />
+        <Squiggle x={186} y={272} c={P.mint} />
       </F>
     </>
   ),
 
-  /* ---------------- Aileler: ev, aile figürleri, kalp ---------------- */
+  /* Aileler: ev, aile figürleri, kalpler, ağaç, güneş, bulut */
   aileler: (
     <>
       <F>
-        <Ground cx={210} cy={236} rx={110} ry={7} />
-        {/* bacadan duman */}
-        {[0, 1, 2].map((i) => (
-          <circle key={i} cx={268 + i * 9} cy={70 - i * 14} r={7 + i * 3} fill="#fff" opacity={0.28 - i * 0.07} />
-        ))}
-        <g filter="url(#ha-sh)">
-          <rect x="256" y="78" width="20" height="44" fill="url(#g-peach)" stroke={LINE} strokeWidth={1.4} />
-          <rect x="252" y="74" width="28" height="7" rx="2" fill="#c97b5d" />
-          {/* duvar ve tuğla izleri */}
-          <rect x="132" y="136" width="156" height="96" fill="url(#g-peach)" stroke={LINE} strokeWidth={1.6} />
-          {[0, 1, 2, 3, 4, 5, 6].map((r) => (
-            <path key={r} d={`M134 ${148 + r * 12}h152`} stroke="#c97b5d" strokeOpacity={0.18} strokeWidth={1} />
-          ))}
-          {[0, 1, 2, 3, 4, 5, 6].map((r) =>
-            [0, 1, 2, 3, 4, 5, 6, 7].map((c) => <path key={`${r}-${c}`} d={`M${142 + c * 20 + (r % 2) * 10} ${136 + r * 12}v12`} stroke="#c97b5d" strokeOpacity={0.14} strokeWidth={1} />),
-          )}
-          {/* çatı ve kiremit sıraları */}
-          <clipPath id="roof-clip">
-            <path d="M112 142L210 64l98 78z" />
-          </clipPath>
-          <path d="M112 142L210 64l98 78z" fill="url(#g-coral)" />
-          <g clipPath="url(#roof-clip)" stroke="#7d2333" strokeOpacity={0.35} strokeWidth={1.2}>
-            {[0, 1, 2, 3, 4, 5, 6].map((r) => (
-              <path key={r} d={`M100 ${78 + r * 11}h220`} />
-            ))}
-            {[0, 1, 2, 3, 4, 5, 6].map((r) =>
-              Array.from({ length: 14 }, (_, c) => <path key={`${r}-${c}`} d={`M${108 + c * 16 + (r % 2) * 8} ${67 + r * 11}v11`} />),
-            )}
+        <rect x="255" y="84" width="16" height="32" fill={P.peach} fillOpacity={0.45} {...S} />
+        <path d="M120 140l90-70 90 70v90H120z" fill={P.peach} fillOpacity={0.3} {...S} />
+        <rect x="190" y="180" width="40" height="50" rx="4" fill={P.butter} fillOpacity={0.5} {...S} />
+        <circle cx="222" cy="206" r="2.5" fill="#fff" />
+        {[140, 250].map((x) => (
+          <g key={x}>
+            <rect x={x} y="150" width="30" height="26" rx="3" fill={P.blue} fillOpacity={0.35} {...T} />
+            <path d={`M${x + 15} 150v26M${x} 163h30`} {...T} />
           </g>
-          <path d="M112 142L210 64l98 78" fill="none" stroke={LINE} strokeWidth={2.4} strokeLinejoin="round" />
-          <path d="M104 146l106-86 106 86" fill="none" stroke="#7d2333" strokeWidth={5} strokeLinecap="round" opacity={0.65} />
-          {/* çatı penceresi */}
-          <circle cx="210" cy="108" r="12" fill="url(#g-glass)" stroke="#fff" strokeWidth={2.4} />
-          <path d="M210 96v24M198 108h24" stroke="#fff" strokeWidth={1.8} />
-          {/* pencereler: çerçeve, cam yansıması, perde, çiçeklik */}
-          {[148, 242].map((x) => (
-            <g key={x}>
-              <rect x={x} y="154" width="32" height="30" rx="2" fill="url(#g-glass)" stroke="#fff" strokeWidth={2.6} />
-              <path d={`M${x + 3} ${157}h8l-8 10z`} fill="#fff" opacity={0.5} />
-              <path d={`M${x} 154c6 8 6 22 4 30M${x + 32} 154c-6 8-6 22-4 30`} fill={P.lav} fillOpacity={0.7} stroke="none" />
-              <path d={`M${x + 16} 154v30M${x} 169h32`} stroke="#fff" strokeWidth={1.8} />
-              <rect x={x - 3} y="184" width="38" height="5" rx="1.5" fill="#fff" />
-              <rect x={x} y="189" width="32" height="7" rx="2" fill="#8e5e3a" />
-              {[0, 1, 2, 3, 4].map((f) => (
-                <circle key={f} cx={x + 4 + f * 6} cy={187} r="2.6" fill={[P.coral, P.butter, "#f7a1bf", P.coral, P.butter][f]} />
-              ))}
-            </g>
-          ))}
-          {/* kapı: paneller, cam, tokmak, basamak */}
-          <rect x="192" y="176" width="36" height="56" rx="3" fill="url(#g-butter)" stroke={LINE} strokeWidth={1.8} />
-          <path d="M196 184a14 10 0 0 1 28 0z" fill="url(#g-glass)" />
-          <rect x="197" y="192" width="11" height="15" rx="1.5" fill="none" stroke="#b08a2c" strokeWidth={1.2} />
-          <rect x="212" y="192" width="11" height="15" rx="1.5" fill="none" stroke="#b08a2c" strokeWidth={1.2} />
-          <rect x="197" y="212" width="26" height="14" rx="1.5" fill="none" stroke="#b08a2c" strokeWidth={1.2} />
-          <circle cx="222" cy="206" r="2.6" fill="url(#g-metal)" />
-          <rect x="184" y="231" width="52" height="5" rx="2" fill="#9aa3c7" />
-          {/* çimen */}
-          {Array.from({ length: 22 }, (_, i) => (
-            <path key={i} d={`M${128 + i * 7.6} 233l${(i % 3) - 1} -${5 + (i % 4)}`} stroke={P.mint} strokeWidth={1.6} strokeLinecap="round" />
-          ))}
-        </g>
+        ))}
+        <circle cx="210" cy="112" r="9" fill={P.butter} fillOpacity={0.55} {...T} />
       </F>
       <F d={0.7}>
-        <g filter="url(#ha-sh-s)">
-          <Person x={146} y={262} shirt="g-blue" hair="#3b2a20" style={0} />
-          <Person x={274} y={262} shirt="g-lav" hair="#7a4a26" style={1} />
-          <Person x={210} y={282} s={0.72} shirt="g-mint" hair="#2c2c3a" style={2} />
-        </g>
+        <Figure x={150} y={262} c={P.blue} hair="short" />
+        <Figure x={270} y={262} c={P.lav} hair="long" />
+        <Figure x={210} y={282} s={0.7} c={P.mint} hair="buns" />
       </F>
       <F d={1.4}>
-        {[
-          { x: 340, y: 74, s: 1.25, g: "r-coral" },
-          { x: 62, y: 92, s: 0.95, g: "r-peach" },
-        ].map((h, i) => (
-          <g key={i} transform={`translate(${h.x} ${h.y}) scale(${h.s})`} filter="url(#ha-sh-s)">
-            <path d="M0 26L-22 6c-12-12-2-30 12-26 5 1 8 4 10 8 2-4 5-7 10-8 14-4 24 14 12 26z" fill={`url(#${h.g})`} stroke={LINE} strokeWidth={1.6} />
-            <ellipse cx="-10" cy="-6" rx="6" ry="3.5" fill="#fff" opacity={0.6} transform="rotate(-30 -10 -6)" />
-          </g>
-        ))}
-        <Spark x={370} y={110} r={6} />
-        <Spark x={34} y={70} r={4} c={P.butter} />
+        <path d="M330 70c-10-10-26-2-18 11l18 16 18-16c8-13-8-21-18-11z" fill={P.coral} fillOpacity={0.6} {...S} />
+        <path d="M70 90c-7-7-18-1-12 8l12 11 12-11c6-9-5-15-12-8z" fill={P.peach} fillOpacity={0.6} {...S} />
+      </F>
+      <F d={1}>
+        <rect x="346" y="190" width="8" height="44" rx="3" fill={P.peach} fillOpacity={0.6} {...T} />
+        <circle cx="350" cy="174" r="26" fill={P.mint} fillOpacity={0.45} {...S} />
+        <circle cx="342" cy="166" r="4" fill={P.coral} fillOpacity={0.8} />
+        <circle cx="358" cy="180" r="4" fill={P.coral} fillOpacity={0.8} />
+      </F>
+      <F d={2}>
+        <circle cx="42" cy="168" r="12" fill={P.butter} fillOpacity={0.65} {...T} />
+        <path d="M42 146v-6M42 196v-6M20 168h-6M70 168h-6M26 152l-4-4M58 152l4-4M26 184l-4 4M58 184l4 4" {...T} />
+        <path d="M30 40a12 12 0 0 1 22-6 10 10 0 0 1 16 8h2a8 8 0 0 1 0 16H32a10 10 0 0 1-2-18z" fill="#fff" fillOpacity={0.18} {...T} />
+      </F>
+      <F d={2.4}>
+        <Plus x={292} y={36} c={P.coral} />
+        <Ring x={112} y={58} c={P.mint} />
+        <Spark x={200} y={30} r={7} />
+        <DotGrid x={330} y={252} cols={3} rows={2} />
+        <Dot x={22} y={250} c={P.lav} />
+        <path d="M100 236h220" {...T} strokeOpacity={0.4} />
       </F>
     </>
   ),
 
-  /* ---------------- Türkiye: belge, terazi, konum işaretleri ---------------- */
+  /* Türkiye: belge, terazi, konum işaretleri, bayrak, bakanlık binası */
   turkiye: (
     <>
       <F>
-        <Ground cx={206} cy={236} rx={78} ry={7} />
-        <g filter="url(#ha-sh)">
-          {/* alttaki ikinci sayfa */}
-          <rect x="148" y="48" width="132" height="176" rx="8" fill="#e6dfcf" transform="rotate(4 214 136)" />
-          <path d="M140 54a8 8 0 0 1 8-8h96l30 30v142a8 8 0 0 1-8 8H148a8 8 0 0 1-8-8z" fill="url(#g-paper)" stroke={LINE} strokeWidth={1.6} />
-          {/* kıvrık köşe */}
-          <path d="M244 46v22a8 8 0 0 0 8 8h22z" fill="#d9d0bd" />
-          <path d="M244 46v22a8 8 0 0 0 8 8h22" fill="none" stroke="#fff" strokeWidth={1.2} />
-          {/* başlık şeridi ve amblem */}
-          <rect x="140" y="58" width="104" height="26" fill="url(#g-blue)" opacity={0.85} />
-          <circle cx="160" cy="71" r="9" fill="#fff" />
-          <circle cx="161" cy="71" r="6" fill={P.coral} />
-          <circle cx="163" cy="71" r="4.6" fill="#fff" />
-          <path d="M168 71l-3 1 2-2.6-.1 3.2-1.9-2.5z" fill={P.coral} />
-          <rect x="174" y="66" width="52" height="4" rx="2" fill="#fff" opacity={0.9} />
-          <rect x="174" y="74" width="36" height="3" rx="1.5" fill="#fff" opacity={0.7} />
-          {/* madde numaraları ve satırlar */}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <g key={i}>
-              {i % 3 === 0 && <rect x="154" y={96 + i * 11} width="8" height="4" rx="1" fill="#6a7fd0" opacity={0.7} />}
-              <rect x={i % 3 === 0 ? 166 : 154} y={96 + i * 11} width={(i % 3 === 0 ? 84 : 96) - ((i * 23) % 34)} height="3.4" rx="1.7" fill="#8a8fb8" opacity={0.55} />
-            </g>
-          ))}
-          {/* imza */}
-          <path d="M156 200c8-12 12 6 18-4 4-7 6 4 11-1 4-4 8 2 14-2" fill="none" stroke="#3a4270" strokeWidth={1.6} strokeLinecap="round" />
-          <rect x="154" y="208" width="48" height="1.4" fill="#8a8fb8" opacity={0.6} />
-          {/* mühür ve kurdeleler */}
-          <path d="M240 206l-10 28 10-6 6 10 4-28zM252 206l10 28-10-6-6 10-4-28z" fill="url(#g-coral)" />
-          <circle cx="246" cy="198" r="18" fill="url(#r-coral)" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.6} />
-          <circle cx="246" cy="198" r="12" fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={1.2} strokeDasharray="2 2.5" />
-          <path d="M240 198l4 4 8-9" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-        </g>
+        <rect x="140" y="50" width="130" height="170" rx="10" fill={P.blue} fillOpacity={0.28} {...S} />
+        <path d="M165 90h80M165 115h80M165 140h60M165 165h70" {...T} />
+        <rect x="160" y="64" width="40" height="8" rx="4" fill="#fff" fillOpacity={0.55} />
+        <circle cx="240" cy="195" r="16" fill={P.coral} fillOpacity={0.6} {...S} />
+        <path d="M233 195l5 5 9-10" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M165 196c6-8 10 4 15-3s8 2 13-2" fill="none" {...T} />
       </F>
       <F d={0.9}>
-        <Ground cx={72} cy={244} rx={40} ry={5} />
-        <g filter="url(#ha-sh)">
-          {/* kaide ve direk */}
-          <path d="M44 236h56l-6-12H50z" fill="url(#g-butter)" stroke={LINE} strokeWidth={1.4} />
-          <rect x="40" y="236" width="64" height="7" rx="3" fill="#b8902f" />
-          <rect x="68" y="112" width="8" height="114" rx="3" fill="url(#g-butter)" />
-          <rect x="69" y="112" width="2.5" height="114" fill="#fff" opacity={0.45} />
-          <circle cx="72" cy="108" r="8" fill="url(#r-butter)" />
-          {/* kol (hafif eğik) */}
-          <g transform="rotate(-4 72 124)">
-            <rect x="28" y="120" width="88" height="7" rx="3.5" fill="url(#g-butter)" stroke={LINE} strokeWidth={1.2} />
-            {[
-              [36, 1],
-              [108, -1],
-            ].map(([x]) => (
-              <g key={x}>
-                <circle cx={x} cy="124" r="3.5" fill="#b8902f" />
-                <path d={`M${x} 127L${x - 18} 168M${x} 127L${x + 18} 168`} stroke="#d6af4c" strokeWidth={1.4} strokeDasharray="3 2" />
-                <path d={`M${x - 24} 168h48a24 12 0 0 1-48 0z`} fill="url(#g-butter)" stroke={LINE} strokeWidth={1.4} />
-                <ellipse cx={x} cy="168" rx="24" ry="4" fill="#fff2c2" />
-              </g>
-            ))}
-          </g>
-        </g>
+        <path d="M70 120v90M40 210h60M40 130h60M40 130l-14 34h28zM100 130l-14 34h28z" fill={P.butter} fillOpacity={0.35} {...S} />
+        <circle cx="70" cy="118" r="5" fill={P.butter} />
       </F>
       <F d={1.6}>
-        <path d="M322 112c30 10 40 40 28 72s-48 34-50 64" fill="none" stroke={LINE} strokeOpacity={0.55} strokeWidth={2} strokeDasharray="4 6" strokeLinecap="round" />
+        <path d="M320 122c22 14 34 28 30 48M346 222c-12 12-30 12-46 8" fill="none" {...T} strokeDasharray="4 6" strokeOpacity={0.6} />
         {[
-          { x: 322, y: 74, g: "g-mint", r: 1 },
-          { x: 352, y: 156, g: "g-peach", r: 0.9 },
-          { x: 300, y: 216, g: "g-lav", r: 1.05 },
-        ].map((p, i) => (
-          <g key={i} transform={`translate(${p.x} ${p.y}) scale(${p.r})`}>
-            <ellipse cx="0" cy="54" rx="12" ry="4" fill="#06111f" opacity={0.35} filter="url(#ha-blur)" />
-            <g filter="url(#ha-sh-s)">
-              <path d="M0 52S-24 26-24 4a24 24 0 0 1 48 0C24 26 0 52 0 52z" fill={`url(#${p.g})`} stroke={LINE} strokeWidth={1.8} />
-              <circle cx="0" cy="3" r="9" fill="#fff" />
-              <circle cx="0" cy="3" r="4" fill={INK} opacity={0.75} />
-              <ellipse cx="-10" cy="-8" rx="6" ry="9" fill="#fff" opacity={0.35} transform="rotate(25 -10 -8)" />
-            </g>
+          [320, 90, P.mint],
+          [350, 170, P.peach],
+          [300, 230, P.lav],
+        ].map(([x, y, c], i) => (
+          <g key={i}>
+            <path d={`M${x} ${y}c-12 0-20 9-20 20 0 15 20 32 20 32s20-17 20-32c0-11-8-20-20-20z`} fill={c as string} fillOpacity={0.6} {...S} />
+            <circle cx={x as number} cy={(y as number) + 19} r="5" fill="#fff" />
           </g>
         ))}
+      </F>
+      <F d={0.4}>
+        <path d="M60 110V54" {...S} />
+        <rect x="60" y="54" width="56" height="36" rx="3" fill={P.coral} fillOpacity={0.55} {...S} />
+        <path d="M90 64a9 9 0 1 0 0 16a7 7 0 1 1 0-16z" fill="#fff" />
+        <path d="M98 68.5l1.4 2.9 3.2.4-2.3 2.2.6 3.1-2.9-1.5-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#fff" />
+      </F>
+      <F d={2}>
+        <path d="M348 36l24-14 24 14z" fill={P.lav} fillOpacity={0.5} {...T} />
+        <path d="M354 40v18M366 40v18M378 40v18M390 40v18M346 62h52" {...T} />
+      </F>
+      <F d={2.4}>
+        <Plus x={132} y={28} c={P.mint} />
+        <Ring x={290} y={30} c={P.butter} />
+        <Spark x={18} y={246} r={7} />
+        <DotGrid x={160} y={242} cols={4} rows={2} />
+        <Squiggle x={200} y={272} c={P.peach} />
       </F>
     </>
   ),
 
-  /* ---------------- Medya: film şeridi, oynat düğmesi, kitap, klaket ---------------- */
+  /* Medya: film şeridi, oynat düğmesi, kitap, klaket, kulaklık, nota, puan yıldızları */
   medya: (
     <>
       <F>
-        <Ground cx={200} cy={214} rx={110} ry={7} />
-        <g filter="url(#ha-sh)">
-          {/* film şeridinin kıvrılan ucu */}
-          <path d="M296 96c34-4 50 18 44 44" fill="none" stroke="url(#g-dark)" strokeWidth={26} strokeLinecap="round" />
-          <path d="M296 84c40-4 60 22 56 52M296 108c28-2 42 14 38 30" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={1.4} strokeDasharray="5 7" />
-          <rect x="92" y="62" width="216" height="136" rx="12" fill="url(#g-dark)" stroke={LINE} strokeWidth={1.8} />
-          {/* delikler */}
-          {Array.from({ length: 9 }, (_, i) => (
-            <g key={i}>
-              <rect x={104 + i * 22.5} y="70" width="12" height="9" rx="2.5" fill="#e9ecff" opacity={0.75} />
-              <rect x={104 + i * 22.5} y="181" width="12" height="9" rx="2.5" fill="#e9ecff" opacity={0.75} />
-            </g>
-          ))}
-          {/* üç kare: ortadaki büyük sahne */}
-          <rect x="104" y="88" width="40" height="84" rx="3" fill="url(#g-blue)" opacity={0.55} />
-          <rect x="256" y="88" width="40" height="84" rx="3" fill="url(#g-peach)" opacity={0.55} />
-          <clipPath id="scene-clip">
-            <rect x="150" y="88" width="100" height="84" rx="3" />
-          </clipPath>
-          <g clipPath="url(#scene-clip)">
-            <rect x="150" y="88" width="100" height="84" fill="url(#g-lav)" />
-            <circle cx="226" cy="108" r="10" fill={P.butter} />
-            <path d="M150 172l26-36 18 20 14-14 42 30z" fill="#5f4fa8" opacity={0.7} />
-            <path d="M150 172l38-26 26 18 36-12v20z" fill="#3d3478" opacity={0.65} />
+        <rect x="100" y="70" width="200" height="120" rx="12" fill={P.lav} fillOpacity={0.3} {...S} />
+        <path d="M185 105v50l42-25z" fill="#fff" fillOpacity={0.85} />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <g key={i}>
+            <rect x={112 + i * 30} y={78} width="14" height="10" rx="2" fill="#fff" fillOpacity={0.5} />
+            <rect x={112 + i * 30} y={172} width="14" height="10" rx="2" fill="#fff" fillOpacity={0.5} />
           </g>
-          {/* oynat düğmesi */}
-          <circle cx="200" cy="130" r="22" fill="#fff" opacity={0.92} />
-          <circle cx="200" cy="130" r="22" fill="none" stroke="#fff" strokeWidth={4} opacity={0.4} />
-          <path d="M193 117v26l21-13z" fill={P.coral} />
-          <Gloss cx={193} cy={118} rx={10} ry={5} o={0.7} />
-        </g>
+        ))}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path
+            key={i}
+            transform={`translate(${160 + i * 20} 212)`}
+            d="M0 -8l2.4 5 5.4.8-3.9 3.8.9 5.4L0 4.4l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"
+            fill={i < 4 ? P.butter : "none"}
+            fillOpacity={0.85}
+            stroke={P.butter}
+            strokeWidth={1.4}
+            strokeLinejoin="round"
+          />
+        ))}
       </F>
       <F d={0.8}>
-        <Ground cx={70} cy={250} rx={42} ry={6} />
-        <g filter="url(#ha-sh)" transform="rotate(-10 70 200)">
-          {/* kitap: kapak, sırt, sayfa kenarı, başlık */}
-          <rect x="44" y="150" width="62" height="88" rx="4" fill="url(#g-peach)" stroke={LINE} strokeWidth={1.6} />
-          <rect x="44" y="150" width="11" height="88" rx="3" fill="#c97b5d" />
-          <path d="M106 154v80" stroke="#fffdf7" strokeWidth={4} />
-          {[0, 1, 2, 3].map((i) => (
-            <path key={i} d={`M104 ${156 + i * 20}v14`} stroke="#d9d0bd" strokeWidth={1} />
-          ))}
-          <rect x="62" y="166" width="36" height="22" rx="3" fill="#fff" opacity={0.85} />
-          <rect x="67" y="172" width="26" height="3" rx="1.5" fill={INK} opacity={0.6} />
-          <rect x="67" y="179" width="18" height="3" rx="1.5" fill={INK} opacity={0.4} />
-          <circle cx="80" cy="212" r="9" fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={1.6} />
-          <circle cx="80" cy="212" r="3" fill="#fff" opacity={0.8} />
-          <path d="M92 150v26l5-5 5 5v-26" fill={P.coral} />
-        </g>
+        <path d="M40 230l20-70h40l-20 70z" fill={P.peach} fillOpacity={0.55} {...S} />
+        <path d="M60 230l20-70" {...S} />
       </F>
       <F d={1.5}>
-        <Ground cx={342} cy={252} rx={38} ry={5} />
-        <g filter="url(#ha-sh)">
-          {/* klaket gövdesi */}
-          <rect x="308" y="198" width="68" height="50" rx="4" fill="url(#g-dark)" stroke={LINE} strokeWidth={1.6} />
-          <rect x="308" y="198" width="68" height="10" fill="#fff" />
-          {[0, 1, 2, 3].map((i) => (
-            <path key={i} d={`M${312 + i * 17} 198l8 10h8l-8-10z`} fill={INK} />
-          ))}
-          <path d="M314 216h56M314 228h56M342 208v40" stroke="#fff" strokeOpacity={0.45} strokeWidth={1} />
-          <text x="318" y="225" fontSize="7" fill="#fff" opacity={0.85} fontWeight="700">
-            SAHNE
-          </text>
-          <text x="350" y="225" fontSize="7" fill={P.butter} fontWeight="700">
-            1
-          </text>
-          <text x="318" y="240" fontSize="7" fill="#fff" opacity={0.85} fontWeight="700">
-            ÇEKİM
-          </text>
-          <text x="350" y="240" fontSize="7" fill={P.butter} fontWeight="700">
-            3
-          </text>
-          {/* açık çıta */}
-          <g transform="rotate(-18 310 196)">
-            <rect x="308" y="186" width="68" height="10" rx="2" fill="#fff" />
-            {[0, 1, 2, 3].map((i) => (
-              <path key={i} d={`M${312 + i * 17} 186l8 10h8l-8-10z`} fill={INK} />
-            ))}
-          </g>
-          <circle cx="310" cy="197" r="3" fill="url(#g-metal)" />
-        </g>
+        <rect x="310" y="190" width="60" height="44" rx="5" fill={P.butter} fillOpacity={0.6} {...S} />
+        <path d="M310 202l60-18M325 196l6 10M345 190l6 10" {...S} />
+      </F>
+      <F d={0.4}>
+        <path d="M34 78a24 24 0 0 1 48 0" fill="none" {...S} />
+        <rect x="28" y="74" width="12" height="22" rx="5" fill={P.blue} fillOpacity={0.55} {...T} />
+        <rect x="76" y="74" width="12" height="22" rx="5" fill={P.blue} fillOpacity={0.55} {...T} />
+      </F>
+      <F d={2}>
+        <path d="M336 72V40l26-6v30" fill="none" {...S} />
+        <ellipse cx="330" cy="72" rx="8" ry="6" fill={P.lav} fillOpacity={0.75} {...T} />
+        <ellipse cx="356" cy="64" rx="8" ry="6" fill={P.lav} fillOpacity={0.75} {...T} />
+      </F>
+      <F d={2.4}>
+        <Plus x={200} y={34} c={P.butter} />
+        <Ring x={384} y={140} c={P.mint} />
+        <Spark x={20} y={150} r={7} />
+        <DotGrid x={240} y={250} cols={3} rows={2} />
+        <Squiggle x={130} y={262} c={P.lav} />
       </F>
     </>
   ),
 
-  /* ---------------- Oyunlar: oyun kolu, zar, yıldızlar ---------------- */
+  /* Oyunlar: oyun kolu, zar, yıldızlar, kupa, altınlar, can kalbi, yapboz */
   oyunlar: (
     <>
       <F>
-        <Ground cx={200} cy={236} rx={110} ry={8} />
-        <g filter="url(#ha-sh)">
-          {/* omuz tuşları */}
-          <rect x="112" y="104" width="52" height="16" rx="8" fill="url(#g-dark)" stroke={LINE} strokeWidth={1.4} />
-          <rect x="236" y="104" width="52" height="16" rx="8" fill="url(#g-dark)" stroke={LINE} strokeWidth={1.4} />
-          {/* gövde */}
-          <path d="M126 112h148c26 0 44 22 40 48l-8 40c-4 22-30 30-44 14l-22-22h-80l-22 22c-14 16-40 8-44-14l-8-40c-4-26 14-48 40-48z" fill="url(#g-blue)" stroke={LINE} strokeWidth={2} />
-          <path d="M126 116h148c20 0 34 14 36 32" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={2} strokeLinecap="round" />
-          <path d="M116 196c6 14 22 16 30 6M284 196c-6 14-22 16-30 6" fill="none" stroke="#06111f" strokeOpacity={0.2} strokeWidth={4} strokeLinecap="round" />
-          {/* yön tuşu */}
-          <g transform="translate(140 150)">
-            <circle r="22" fill="#06111f" opacity={0.18} />
-            <path d="M-6 -18h12v12h12v12h-12v12h-12v-12h-12v-12h12z" fill="url(#g-dark)" stroke="#fff" strokeOpacity={0.6} strokeWidth={1.2} />
-            <path d="M0 -14l3 4h-6zM0 14l3-4h-6zM-14 0l4 3v-6zM14 0l-4 3v-6z" fill="#fff" opacity={0.55} />
-            <circle r="3" fill="#06111f" opacity={0.3} />
-          </g>
-          {/* dört renkli tuş */}
-          {[
-            [262, 136, "r-coral", "Y"],
-            [282, 154, "r-butter", "B"],
-            [262, 172, "r-mint", "A"],
-            [242, 154, "r-lav", "X"],
-          ].map(([x, y, g, l]) => (
-            <g key={l as string}>
-              <circle cx={x as number} cy={(y as number) + 2} r="10" fill="#06111f" opacity={0.25} />
-              <circle cx={x as number} cy={y as number} r="10" fill={`url(#${g})`} stroke="#fff" strokeOpacity={0.6} strokeWidth={1.2} />
-              <text x={x as number} y={(y as number) + 3.5} textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff" opacity={0.85}>
-                {l}
-              </text>
-            </g>
-          ))}
-          {/* analog çubuklar */}
-          {[176, 224].map((x) => (
-            <g key={x}>
-              <circle cx={x} cy="186" r="15" fill="#06111f" opacity={0.25} />
-              <circle cx={x} cy="184" r="13" fill="url(#g-dark)" stroke="#fff" strokeOpacity={0.5} strokeWidth={1.2} />
-              <circle cx={x} cy="183" r="8" fill="#2f3866" stroke="#fff" strokeOpacity={0.25} />
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <circle key={i} cx={r2(x + Math.cos(i) * 5)} cy={r2(183 + Math.sin(i) * 5)} r="0.9" fill="#fff" opacity={0.35} />
-              ))}
-            </g>
-          ))}
-          {/* orta tuşlar ve ışık */}
-          <rect x="182" y="138" width="14" height="6" rx="3" fill="url(#g-dark)" />
-          <rect x="204" y="138" width="14" height="6" rx="3" fill="url(#g-dark)" />
-          <circle cx="200" cy="158" r="7" fill="url(#g-dark)" stroke={P.mint} strokeWidth={1.6} />
-          <rect x="186" y="122" width="28" height="3" rx="1.5" fill={P.mint} opacity={0.9} />
-          <Gloss cx={160} cy={122} rx={30} ry={6} o={0.45} />
-        </g>
+        <path d="M130 120h140a40 40 0 0 1 38 52l-10 30a22 22 0 0 1-38 6l-20-24h-80l-20 24a22 22 0 0 1-38-6l-10-30a40 40 0 0 1 38-52z" fill={P.blue} fillOpacity={0.35} {...S} />
+        <path d="M150 150v30M135 165h30" {...S} strokeWidth={4} />
+        <circle cx="245" cy="155" r="8" fill={P.coral} />
+        <circle cx="265" cy="175" r="8" fill={P.butter} />
+        <circle cx="265" cy="138" r="6" fill={P.mint} fillOpacity={0.9} />
+        <circle cx="285" cy="157" r="6" fill={P.lav} fillOpacity={0.9} />
+        <path d="M190 142h8M204 142h8" {...T} />
       </F>
       <F d={0.9}>
-        <Ground cx={70} cy={124} rx={34} ry={5} />
-        <g transform="rotate(-12 68 78)" filter="url(#ha-sh)">
-          {/* zar: üst, sol ve sağ yüzler */}
-          <path d="M68 40l34 16-34 16-34-16z" fill="#d6f6ea" stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
-          <path d="M34 56l34 16v40l-34-16z" fill="url(#g-mint)" stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
-          <path d="M102 56l-34 16v40l34-16z" fill="#4f9c80" stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
-          <ellipse cx="68" cy="56" rx="7" ry="3.5" fill={P.coral} />
-          <circle cx="44" cy="70" r="3.6" fill="#fff" />
-          <circle cx="58" cy="96" r="3.6" fill="#fff" />
-          <circle cx="76" cy="98" r="3.4" fill="#fff" opacity={0.9} />
-          <circle cx="85" cy="84" r="3.4" fill="#fff" opacity={0.9} />
-          <circle cx="94" cy="70" r="3.4" fill="#fff" opacity={0.9} />
-        </g>
+        <rect x="40" y="50" width="56" height="56" rx="12" fill={P.mint} fillOpacity={0.6} {...S} transform="rotate(-14 68 78)" />
+        <circle cx="58" cy="70" r="5" fill="#fff" />
+        <circle cx="78" cy="86" r="5" fill="#fff" />
+        <circle cx="68" cy="78" r="5" fill="#fff" />
       </F>
       <F d={1.7}>
+        <path d="M340 60l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill={P.butter} fillOpacity={0.8} {...S} />
+        <path d="M80 230l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill={P.peach} fillOpacity={0.8} {...S} />
+      </F>
+      <F d={1.2}>
+        <path d="M338 172h36v14a18 18 0 0 1-36 0z" fill={P.butter} fillOpacity={0.6} {...S} />
+        <path d="M338 178h-8a8 8 0 0 0 8 12M374 178h8a8 8 0 0 1-8 12" fill="none" {...T} />
+        <path d="M356 204v12M344 222h24" {...S} />
+      </F>
+      <F d={0.4}>
         {[
-          { x: 344, y: 82, s: 1.35, g: "r-butter" },
-          { x: 84, y: 238, s: 0.85, g: "r-peach" },
-          { x: 360, y: 200, s: 0.6, g: "r-lav" },
-        ].map((st, i) => (
-          <g key={i} transform={`translate(${st.x} ${st.y}) scale(${st.s}) rotate(${i * 9})`} filter="url(#ha-sh)">
-            <path d="M0 -26l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill={`url(#${st.g})`} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
-            {/* yüzeyler: merkezden uçlara açık-koyu dilimler */}
-            <path d="M0 0L0 -26l8 16zM0 0l26 -7 -13 12zM0 0l10 24 -10-5zM0 0l-16 15 3-18zM0 0l-26-7 18-3z" fill="#fff" opacity={0.28} />
+          [172, 62],
+          [196, 50],
+        ].map(([x, y]) => (
+          <g key={x}>
+            <circle cx={x} cy={y} r="11" fill={P.butter} fillOpacity={0.6} {...T} />
+            <circle cx={x} cy={y} r="5.5" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.6} />
           </g>
         ))}
-        <Spark x={310} y={50} r={6} />
-        <Spark x={118} y={270} r={4} c={P.butter} />
-        <Spark x={380} y={150} r={4} />
+        <path d="M250 52c-6-6-16-1-11 7l11 10 11-10c5-8-5-13-11-7z" fill={P.coral} fillOpacity={0.65} {...T} />
+      </F>
+      <F d={2}>
+        <path d="M18 146h12a5 5 0 1 1 10 0h12v12a5 5 0 1 0 0 10v12H18z" fill={P.lav} fillOpacity={0.5} {...T} />
+      </F>
+      <F d={2.4}>
+        <Plus x={300} y={30} c={P.mint} />
+        <Ring x={130} y={270} c={P.lav} />
+        <Spark x={384} y={124} r={7} />
+        <DotGrid x={214} y={246} cols={4} rows={2} />
+        <Squiggle x={250} y={272} c={P.peach} />
       </F>
     </>
   ),
 
-  /* ---------------- Hakkımızda: dört kişi ve konuşma balonları ---------------- */
+  /* Hakkımızda: dört kişi, konuşma balonları, kep, kalp, ampul */
   hakkimizda: (
     <>
       <F>
-        <Ground cx={200} cy={262} rx={140} ry={7} />
-        <g filter="url(#ha-sh-s)">
-          <Person x={110} y={258} shirt="g-blue" hair="#3b2a20" style={0} />
-          <Person x={170} y={258} shirt="g-peach" hair="#7a4a26" style={1} />
-          <Person x={230} y={258} shirt="g-mint" hair="#1f1a17" style={3} />
-          <Person x={290} y={258} shirt="g-lav" hair="#c58f4e" style={2} />
-        </g>
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i} transform={`translate(${110 + i * 60} ${230})`}>
+            <circle cx="0" cy="-60" r="16" fill="#fff" fillOpacity={0.85} />
+            <path d="M-22 0v-22a22 22 0 0 1 44 0v22z" fill={[P.blue, P.peach, P.mint, P.lav][i]} fillOpacity={0.75} {...S} />
+            <circle cx="-5" cy="-61" r="1.8" fill={INK} />
+            <circle cx="5" cy="-61" r="1.8" fill={INK} />
+            <path d="M-5 -55q5 3.5 10 0" fill="none" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
+          </g>
+        ))}
+        <path d="M80 232h240" {...T} strokeOpacity={0.4} />
       </F>
       <F d={1}>
-        <g filter="url(#ha-sh)">
-          <path d="M112 54h98a16 16 0 0 1 16 16v32a16 16 0 0 1-16 16h-58l-20 18v-18h-20a16 16 0 0 1-16-16V70a16 16 0 0 1 16-16z" fill="url(#g-butter)" stroke={LINE} strokeWidth={1.8} />
-          <path d="M104 64c4-6 10-8 18-8h40" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" />
-          {[140, 160, 180].map((x, i) => (
-            <circle key={x} cx={x} cy="86" r="5.5" fill={INK} opacity={0.75 - i * 0.15} />
-          ))}
-        </g>
-        <g filter="url(#ha-sh)">
-          <path d="M240 30h84a16 16 0 0 1 16 16v28a16 16 0 0 1-16 16h-14v18l-20-18h-50a16 16 0 0 1-16-16V46a16 16 0 0 1 16-16z" fill="url(#g-lav)" stroke={LINE} strokeWidth={1.8} />
-          <path d="M232 40c4-6 10-8 18-8h36" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" />
-          <rect x="242" y="46" width="56" height="4" rx="2" fill="#fff" opacity={0.85} />
-          <rect x="242" y="56" width="70" height="4" rx="2" fill="#fff" opacity={0.7} />
-          <rect x="242" y="66" width="40" height="4" rx="2" fill="#fff" opacity={0.7} />
-          <path d="M318 74l-6-5c-3-3 0-7 3-6 1 0 2 1 3 2 1-1 2-2 3-2 3-1 6 3 3 6z" fill={P.coral} transform="translate(0 -12) scale(1.4) translate(-91 0)" />
-        </g>
-        <Spark x={92} y={44} r={5} c={P.butter} />
-        <Spark x={356} y={30} r={6} />
+        <path d="M120 70h90a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-56l-18 16v-16h-16a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14z" fill={P.butter} fillOpacity={0.5} {...S} />
+        {[146, 164, 182].map((x) => (
+          <circle key={x} cx={x} cy="97" r="4" fill="#fff" fillOpacity={0.85} />
+        ))}
+        <path d="M230 50h80a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14h-14v14l-16-14h-50a14 14 0 0 1-14-14v-22a14 14 0 0 1 14-14z" fill={P.lav} fillOpacity={0.5} {...S} />
+        <path d="M240 68h54M240 82h38" {...T} />
+      </F>
+      <F d={0.5}>
+        <path d="M14 60l30-14 30 14-30 14z" fill={P.blue} fillOpacity={0.5} {...S} />
+        <path d="M26 66v12c0 6 36 6 36 0v-12" fill="none" {...S} />
+        <path d="M74 60v16" {...T} />
+        <circle cx="74" cy="79" r="3.5" fill={P.butter} />
+      </F>
+      <F d={1.6}>
+        <path d="M60 140c-8-8-21-2-15 9l15 13 15-13c6-11-7-17-15-9z" fill={P.coral} fillOpacity={0.6} {...S} />
+      </F>
+      <F d={2}>
+        <circle cx="358" cy="148" r="17" fill={P.butter} fillOpacity={0.6} {...S} />
+        <path d="M350 166v8h16v-8M352 180h12" {...T} />
+        <path d="M358 120v-8M380 132l6-5M336 132l-6-5" {...T} />
+      </F>
+      <F d={2.4}>
+        <Plus x={380} y={40} c={P.peach} />
+        <Ring x={218} y={30} c={P.mint} />
+        <Spark x={22} y={220} r={7} />
+        <DotGrid x={334} y={232} cols={3} rows={2} />
+        <Squiggle x={130} y={266} c={P.butter} />
       </F>
     </>
   ),
@@ -781,9 +467,8 @@ export function HeroArt() {
     <svg
       aria-hidden
       viewBox="0 0 400 300"
-      className="pointer-events-none absolute -right-16 top-1/2 h-[94%] max-h-[400px] -translate-y-1/2 opacity-25 sm:right-0 md:opacity-60 lg:right-[2%] lg:opacity-95"
+      className="pointer-events-none mx-auto -mt-6 mb-8 block h-auto w-[min(88%,24rem)] md:absolute md:right-0 md:top-1/2 md:m-0 md:h-[94%] md:max-h-[400px] md:w-auto md:-translate-y-1/2 md:opacity-40 lg:right-[2%] lg:opacity-95"
     >
-      <Defs />
       {arts[key]}
     </svg>
   );

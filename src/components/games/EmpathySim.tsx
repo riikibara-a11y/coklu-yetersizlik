@@ -1531,6 +1531,7 @@ export function EmpathySim() {
                 <button
                   key={k}
                   type="button"
+                  data-game-action
                   onClick={() => begin(k)}
                   className="rounded-2xl bg-white/10 p-3 text-left ring-1 ring-white/20 transition hover:bg-white/20"
                 >

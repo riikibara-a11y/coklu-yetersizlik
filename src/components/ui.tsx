@@ -16,8 +16,7 @@ export function PageHero({
 }) {
   return (
     <section className="surface-dark relative overflow-hidden">
-      <HeroArt />
-      <div className="container-page relative py-16 sm:py-20">
+      <div className="container-page relative z-10 py-12 sm:py-20">
         <Reveal>
           <p className="braille-mark text-sm font-medium text-blue-300">{eyebrow}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.1] sm:text-5xl">{title}</h1>
@@ -25,6 +24,8 @@ export function PageHero({
           {children}
         </Reveal>
       </div>
+      {/* Mobilde başlığın altında tam görünür, geniş ekranda sağda arka planda */}
+      <HeroArt />
     </section>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ogrenciler } from "@/data/oyunlar/destek-yilani";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
-import { BigButton, burst, C, DPad, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, useSwipe, type Particle } from "./engine";
+import { BigButton, burst, C, DPad, FONT, GameFrame, Joystick, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, useSwipe, type Particle } from "./engine";
 
 const N = 22;
 const CELL = 30;
@@ -23,6 +23,11 @@ type Phase = "intro" | "play" | "paused" | "student" | "over" | "win";
 const DV: Record<Dir, P> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
 const OPP: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
+/** Dokunmatik kontrol türü: yön tuşları ya da joystick (isteğe bağlı) */
+type Ctrl = "dpad" | "joystick";
+const CTRL_KEY = "destek-yilani-kontrol";
+/** Joystick bu kadar itilince yön değişir (0..1) */
+const STICK_DEAD = 0.45;
 
 export function SupportSnake() {
   const { ref, ctx } = useCanvas(W, H);
@@ -35,6 +40,16 @@ export function SupportSnake() {
   const CONTINUE_AFTER = 5;
   const [deaths, setDeaths] = useState(0);
   const [continued, setContinued] = useState(false);
+  const [ctrl, setCtrlState] = useState<Ctrl>("dpad");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tercih yalnızca tarayıcıda okunabilir
+    if (localStorage.getItem(CTRL_KEY) === "joystick") setCtrlState("joystick");
+  }, []);
+  const setCtrl = (c: Ctrl) => {
+    setCtrlState(c);
+    localStorage.setItem(CTRL_KEY, c);
+  };
+  const stick = useRef({ x: 0, y: 0, active: false });
 
   const g = useRef({
     snake: [] as P[],
@@ -245,6 +260,9 @@ export function SupportSnake() {
     if (!c) return;
     s.t = t;
     if (phase === "play" && !s.halt) {
+      // Joystick: baskın eksen yönüne dön (aynı ya da ters yön turn() içinde yok sayılır)
+      const j = stick.current;
+      if (ctrl === "joystick" && j.active && Math.hypot(j.x, j.y) > STICK_DEAD) turn(Math.abs(j.x) > Math.abs(j.y) ? (j.x > 0 ? "right" : "left") : j.y > 0 ? "down" : "up");
       s.acc += dt;
       const iv = INTERVAL[s.student];
       while (s.acc >= iv) {
@@ -264,7 +282,26 @@ export function SupportSnake() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4" ref={frame}>
-      <GameFrame aspect={`${W}/${H}`} canPause={phase === "play" || phase === "paused"} paused={phase === "paused"} onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}>
+      <GameFrame
+        aspect={`${W}/${H}`}
+        canPause={phase === "play" || phase === "paused"}
+        paused={phase === "paused"}
+        onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}
+        controls={
+          touch
+            ? (full) => {
+                if (phase !== "play") return null;
+                const pad = ctrl === "joystick" ? <Joystick out={stick} side="right" label="Yön" className="relative" /> : <DPad onDir={turn} />;
+                return full ? (
+                  // Yatayda tahtanın sağındaki boşlukta, dikeyde altta
+                  <div className="absolute landscape:right-6 landscape:top-1/2 landscape:-translate-y-1/2 portrait:bottom-6 portrait:left-1/2 portrait:-translate-x-1/2">{pad}</div>
+                ) : (
+                  <div className="flex justify-center rounded-3xl bg-navy-900 p-3">{pad}</div>
+                );
+              }
+            : undefined
+        }
+      >
         <canvas ref={ref} className="absolute inset-0 size-full touch-none" />
         {phase === "intro" && (
           <Screen>
@@ -274,7 +311,10 @@ export function SupportSnake() {
               Sahada her an iki destek var: biri öğrenciye uyuyor, diğeri uymuyor. Doğruyu topla, yılanın uzasın. 3 yanlış hakkın var; duvara, engele ya da
               kendi kuyruğuna çarparsan oyun biter.
             </p>
-            <p className="text-sm text-blue-100/70">Yön tuşları / WASD · telefonda kaydır ya da alttaki tuşları kullan</p>
+            <p className="text-sm text-blue-100/70">
+              {touch ? "Ekranı kaydır ya da dokunmatik kontrolü kullan" : "Yön tuşları / WASD · telefonda kaydır ya da alttaki tuşları kullan"}
+            </p>
+            {touch && <CtrlPicker value={ctrl} onChange={setCtrl} />}
             <BigButton onClick={() => start(0)}>Başla</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best}</p>}
           </Screen>
@@ -325,11 +365,26 @@ export function SupportSnake() {
           </Screen>
         )}
       </GameFrame>
-      {touch && phase === "play" && (
-        <div className="flex justify-center rounded-3xl bg-navy-900 p-3">
-          <DPad onDir={turn} />
-        </div>
-      )}
+    </div>
+  );
+}
+
+/** Dokunmatik kontrol seçimi: yön tuşları ya da joystick */
+function CtrlPicker({ value, onChange }: { value: Ctrl; onChange: (c: Ctrl) => void }) {
+  const opt = (c: Ctrl, label: string) => (
+    <button
+      type="button"
+      aria-pressed={value === c}
+      onClick={() => onChange(c)}
+      className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${value === c ? "bg-white text-navy-900" : "text-white/80 hover:bg-white/10"}`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div role="group" aria-label="Dokunmatik kontrol" className="flex items-center gap-1 rounded-full bg-white/10 p-1 ring-1 ring-white/20">
+      {opt("dpad", "Yön tuşları")}
+      {opt("joystick", "Joystick")}
     </div>
   );
 }

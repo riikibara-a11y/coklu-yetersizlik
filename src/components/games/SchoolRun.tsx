@@ -389,7 +389,41 @@ export function SchoolRun() {
 
   return (
     <div className="space-y-3" ref={frame}>
-      <GameFrame aspect={`${W}/${H}`} canPause={phase === "play" || phase === "paused"} paused={phase === "paused"} onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}>
+      <GameFrame
+        aspect={`${W}/${H}`}
+        canPause={phase === "play" || phase === "paused"}
+        paused={phase === "paused"}
+        onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}
+        controls={
+          touch
+            ? (full) =>
+                full ? (
+                  // Tam ekranda: sol başparmak şerit, sağ başparmak zıpla/kay
+                  <>
+                    {phase === "play" && (
+                      <div className="absolute bottom-4 left-4 flex gap-2" style={{ touchAction: "none" }} data-no-click-sound>
+                        <button type="button" className={`${pad} w-16 bg-navy-950/40`} onPointerDown={press("left")} aria-label="Sola">◀</button>
+                        <button type="button" className={`${pad} w-16 bg-navy-950/40`} onPointerDown={press("right")} aria-label="Sağa">▶</button>
+                      </div>
+                    )}
+                    {phase === "play" && (
+                      <div className="absolute bottom-4 right-4 flex flex-col gap-2" style={{ touchAction: "none" }} data-no-click-sound>
+                        <button type="button" className={`${pad} w-16 bg-navy-950/40`} onPointerDown={press("up")} aria-label="Zıpla">▲</button>
+                        <button type="button" className={`${pad} w-16 bg-navy-950/40`} onPointerDown={press("down")} aria-label="Kay">▼</button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="grid grid-cols-4 gap-2 rounded-3xl bg-navy-900 p-3" style={{ touchAction: "none" }} data-no-click-sound>
+                    <button type="button" className={pad} onPointerDown={press("left")} aria-label="Sola">◀</button>
+                    <button type="button" className={pad} onPointerDown={press("up")} aria-label="Zıpla">▲</button>
+                    <button type="button" className={pad} onPointerDown={press("down")} aria-label="Kay">▼</button>
+                    <button type="button" className={pad} onPointerDown={press("right")} aria-label="Sağa">▶</button>
+                  </div>
+                )
+            : undefined
+        }
+      >
         <canvas ref={ref} className="absolute inset-0 size-full touch-none" />
         {phase === "intro" && (
           <Screen>
@@ -512,23 +546,6 @@ export function SchoolRun() {
           </Screen>
         )}
       </GameFrame>
-      {/* Yalnızca dokunmatik cihazlarda görünen kontrol tuşları */}
-      {touch && (
-        <div className="grid grid-cols-4 gap-2 rounded-3xl bg-navy-900 p-3" style={{ touchAction: "none" }} data-no-click-sound>
-          <button type="button" className={pad} onPointerDown={press("left")} aria-label="Sola">
-            ◀
-          </button>
-          <button type="button" className={pad} onPointerDown={press("up")} aria-label="Zıpla">
-            ▲
-          </button>
-          <button type="button" className={pad} onPointerDown={press("down")} aria-label="Kay">
-            ▼
-          </button>
-          <button type="button" className={pad} onPointerDown={press("right")} aria-label="Sağa">
-            ▶
-          </button>
-        </div>
-      )}
     </div>
   );
 }
