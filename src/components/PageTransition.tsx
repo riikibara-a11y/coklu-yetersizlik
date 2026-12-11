@@ -18,7 +18,7 @@ const REVEAL_MS = 1150;
 // Yeni sayfa bu sürede gelmezse perde kaldırılır (yavaş bağlantı)
 const STUCK_MS = 8000;
 
-type Phase = { kind: "idle" } | { kind: "cover"; x: number; y: number; seed: number; to: string } | { kind: "reveal"; seed: number };
+type Phase = { kind: "idle" } | { kind: "cover"; x: number; y: number; seed: number } | { kind: "reveal"; seed: number };
 
 /** Düzensiz kenarlı, damlalı bir boya lekesi yolu üretir (merkez 0,0, yarıçap ~100). */
 function splatPath(seed: number, spikes = 18) {
@@ -81,13 +81,19 @@ export function PageTransition() {
   const lastPath = useRef(pathname);
   const finish = useCallback(() => setPhase({ kind: "idle" }), []);
 
-  // Perde tamamen kapandığında yeni sayfaya geç (bir kez)
-  const pushed = useRef<string | null>(null);
+  /*
+   * Her geçişin bir kimliği var. Zamanlayıcılar ve animasyon olayları kimliği taşır; yalnızca
+   * en son geçişe ait olanlar iş görür. Eskiden önceki tıklamanın yedek zamanlayıcısı, yeni
+   * gezinmeden sonra sayfayı eski hedefe geri götürüyordu (takılma, iki kez tıklama).
+   */
+  const nav = useRef({ id: 0, to: "", pushed: false });
+  // Perde tamamen kapandığında yeni sayfaya geç (geçiş başına bir kez)
   const covered = useCallback(
-    (to: string) => {
-      if (pushed.current === to) return;
-      pushed.current = to;
-      router.push(to);
+    (id: number) => {
+      const n = nav.current;
+      if (id !== n.id || n.pushed) return;
+      n.pushed = true;
+      router.push(n.to);
     },
     [router],
   );
@@ -103,13 +109,6 @@ export function PageTransition() {
       const norm = (p: string) => p.replace(/\/+$/, "") || "/";
       if (norm(url.pathname) === norm(location.pathname)) return; // aynı sayfa / çapa
       if (reducedMotion()) return;
-      // Perde kapanırken ikinci tıklamayı yut: gezinme zaten sürüyor
-      if (phaseRef.current.kind === "cover") {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-
       e.preventDefault();
       e.stopPropagation();
       let path = url.pathname;
@@ -117,13 +116,22 @@ export function PageTransition() {
       const to = path + url.search + url.hash;
       // Sayfayı leke büyürken indir: perde kalkınca hazır olsun
       router.prefetch(path);
+
+      // Perde kapanırken başka bağlantıya tıklandıysa yalnızca hedefi değiştir: son tıklanan sayfa açılır
+      if (phaseRef.current.kind === "cover") {
+        if (!nav.current.pushed) nav.current.to = to;
+        return;
+      }
+
       sfx.splash();
-      pushed.current = null;
-      setPhase({ kind: "cover", x: e.clientX, y: e.clientY, seed: Math.floor(Math.random() * 10000), to });
-      window.setTimeout(() => covered(to), COVER_HARD_MS);
-      // Güvenlik: gezinme takılırsa perdeyi kaldır
+      const id = nav.current.id + 1;
+      nav.current = { id, to, pushed: false };
+      phaseRef.current = { kind: "cover", x: e.clientX, y: e.clientY, seed: id };
+      setPhase(phaseRef.current);
+      window.setTimeout(() => covered(id), COVER_HARD_MS);
+      // Güvenlik: gezinme takılırsa perdeyi kaldır (yalnızca bu geçiş hâlâ sürüyorsa)
       window.setTimeout(() => {
-        if (phaseRef.current.kind === "cover") setPhase({ kind: "reveal", seed: 1 });
+        if (nav.current.id === id && phaseRef.current.kind === "cover") setPhase({ kind: "reveal", seed: id });
       }, STUCK_MS);
     };
     document.addEventListener("click", onClick, true);
@@ -137,11 +145,11 @@ export function PageTransition() {
     if (phaseRef.current.kind === "cover") {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       sfx.wave();
-      setPhase({ kind: "reveal", seed: Math.floor(Math.random() * 10000) });
+      setPhase({ kind: "reveal", seed: nav.current.id });
     }
   }, [pathname]);
 
-  if (phase.kind === "cover") return <Cover key={phase.seed} x={phase.x} y={phase.y} seed={phase.seed} onCovered={() => covered(phase.to)} />;
+  if (phase.kind === "cover") return <Cover key={phase.seed} x={phase.x} y={phase.y} seed={phase.seed * 7919} onCovered={() => covered(phase.seed)} />;
   if (phase.kind === "reveal") return <Reveal key={phase.seed} onDone={finish} />;
   return null;
 }
