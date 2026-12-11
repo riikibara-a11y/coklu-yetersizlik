@@ -21,6 +21,15 @@ const TARGET = 150_000;
 const ZNEAR = -4.5;
 const QUESTIONS = Math.min(15, sorular.length);
 const GRAVITY = 27;
+/* Soru ekranındaki altınla alınan araçlar */
+const TOOLS = {
+  atla: { ad: "Soruyu atla", fiyat: 25, aciklama: "Bu soruyu geç, 450 m ileri sıçra" },
+  yari: { ad: "Yarı yarıya", fiyat: 10, aciklama: "İki yanlış şıkkı sil" },
+  kalkan: { ad: "Kalkan", fiyat: 15, aciklama: "10 sn boyunca bir çarpışmayı engeller" },
+} as const;
+const SKIP_DIST = 450;
+/** Sonraki soru kartına kalan süre (sn) */
+const nextQTimer = (base: number, spread: number) => base + Math.random() * spread;
 const JUMP_V = 10.2;
 
 type Kind = "car" | "bus" | "barrier" | "boxes" | "bar" | "coin" | "card";
@@ -28,13 +37,13 @@ type Obj = { kind: Kind; lane: number; z: number; len: number; y: number; color:
 type Phase = "intro" | "play" | "paused" | "question" | "over" | "win";
 type Answer = { soru: Soru; secilen: number };
 
-/* solid: üstüne çıkılabilen araç · low: üstünden atla · high: altından kay */
+/* solid: üstüne çıkılabilen araç · low: üstünden atla · high: yalnızca altından kayılır (üstü levhayla kapalı) */
 const KIND: Record<Kind, { len: number; type: "solid" | "low" | "high" | "coin" | "card"; h: number }> = {
   car: { len: 2.3, type: "solid", h: 0.78 },
   bus: { len: 6.5, type: "solid", h: 1.3 },
   barrier: { len: 0.3, type: "low", h: 0.5 },
   boxes: { len: 0.75, type: "low", h: 0.62 },
-  bar: { len: 0.3, type: "high", h: 1.2 },
+  bar: { len: 0.3, type: "high", h: 2.6 },
   coin: { len: 0.4, type: "coin", h: 0.3 },
   card: { len: 0.6, type: "card", h: 0.5 },
 };
@@ -51,8 +60,8 @@ export function SchoolRun() {
   const touch = useIsTouch();
   const [phase, setPhase] = useState<Phase>("intro");
   const [best, submitBest] = useBest("okul-kosusu");
-  const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number } | null>(null);
-  const [result, setResult] = useState({ score: 0, answers: [] as Answer[], asked: 0 });
+  const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number; hidden: number[]; coins: number; shield?: boolean } | null>(null);
+  const [result, setResult] = useState({ score: 0, answers: [] as Answer[], asked: 0, skipped: 0 });
 
   const g = useRef({
     objs: [] as Obj[],
@@ -70,6 +79,7 @@ export function SchoolRun() {
     qTimer: 18,
     spawnedQ: 0,
     askedQ: 0,
+    skipped: 0,
     shield: 0,
     invuln: 0,
     answers: [] as Answer[],
@@ -98,9 +108,10 @@ export function SchoolRun() {
       coins: 0,
       speedBoost: 0,
       nextRow: 12,
-      qTimer: 15 + Math.random() * 5,
+      qTimer: nextQTimer(15, 5),
       spawnedQ: 0,
       askedQ: 0,
+      skipped: 0,
       shield: 0,
       invuln: 0,
       answers: [],
@@ -154,6 +165,41 @@ export function SchoolRun() {
     g.current.halt = false;
     setQ(null);
     setPhase("play");
+  };
+
+  /* Altınla araç satın alma (yalnızca soru ekranında) */
+  const buy = (tool: keyof typeof TOOLS) => {
+    const s = g.current;
+    if (!q || s.coins < TOOLS[tool].fiyat) return;
+    if (tool === "yari") {
+      if (q.secilen !== null || q.hidden.length) return;
+      const wrong = q.soru.siklar.map((_, i) => i).filter((i) => i !== q.soru.dogru);
+      s.coins -= TOOLS.yari.fiyat;
+      sfx.power();
+      setQ({ ...q, coins: s.coins, hidden: wrong.sort(() => Math.random() - 0.5).slice(0, 2) });
+    } else if (tool === "kalkan") {
+      if (q.shield) return;
+      s.coins -= TOOLS.kalkan.fiyat;
+      s.shield = Math.max(s.shield, 10);
+      sfx.power();
+      setQ({ ...q, coins: s.coins, shield: true });
+    } else {
+      if (q.secilen !== null) return;
+      s.coins -= TOOLS.atla.fiyat;
+      s.skipped += 1;
+      // Mesafe kat edilir: yoldaki engeller de o kadar geride kalır
+      s.dist += SKIP_DIST;
+      s.objs = s.objs.filter((o) => o.kind === "card" && !o.dead && o.z > SKIP_DIST);
+      s.nextRow = 6;
+      sfx.levelUp();
+      if (s.askedQ < QUESTIONS) {
+        // Sıradaki soru hemen gelir (sonraki kartın yerine sayılır)
+        s.askedQ += 1;
+        s.spawnedQ += 1;
+        s.qTimer = nextQTimer(25, 10);
+        setQ({ soru: sorular[(s.askedQ - 1) % sorular.length], secilen: null, no: s.askedQ, hidden: [], coins: s.coins, shield: q.shield });
+      } else resume();
+    }
   };
 
   useKeys((k) => {
@@ -221,7 +267,7 @@ export function SchoolRun() {
     s.flash = 0.4;
     const sc = score();
     submitBest(sc);
-    setResult({ score: sc, answers: [...s.answers], asked: s.askedQ });
+    setResult({ score: sc, answers: [...s.answers], asked: s.askedQ, skipped: s.skipped });
     setPhase("over");
   };
 
@@ -301,7 +347,7 @@ export function SchoolRun() {
           s.askedQ += 1;
           sfx.power();
           const soru = sorular[(s.askedQ - 1) % sorular.length];
-          setQ({ soru, secilen: null, no: s.askedQ });
+          setQ({ soru, secilen: null, no: s.askedQ, hidden: [], coins: s.coins });
           setPhase("question");
           s.halt = true;
           break;
@@ -310,7 +356,8 @@ export function SchoolRun() {
         let hit = false;
         if (k.type === "solid") hit = s.jy < k.h - 0.3;
         else if (k.type === "low") hit = s.jy < k.h - 0.08;
-        else if (k.type === "high") hit = s.slide <= 0 && s.jy < k.h;
+        // Kayan direk: kiriş ile üstündeki levha zıplama yüksekliğinden (≈1,9) uzun; yalnızca kayarak geçilir
+        else if (k.type === "high") hit = s.slide <= 0;
         if (!hit) continue;
         if (s.shield > 0) {
           shieldBreak(o);
@@ -325,7 +372,7 @@ export function SchoolRun() {
         s.halt = true;
         sfx.levelUp();
         submitBest(score());
-        setResult({ score: score(), answers: [...s.answers], asked: s.askedQ });
+        setResult({ score: score(), answers: [...s.answers], asked: s.askedQ, skipped: s.skipped });
         setPhase("win");
       }
     }
@@ -349,7 +396,7 @@ export function SchoolRun() {
             <p className="text-sm font-semibold text-blue-300">Hedef: 150.000 puan · 15 soru · koşu gittikçe hızlanır</p>
             <h2 className="text-3xl font-semibold sm:text-4xl">Okul Koşusu</h2>
             <p className="max-w-lg text-blue-100/90">
-              Okul yolundaki engellerden kaç: arabaların ve servislerin üstüne zıpla, bariyer ve kutuların üstünden atla, şeritli direklerin altından kay.
+              Okul yolundaki engellerden kaç: arabaların ve servislerin üstüne zıpla, bariyer ve kutuların üstünden atla, oklu levhalı kapıların altından kay (üstünden atlanamaz).
               Yolda beliren <b>?</b> kartını topla: oyun durur ve bir soru gelir.
             </p>
             <div className="grid max-w-lg gap-2 text-left text-sm sm:grid-cols-2">
@@ -357,7 +404,7 @@ export function SchoolRun() {
                 Doğru cevap: <b>+1.500 puan ve kalkan</b>
               </p>
               <p className="rounded-xl bg-accent/30 px-3 py-2">
-                Yanlış cevap: <b>puan yok</b>, soru da tekrar gelmez
+                Yanlış cevap: <b>puan yok</b>, soru da tekrar gelmez. Topladığın ★ altınlarla soru ekranında araç alabilirsin
               </p>
             </div>
             <p className="text-sm text-blue-100/70">{touch ? "Kaydır ya da alttaki tuşları kullan" : "← → şerit · ↑ / boşluk zıpla · ↓ kay"}</p>
@@ -379,6 +426,7 @@ export function SchoolRun() {
             <h2 className="max-w-2xl text-lg font-semibold sm:text-2xl">{q.soru.soru}</h2>
             <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
               {q.soru.siklar.map((sk, i) => {
+                if (q.hidden.includes(i)) return <div key={i} className="rounded-2xl px-4 py-2.5 ring-1 ring-white/10 ring-dashed" aria-hidden />;
                 const chosen = q.secilen === i;
                 const isRight = i === q.soru.dogru;
                 const done = q.secilen !== null;
@@ -394,6 +442,28 @@ export function SchoolRun() {
                   >
                     <span className="mr-2 text-white/60">{"ABCD"[i] ?? i + 1})</span>
                     {sk}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Altın dükkânı */}
+            <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-2 text-left">
+              <span className="mr-1 text-sm font-semibold text-butter">★ {q.coins}</span>
+              {(Object.keys(TOOLS) as (keyof typeof TOOLS)[]).map((k) => {
+                const tool = TOOLS[k];
+                const used = k === "yari" ? q.hidden.length > 0 : k === "kalkan" ? !!q.shield : false;
+                const closed = (k !== "kalkan" && q.secilen !== null) || used || q.coins < tool.fiyat;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    disabled={closed}
+                    onClick={() => buy(k)}
+                    title={tool.aciklama}
+                    className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20 transition enabled:hover:bg-white/20 disabled:opacity-40 sm:text-sm"
+                  >
+                    {tool.ad} <span className="text-butter">★{tool.fiyat}</span>
+                    <span className="block text-[11px] font-normal text-blue-100/70">{used ? "Alındı" : tool.aciklama}</span>
                   </button>
                 );
               })}
@@ -418,7 +488,7 @@ export function SchoolRun() {
               Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.score).toLocaleString("tr-TR")}</b>
             </p>
             <p className="text-blue-100/80">
-              Sorular: {correct} doğru · {result.answers.length - correct} yanlış · toplam {QUESTIONS}
+              Sorular: {correct} doğru · {result.answers.length - correct} yanlış{result.skipped > 0 ? ` · ${result.skipped} atlandı` : ""} · toplam {QUESTIONS}
             </p>
             {result.answers.length > 0 && (
               <ul className="grid max-w-2xl gap-1.5 text-left text-sm sm:grid-cols-2">
@@ -482,6 +552,23 @@ type S = {
   flash: number;
 };
 
+/* Skora göre gökyüzü: gün → gün batımı (50.000) → gece (100.000) */
+const SKY = {
+  day: ["#7d90e8", "#c3b4ef", "#f6c4a8"],
+  dusk: ["#4b4f9e", "#e0789a", "#f8b26a"],
+  night: ["#0f1430", "#232a4d", "#4b3f7a"],
+};
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const mix = (a: string, b: string, t: number) => {
+  const x = parseInt(a.slice(1), 16);
+  const y = parseInt(b.slice(1), 16);
+  const ch = (sh: number) => Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t);
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`;
+};
+
 const shade = (hex: string, amt: number) => {
   const n = parseInt(hex.slice(1), 16);
   const f = (v: number) => Math.max(0, Math.min(255, Math.round(v + 255 * amt)));
@@ -531,18 +618,49 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
     c.translate((Math.random() - 0.5) * 24 * s.shake, (Math.random() - 0.5) * 24 * s.shake);
   }
 
-  // Gökyüzü
+  // Gökyüzü: 50.000 puanda gün batımına, 100.000 puanda geceye yumuşakça geçer
+  const dusk = smooth(48_000, 52_000, sc);
+  const night = smooth(98_000, 102_000, sc);
+  const tone = (i: number) => mix(mix(SKY.day[i], SKY.dusk[i], dusk), SKY.night[i], night);
   const sky = c.createLinearGradient(0, 0, 0, HORIZON);
-  sky.addColorStop(0, "#7d90e8");
-  sky.addColorStop(0.55, "#c3b4ef");
-  sky.addColorStop(1, "#f6c4a8");
+  sky.addColorStop(0, tone(0));
+  sky.addColorStop(0.55, tone(1));
+  sky.addColorStop(1, tone(2));
   c.fillStyle = sky;
   c.fillRect(-20, -20, W + 40, HORIZON + 20);
-  c.fillStyle = "rgba(255,240,190,0.85)";
+  // Yıldızlar (gece)
+  if (night > 0) {
+    c.fillStyle = `rgba(255,255,255,${0.85 * night})`;
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 173.3) % W;
+      const y = 8 + ((i * 97.7) % (HORIZON - 40));
+      const tw = 0.6 + 0.4 * Math.sin(s.t * 2 + i);
+      c.fillRect(x, y, 1.6 * tw + 0.4, 1.6 * tw + 0.4);
+    }
+  }
+  // Güneş sağ üstte; gün batımında ufka iner ve turuncuya döner, gece aya dönüşür
+  const sunX = W - 190 - dusk * 20 + night * 20;
+  const sunY = 90 + dusk * 30 - night * 30;
+  const sunCol = mix(mix("#fff0be", "#ffb36b", dusk), "#f4f1ea", night);
+  const glow = c.createRadialGradient(sunX, sunY, 10, sunX, sunY, 90);
+  glow.addColorStop(0, `rgba(255,236,180,${0.45 * (1 - night) + 0.12 * night})`);
+  glow.addColorStop(1, "rgba(255,236,180,0)");
+  c.fillStyle = glow;
+  c.fillRect(sunX - 90, sunY - 90, 180, 180);
+  c.fillStyle = sunCol;
   c.beginPath();
-  c.arc(W / 2 + 170, HORIZON - 44, 28, 0, Math.PI * 2);
+  c.arc(sunX, sunY, 30, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = "rgba(255,255,255,0.7)";
+  if (night > 0) {
+    // Hilal: ayın bulunduğu yükseklikteki gökyüzü rengiyle kısmen örtülen ay
+    c.fillStyle = mix(tone(0), tone(1), Math.min(1, sunY / (HORIZON * 0.55)));
+    c.globalAlpha = night;
+    c.beginPath();
+    c.arc(sunX + 13, sunY - 8, 27, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = `rgba(255,255,255,${0.7 - 0.5 * night})`;
   for (let i = 0; i < 4; i++) {
     const x = ((((i * 260 - s.dist * 0.6) % (W + 200)) + W + 200) % (W + 200)) - 100;
     const y = 30 + (i % 2) * 34;
@@ -551,13 +669,18 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
     c.ellipse(x + 26, y - 8, 26, 14, 0, 0, Math.PI * 2);
     c.fill();
   }
-  // Uzak şehir (paralaks)
-  c.fillStyle = "rgba(52,61,104,0.35)";
+  // Uzak şehir (paralaks); gece pencereleri yanar
   for (let i = 0; i < 18; i++) {
     const bw = 40 + ((i * 37) % 30);
     const bh = 30 + ((i * 53) % 50);
     const x = ((((i * 70 - s.dist * 1.2) % (W + 140)) + W + 140) % (W + 140)) - 70;
+    c.fillStyle = `rgba(${Math.round(52 - 22 * night)},${Math.round(61 - 25 * night)},${Math.round(104 - 30 * night)},${0.35 + 0.15 * dusk + 0.35 * night})`;
     c.fillRect(x, HORIZON - bh, bw, bh);
+    if (night > 0) {
+      c.fillStyle = `rgba(255,217,138,${0.8 * night})`;
+      for (let wy = HORIZON - bh + 6; wy < HORIZON - 6; wy += 10)
+        for (let wx = x + 5; wx < x + bw - 6; wx += 9) if ((wx * 7 + wy * 3 + i) % 5 < 2) c.fillRect(wx, wy, 3, 4);
+    }
   }
   // Uzak orman şeridi (yolun iki yanında)
   for (const side of [-1, 1]) {
@@ -650,6 +773,12 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   }
   decos.sort((p, q) => q.z - p.z);
   for (const dc of decos) drawTree(c, dc.x, dc.z, dc.kind, dc.seed);
+
+  // Akşam ve gece zemini karart (engeller ve oyuncu okunaklı kalsın diye onlardan önce)
+  if (dusk > 0 || night > 0) {
+    c.fillStyle = `rgba(${night > 0 ? "14,18,48" : "120,60,60"},${0.1 * dusk * (1 - night) + 0.32 * night})`;
+    c.fillRect(-20, HORIZON, W + 40, H - HORIZON + 20);
+  }
 
   // Nesneler (uzaktan yakına)
   const sorted = [...s.objs].filter((o) => !o.dead && o.z <= ZFAR).sort((p, q) => q.z - p.z);
@@ -854,6 +983,8 @@ function drawTree(c: CanvasRenderingContext2D, x: number, z: number, kind: numbe
 }
 
 function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
+  // İnce engeller oyuncunun arkasına geçince çizilmez: kameraya çok yakınken dev ve bozuk görünüyorlardı
+  if (KIND[o.kind].type !== "solid" && o.z + o.len < -0.4) return;
   const z = Math.max(o.z, ZNEAR);
   const p = proj(o.lane, z);
   const s = p.s;
@@ -972,9 +1103,28 @@ function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
     c.fillStyle = "rgba(255,255,255,0.35)";
     c.fillRect(top.ntl.x + (top.ntr.x - top.ntl.x) * 0.42, top.ntl.y, (top.ntr.x - top.ntl.x) * 0.16, top.nbl.y - top.ntl.y);
   } else if (o.kind === "bar") {
-    // Kayılacak direk: iki dikme ve sarı-lacivert şeritli üst kiriş (yazısız)
-    box3d(c, o.lane - 0.42, o.z, o.z + 0.12, 0.04, 0, 1.25, "#7d86b3");
-    box3d(c, o.lane + 0.42, o.z, o.z + 0.12, 0.04, 0, 1.25, "#7d86b3");
+    // Kayılacak kapı: iki uzun dikme, şeritli alt kiriş ve üstte "eğil" levhası; zıplayarak aşılamaz
+    box3d(c, o.lane - 0.42, o.z, o.z + 0.12, 0.04, 0, 2.6, "#7d86b3");
+    box3d(c, o.lane + 0.42, o.z, o.z + 0.12, 0.04, 0, 2.6, "#7d86b3");
+    const sign = box3d(c, o.lane, o.z + 0.02, o.z + 0.14, 0.4, 1.18, 2.5, "#e4e9fc");
+    const sw = sign.ntr.x - sign.ntl.x;
+    const sh = sign.nbl.y - sign.ntl.y;
+    c.fillStyle = C.navy;
+    c.fillRect(sign.ntl.x + sw * 0.06, sign.ntl.y + sh * 0.06, sw * 0.88, sh * 0.88);
+    // Levhada aşağı ok: "eğil / kay"
+    c.fillStyle = C.butter;
+    const ax = (sign.ntl.x + sign.ntr.x) / 2;
+    const ay = sign.ntl.y + sh * 0.2;
+    c.beginPath();
+    c.moveTo(ax - sw * 0.08, ay);
+    c.lineTo(ax + sw * 0.08, ay);
+    c.lineTo(ax + sw * 0.08, ay + sh * 0.32);
+    c.lineTo(ax + sw * 0.22, ay + sh * 0.32);
+    c.lineTo(ax, ay + sh * 0.62);
+    c.lineTo(ax - sw * 0.22, ay + sh * 0.32);
+    c.lineTo(ax - sw * 0.08, ay + sh * 0.32);
+    c.closePath();
+    c.fill();
     const beam = box3d(c, o.lane, o.z, o.z + 0.18, 0.46, 0.88, 1.18, C.butter);
     c.save();
     c.beginPath();
