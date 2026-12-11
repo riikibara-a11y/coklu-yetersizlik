@@ -67,7 +67,8 @@ function rnd() {
   return Math.random();
 }
 
-/** Zorluk ölçeği: puana göre saniyede gelen ortalama engel sayısı (aradaki puanlarda doğrusal geçiş) */
+/** Zorluk ölçeği: ekrandaki puana (yol + altın + doğru cevap bonusu) göre saniyede gelen ortalama
+ *  engel sayısı; aradaki puanlarda doğrusal geçiş */
 const RATE_STEPS: [score: number, perSec: number][] = [
   [0, 1.2],
   [10_000, 1.5],
@@ -77,19 +78,19 @@ const RATE_STEPS: [score: number, perSec: number][] = [
   [100_000, 3.3],
   [150_000, 3.8],
 ];
-const obstacleRate = (dist: number) => {
-  const sc = Math.min(dist * 6, TARGET);
+const obstacleRate = (score: number) => {
+  const sc = Math.min(score, TARGET);
   const i = Math.max(1, RATE_STEPS.findIndex(([p]) => p >= sc));
   const [p0, r0] = RATE_STEPS[i - 1];
   const [p1, r1] = RATE_STEPS[i];
   return r0 + ((r1 - r0) * (sc - p0)) / (p1 - p0);
 };
 /** Sıra dizilimi (3 şeritli duvar, otobüs payı) için 0→1 yoğunluk */
-const density = (dist: number) => Math.min(1, dist / (TARGET / 6)) ** 0.7;
+const density = (score: number) => Math.min(1, score / TARGET) ** 0.7;
 /** Bir sıradaki ortalama engel: 3'lü %15d, tekli %(65−40d), kalanı 2'li */
 const rowMean = (d: number) => 2 + 0.15 * d - (0.65 - 0.4 * d);
 /** Hedef engel/sn tutsun diye iki sıra arasındaki süre (sn); en az 0,45 sn */
-const rowGapSec = (dist: number) => Math.max(0.45, rowMean(density(dist)) / obstacleRate(dist));
+const rowGapSec = (score: number) => Math.max(0.45, rowMean(density(score)) / obstacleRate(score));
 
 /** Her koşuda soruların sırası karışır (Fisher–Yates): kaybedip yeniden başlayan farklı sorular görür */
 function shuffledOrder() {
@@ -301,7 +302,7 @@ export function SchoolRun() {
   /* ---------------- Dünya üretimi ---------------- */
   const spawnRow = () => {
     const s = g.current;
-    const d = density(s.dist);
+    const d = density(score());
     const lanes = [-1, 0, 1].sort(() => rnd() - 0.5);
     const roll = rnd();
     // 3 şeritli duvar en fazla %15, tek engelli sıra en az %40
@@ -409,7 +410,7 @@ export function SchoolRun() {
         spawnRow();
         // Aralık hıza göre ölçeklenir: koşu hızlandıkça sıralar seyrekleşir, tepki süresi korunur
         // Ortalama aralık hedefi tutar: ±1,5 birimlik rastgelelik ortalamayı değiştirmez
-        s.nextRow = Math.max(8, v * rowGapSec(s.dist) - 1.5) + rnd() * 3;
+        s.nextRow = Math.max(8, v * rowGapSec(score()) - 1.5) + rnd() * 3;
       }
 
       for (const o of s.objs) {
