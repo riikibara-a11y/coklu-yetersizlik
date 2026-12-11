@@ -11,7 +11,7 @@ import { BigButton, GameFrame, Joystick, Screen, useIsTouch, useKeys } from "./e
 /* Haritalar ve mekân ayarları: ./empathyVenues.ts (her öğrencinin kendi mekânı var) */
 const TILE = 2;
 const WALL_CH = "#LW";
-const SOLID_CH = "#LWBbchtpfP";
+const SOLID_CH = "#LWBbchtpfPxvulk";
 const cellOf = (map: string[], tx: number, ty: number) => (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length ? "#" : map[ty][tx]);
 const toTile = (v: number) => Math.floor(v / TILE);
 const center = (t: number) => (t + 0.5) * TILE;
@@ -139,8 +139,9 @@ const HAIR = ["#3b2a20", "#1f1a17", "#7a4a26", "#c58f4e", "#2c2c3a"];
 const SKIN = ["#f2c7a5", "#e0ae8a", "#c68e6a", "#f5d3b8", "#a8724f"];
 
 /* Öğrenci modeli: gövde, kollar, bacaklar, ayakkabı, saç, gözler ve sırt çantası.
-   Kollar ve bacaklar "armL/armR/legL/legR" adlarıyla yürürken sallanır. */
-function makePerson(color: string, wheelchair: boolean, seed = 0) {
+   Kollar ve bacaklar "armL/armR/legL/legR" adlarıyla yürürken sallanır.
+   `girl` verilirse uzun saç çizilir: 0 açık uzun saç + taç, 1 at kuyruğu + toka, 2 iki örgü. */
+function makePerson(color: string, wheelchair: boolean, seed = 0, girl?: number) {
   const g = new THREE.Group();
   const skin = new THREE.MeshStandardMaterial({ color: SKIN[seed % SKIN.length], roughness: 0.75 });
   const cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
@@ -277,11 +278,43 @@ function makePerson(color: string, wheelchair: boolean, seed = 0) {
   hairCap.position.set(0, headY + 0.01, bodyZ + 0.015);
   hairCap.rotation.x = 0.35;
   g.add(hairCap);
-  if (seed % 2) {
-    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), hair);
-    tail.scale.set(0.8, 1.4, 0.8);
-    tail.position.set(0, headY - 0.08, bodyZ + 0.2);
-    g.add(tail);
+  const hairPart = (geom: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, rz = 0, m: THREE.Material = hair) => {
+    const h = new THREE.Mesh(geom, m);
+    h.position.set(x, headY + y, bodyZ + z);
+    h.rotation.set(rx, 0, rz);
+    g.add(h);
+    return h;
+  };
+  if (girl !== undefined) {
+    const accent = new THREE.MeshStandardMaterial({ color: ["#e0566a", "#f4d985", "#c3b4ef", "#93d3be"][seed % 4], roughness: 0.5 });
+    // Kâkül ve yanlarda kulakları örten perçemler (tüm kız saç modellerinde)
+    hairPart(new THREE.BoxGeometry(0.3, 0.07, 0.07), 0, 0.12, -0.14, 0.35);
+    for (const sx of [-1, 1]) hairPart(new THREE.CapsuleGeometry(0.05, 0.16, 4, 8), sx * 0.17, -0.06, 0.0, 0, sx * 0.08);
+    const style = girl % 3;
+    if (style === 0) {
+      // Omuzlara inen açık uzun saç ve renkli taç
+      const back = hairPart(new THREE.CapsuleGeometry(0.17, 0.26, 6, 12), 0, -0.2, 0.1, 0.12);
+      back.scale.set(1.12, 1, 0.55);
+      for (const sx of [-1, 1]) hairPart(new THREE.CapsuleGeometry(0.06, 0.3, 4, 8), sx * 0.16, -0.26, 0.04, 0.1, sx * 0.1);
+      const band = hairPart(new THREE.TorusGeometry(0.2, 0.018, 6, 24, Math.PI), 0, 0.04, 0.0, 0, 0, accent);
+      band.rotation.set(-0.35, Math.PI / 2, Math.PI / 2);
+    } else if (style === 1) {
+      // Yüksek at kuyruğu ve toka
+      hairPart(new THREE.SphereGeometry(0.06, 10, 8), 0, 0.1, 0.19, 0, 0, accent);
+      const tail = hairPart(new THREE.CapsuleGeometry(0.075, 0.34, 4, 10), 0, -0.1, 0.27, 0.35);
+      tail.scale.set(1, 1, 0.8);
+      const back = hairPart(new THREE.CapsuleGeometry(0.15, 0.08, 6, 12), 0, -0.07, 0.09, 0.2);
+      back.scale.set(1.15, 1, 0.6);
+    } else {
+      // İki örgü: her biri küçük kürelerden, ucunda toka
+      const back = hairPart(new THREE.CapsuleGeometry(0.16, 0.1, 6, 12), 0, -0.08, 0.1, 0.15);
+      back.scale.set(1.15, 1, 0.55);
+      for (const sx of [-1, 1]) {
+        // Örgüler omuzların önüne düşer; önden ve arkadan görünür
+        for (let i = 0; i < 6; i++) hairPart(new THREE.SphereGeometry(0.056 - i * 0.004, 8, 6), sx * (0.18 + Math.min(i, 2) * 0.012), -0.1 - i * 0.07, 0.04 - i * 0.03);
+        hairPart(new THREE.SphereGeometry(0.038, 8, 6), sx * 0.2, -0.54, -0.15, 0, 0, accent);
+      }
+    }
   }
   // Yüz -z yönüne bakar (oyuncu ve NPC'ler +PI döndürülür)
   for (const sx of [-0.065, 0.065]) {
@@ -354,6 +387,7 @@ export function EmpathySim() {
     time: 0,
     stress: 0,
     lock: 0,
+    calm: 0,
     met: new Set<string>(),
     msg: "",
     msgT: 0,
@@ -409,6 +443,7 @@ export function EmpathySim() {
       time: 0,
       stress: 0,
       lock: 0,
+      calm: 0,
       met: new Set<string>(),
       msg: "",
       msgT: 0,
@@ -883,6 +918,71 @@ export function EmpathySim() {
             put("cup", cyl(0.035, 0.03, 0.1, 10), solid("#dfe6fb", { roughness: 0.2 }), cx + lx + 0.13, 0.85, cz + lz + 0.05);
           }
         }
+        // Duvara dayalı eşyalar ön yüzlerini odaya çevirir (komşu duvarın tersi)
+        const faceRoom = () => {
+          for (const [dx, dz] of DIRS) if (isWall(cell(x + dx, y + dz))) return { fx: -dx, fz: -dz, back: 1 };
+          return { fx: 0, fz: 1, back: 0 };
+        };
+        if (ch === "x") {
+          // Çöp ve geri dönüşüm kutuları
+          const cols = ["#4c63c9", "#2b8a6c", "#f4d985"];
+          for (const [i, ox] of [-0.42, 0, 0.42].entries()) {
+            put("bin", cyl(0.17, 0.15, 0.62, 14), tint({ roughness: 0.5 }), cx + ox, 0.31, cz, { color: cols[i] });
+            put("binlid", cyl(0.185, 0.185, 0.05, 14), solid("#232a4d"), cx + ox, 0.64, cz);
+            put("binicon", box(0.12, 0.12, 0.01), solid("#ffffff"), cx + ox, 0.42, cz - 0.17, { cast: false });
+          }
+        }
+        if (ch === "v") {
+          // İçecek otomatı: ışıklı vitrin, raflarda renkli şişeler, para ve çıkış yuvası
+          const { fx, fz, back } = faceRoom();
+          const ry = Math.atan2(fx, fz);
+          const at = local(cx - fx * back * 0.45, cz - fz * back * 0.45, ry);
+          const [bx, bz] = at(0, 0);
+          put("vbody", box(1.1, 1.95, 0.75), solid("#e0566a", { roughness: 0.4, metalness: 0.2 }), bx, 0.98, bz, { ry });
+          const [gx, gz] = at(-0.12, 0.38);
+          put("vglass", box(0.7, 1.3, 0.02), solid("#dff3ff", { emissive: new THREE.Color("#bfe3ff"), emissiveIntensity: dark ? 0.2 : 0.7, roughness: 0.1 }), gx, 1.15, gz, { ry, cast: false });
+          for (let r = 0; r < 4; r++)
+            for (let i = 0; i < 4; i++) {
+              const [qx, qz] = at(-0.37 + i * 0.17, 0.34);
+              put("vbottle", cyl(0.04, 0.04, 0.2, 8), tint({ roughness: 0.3 }), qx, 0.62 + r * 0.3, qz, { color: PALETTE[(r * 4 + i + x) % PALETTE.length], cast: false });
+            }
+          const [px, pz] = at(0.38, 0.39);
+          put("vpanel", box(0.2, 0.5, 0.02), solid("#232a4d"), px, 1.25, pz, { ry, cast: false });
+          const [sx2, sz2] = at(0, 0.39);
+          put("vslot", box(0.6, 0.18, 0.03), solid("#232a4d"), sx2, 0.3, sz2, { ry, cast: false });
+        }
+        if (ch === "u") {
+          // Su sebili: ayak, hazne, musluk ve yanında bardak
+          const { fx, fz, back } = faceRoom();
+          const ox = cx - fx * back * 0.55;
+          const oz = cz - fz * back * 0.55;
+          put("upost", cyl(0.12, 0.16, 0.85, 12), solid("#dfe4f6", { metalness: 0.3, roughness: 0.4 }), ox, 0.42, oz);
+          put("ubasin", cyl(0.32, 0.24, 0.12, 18), solid("#c4cbe6", { metalness: 0.5, roughness: 0.3 }), ox, 0.9, oz);
+          put("utank", cyl(0.17, 0.17, 0.45, 16), solid("#9fd3ff", { emissive: new THREE.Color("#5aa8e8"), emissiveIntensity: 0.3, roughness: 0.1 }), ox, 1.2, oz, { cast: false });
+          put("utap", box(0.05, 0.05, 0.16), solid("#4c63c9"), ox + fx * 0.2, 0.99, oz + fz * 0.2, { ry: Math.atan2(fx, fz) });
+          put("cup", cyl(0.035, 0.03, 0.1, 10), solid("#ffffff", { roughness: 0.2 }), ox + fz * 0.2, 1.01, oz + fx * 0.2);
+        }
+        if (ch === "l") {
+          // Bahçe lambası: ince direk, kol ve sıcak ışıklı fener
+          put("lbase", cyl(0.16, 0.2, 0.25, 10), solid("#232a4d"), cx, 0.12, cz);
+          put("lpost", cyl(0.05, 0.06, 2.8, 8), solid("#2f3a66", { metalness: 0.5, roughness: 0.4 }), cx, 1.4, cz);
+          put("lhead", cyl(0.14, 0.22, 0.3, 8), solid("#2f3a66", { metalness: 0.5 }), cx, 2.95, cz);
+          put("lglow", () => new THREE.SphereGeometry(0.15, 12, 8), solid("#fff3c4", { emissive: new THREE.Color("#ffd98a"), emissiveIntensity: dark ? 0.4 : 0.9 }), cx, 2.76, cz, { cast: false });
+        }
+        if (ch === "k") {
+          // Çiçek tarhı: tuğla kenar, toprak ve renkli çiçekler
+          put("kedge", box(1.8, 0.28, 1.8), solid("#b9775a", { roughness: 1 }), cx, 0.14, cz);
+          put("ksoil", box(1.62, 0.04, 1.62), solid("#6b4a30"), cx, 0.29, cz, { cast: false });
+          for (let i = 0; i < 14; i++) {
+            const fx2 = cx + (rand(x * 5 + i, y) - 0.5) * 1.4;
+            const fz2 = cz + (rand(x, y * 5 + i) - 0.5) * 1.4;
+            put("kstem", cyl(0.012, 0.012, 0.3, 4), solid("#4f9a5a"), fx2, 0.45, fz2, { cast: false });
+            put("kbloom", () => new THREE.SphereGeometry(0.07, 7, 5), tint({ roughness: 0.6 }), fx2, 0.62, fz2, {
+              color: ["#e0566a", "#f4d985", "#f7a1bf", "#c3b4ef", "#ffffff"][Math.floor(rand(i, x + y) * 5)],
+              cast: false,
+            });
+          }
+        }
         if (ch === "Q") {
           // Sessiz köşe: halı, minder, bitki ve sıcak ışıklı lambader
           put("rug", cyl(0.9, 0.9, 0.02, 28), solid("#b9c6ee", { roughness: 1 }), cx, 0.01, cz, { cast: false });
@@ -968,7 +1068,8 @@ export function EmpathySim() {
     }
 
     // Oyuncu
-    const player = makePerson(prof.renk, chair, 2);
+    // Elif ve Zeynep kız öğrenciler: farklı saç modelleri
+    const player = makePerson(prof.renk, chair, 2, who === "elif" ? 0 : who === "zeynep" ? 2 : undefined);
     scene.add(player);
     const s = st.current;
 
@@ -976,12 +1077,12 @@ export function EmpathySim() {
     const npcs: Npc[] = [];
     const npcColors = ["#f6b89c", "#93d3be", "#c3b4ef", "#97a9ef", "#f4d985", "#e0566a", "#6d84e3"];
     V.walkers.forEach(([ax, ay, bx, by, speed], i) => {
-      const m = makePerson(npcColors[i % npcColors.length], false, i + 3);
+      const m = makePerson(npcColors[i % npcColors.length], false, i + 3, i % 2 ? undefined : i / 2);
       scene.add(m);
       npcs.push({ mesh: m, a: new THREE.Vector2(center(ax), center(ay)), b: new THREE.Vector2(center(bx), center(by)), t: rand(i, ax), speed, still: false, phase: 0 });
     });
     V.seated.forEach(([sx, sy], i) => {
-      const m = makePerson(npcColors[(i + 2) % npcColors.length], false, i + 11);
+      const m = makePerson(npcColors[(i + 2) % npcColors.length], false, i + 11, i % 2 ? i : undefined);
       // Oturan duruş: gövde aşağıda, bacaklar öne
       m.position.y = -0.17;
       for (const c of m.children) if (c.name === "legL" || c.name === "legR") c.rotation.x = 1.45;
@@ -1040,8 +1141,10 @@ export function EmpathySim() {
                         ? "#a9d68f"
                         : ch === "t"
                           ? "#4f9a5a"
-                          : "chfpB".includes(ch)
-                            ? "#c9b08f"
+                          : ch === "k"
+                            ? "#f7a1bf"
+                            : "chfpBxvul".includes(ch)
+                              ? "#c9b08f"
                             : "#eef1fb";
           if ((ch === "G" && who !== "elif") || (ch === "M" && who === "elif" && s.boardSeen)) c.fillStyle = "#2b8a6c";
           if (ch === "P") c.fillStyle = "#e0566a";
@@ -1111,6 +1214,7 @@ export function EmpathySim() {
         s.time += dt;
         s.msgT = Math.max(0, s.msgT - dt);
         s.lock = Math.max(0, s.lock - dt);
+        s.calm = Math.max(0, s.calm - dt);
         if (!s.started) {
           s.started = true;
           if (who === "elif") {
@@ -1165,7 +1269,9 @@ export function EmpathySim() {
           const ddz = nz - n.mesh.position.z;
           const d = Math.hypot(ddx, ddz);
           if (d < 2.4) nearCrowd = true;
-          if (d < R + 0.3) {
+          // Yalnızca öğrenciye yaklaşan hareket engellenir; uzaklaşmak her zaman serbest
+          // (yoksa içinden geçen biri oyuncuyu kilitleyebiliyordu)
+          if (d < R + 0.3 && d < Math.hypot(s.x - n.mesh.position.x, s.z - n.mesh.position.z)) {
             nx = s.x;
             nz = s.z;
           }
@@ -1182,7 +1288,12 @@ export function EmpathySim() {
 
         // Öğrenciye özel kurallar
         if (who === "can") {
-          if (cur === "N") {
+          // Kriz anında (kilit) ve hemen sonrasındaki kısa sakinlik süresinde kaygı artmaz, iner.
+          // Önceden kilit sürerken gürültü/kalabalık barı tekrar 100'e çıkarıyor, kilit bitince
+          // hemen yeni kriz başlıyordu: oyuncu hiç kıpırdayamıyor ve bar hiç inmiyordu.
+          if (s.lock > 0) s.stress -= 12 * dt;
+          else if (s.calm > 0) s.stress -= 6 * dt;
+          else if (cur === "N") {
             s.stress += 30 * dt;
             say("gurultu", "gurultu");
           } else if (nearCrowd) {
@@ -1195,7 +1306,7 @@ export function EmpathySim() {
           s.stress = Math.max(0, Math.min(100, s.stress));
           if (s.stress >= 100 && s.lock <= 0) {
             s.lock = 4;
-            s.stress = 65;
+            s.calm = 7; // 4 sn kriz + 3 sn uzaklaşma süresi
             s.msg = engeller.kaygiDoldu;
             s.msgT = 4;
             s.met.add(BARRIER_NAMES.kaygi);
