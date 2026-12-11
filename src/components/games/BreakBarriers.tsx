@@ -17,6 +17,8 @@ const ROW_H = 26;
 const TOP = 74;
 const PADDLE_Y = H - 46;
 const BALL_R = 8;
+// Aynı seviyede bu kadar yenilince "o seviyeden devam et" seçeneği açılır
+const CONTINUE_AFTER = 2;
 const SPEED = [400, 470, 545];
 
 type Brick = { x: number; y: number; w: number; h: number; hp: number; max: number; barrier?: Engel; flash: number };
@@ -78,7 +80,7 @@ export function BreakBarriers() {
   const [hud, setHud] = useState({ level: 0, score: 0, lives: 3 });
   const [best, submitBest] = useBest("engeli-kir");
   const [cleared, setCleared] = useState<Engel[]>([]);
-  // Aynı seviyede 3 kez yenilen oyuncuya o seviyeden devam etme seçeneği sunulur
+  // Aynı seviyede CONTINUE_AFTER kez yenilen oyuncuya o seviyeden devam etme seçeneği sunulur
   const [fails, setFails] = useState<number[]>([0, 0, 0]);
   const [continued, setContinued] = useState(false);
 
@@ -406,13 +408,13 @@ export function BreakBarriers() {
             <ScorePanel game="engeli-kir" score={hud.score} blocked={continued ? "Kaldığın seviyeden devam ettiğin için bu skor tabloya yazılamaz. Tabloya girmek için baştan başla." : undefined} />
             <div className="flex flex-wrap justify-center gap-3">
               <BigButton onClick={() => startLevel(0, true)}>Baştan başla</BigButton>
-              {hud.level > 0 && fails[hud.level] >= 3 && (
+              {hud.level > 0 && fails[hud.level] >= CONTINUE_AFTER && (
                 <BigButton tone="ghost" onClick={() => startLevel(hud.level, true, true)}>
                   {hud.level + 1}. seviyeden devam et
                 </BigButton>
               )}
             </div>
-            {hud.level > 0 && fails[hud.level] >= 3 && (
+            {hud.level > 0 && fails[hud.level] >= CONTINUE_AFTER && (
               <p className="max-w-sm text-xs text-blue-100/60">Kaldığın seviyeden devam edersen skorun tabloya yazılmaz.</p>
             )}
           </Screen>
