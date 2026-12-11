@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroArt } from "./HeroArt";
 import { Reveal } from "./Reveal";
 
 export function PageHero({
@@ -15,6 +16,7 @@ export function PageHero({
   return (
     <section className="surface-dark relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-blue-500/20 blur-3xl" />
+      <HeroArt />
       <div className="container-page relative py-16 sm:py-20">
         <Reveal>
           <p className="chip bg-white/10 text-blue-300 ring-1 ring-white/15">{eyebrow}</p>

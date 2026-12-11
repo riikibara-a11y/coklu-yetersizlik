@@ -132,6 +132,22 @@ export const senaryolar: Record<string, Senaryo> = {
   },
 };
 
+/**
+ * Sayfadaki diğer bütün yazılar. {kart} ve {destek} işaretleri otomatik doldurulur.
+ */
+export const metinler = {
+  sayfaAciklamasi: "İki ya da üç kart seç; kesişimde yaşayan bir çocuğun okuldaki bir anını oku.",
+  kartBasligi: "1. Kartları seç (en fazla 3)",
+  kartAltNotu: "Kartların altında, o yetersizlik tek başına olsaydı işe yarayacak destek yazıyor.",
+  bosDiyagram: "Kart seçtikçe daireler burada kesişecek",
+  sahneBasligi: "2. Kesişimde bir gün",
+  hicKartYok: "İki ya da üç kart seç. Her kesişim için okuldan gerçekçi bir an göreceksin: tek başına işe yarayan destek neden yetmedi, sonunda ne işe yaradı?",
+  tekKart: "{kart} tek başına olsaydı: {destek}. Şimdi ikinci bir kart ekle.",
+  nedenBasligi: "Neden olmadı?",
+  cozumBasligi: "Ne işe yaradı?",
+  bastanBasla: "Baştan başla",
+};
+
 /** Üç kart seçilince gösterilen kapanış notu. */
 export const ucluNot =
   "Üç kart seçtin: Artık üç ayrı çakışma ve ortada bir tane daha var. Gerçek hayatta çocuklar böyle: her birinin ihtiyacı başka. Bu yüzden tek bir uzman yetmez; aileyle birlikte çalışan bir ekip ve tamamen kişiye özel bir plan gerekir.";

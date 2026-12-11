@@ -4,14 +4,13 @@
 import { useEffect, useRef, useState } from "react";
 import { gercekler, mitler, type Ifade } from "@/data/oyunlar/mitler";
 import { sfx } from "@/lib/sfx";
-import { BigButton, burst, C, FONT, GameFrame, Joystick, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, wrapText, type Particle } from "./engine";
+import { BigButton, burst, C, FONT, GameFrame, Joystick, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, type Particle } from "./engine";
 
 const W = 960;
 const H = 600;
 const WALL = 26;
-const WAVES = 6;
 
-type ET = "blob" | "dart" | "tank" | "split" | "mini" | "spitter";
+type ET = "blob" | "dart" | "tank" | "split" | "mini" | "spitter" | "charger" | "ghost" | "bomber";
 const ESTAT: Record<ET, { r: number; hp: number; sp: number; pts: number; color: string }> = {
   blob: { r: 16, hp: 1, sp: 72, pts: 10, color: C.lavender },
   dart: { r: 12, hp: 1, sp: 155, pts: 15, color: C.peach },
@@ -19,15 +18,26 @@ const ESTAT: Record<ET, { r: number; hp: number; sp: number; pts: number; color:
   split: { r: 19, hp: 2, sp: 64, pts: 20, color: C.butter },
   mini: { r: 10, hp: 1, sp: 118, pts: 5, color: C.butter },
   spitter: { r: 17, hp: 2, sp: 60, pts: 30, color: C.mint },
+  charger: { r: 16, hp: 2, sp: 55, pts: 35, color: "#f7a1bf" },
+  ghost: { r: 16, hp: 2, sp: 88, pts: 35, color: "#dfe5ff" },
+  bomber: { r: 19, hp: 3, sp: 58, pts: 40, color: "#ffc86b" },
 };
-const WAVE_DEF: { count: number; types: ET[] }[] = [
+
+/* 10 dalga. 6. dalgadan sonra kalabalık artmıyor; yeni türler ve kurallar geliyor. */
+const WAVE_DEF: { count: number; types: ET[]; yeni?: string }[] = [
   { count: 14, types: ["blob"] },
-  { count: 20, types: ["blob", "blob", "dart"] },
-  { count: 24, types: ["blob", "dart", "split"] },
-  { count: 26, types: ["blob", "dart", "split", "tank"] },
-  { count: 30, types: ["blob", "dart", "split", "tank", "spitter"] },
-  { count: 36, types: ["dart", "split", "tank", "spitter", "spitter"] },
+  { count: 18, types: ["blob", "blob", "dart"], yeni: "Yeni: Okçular — hızlı ve zikzak yaparlar." },
+  { count: 22, types: ["blob", "dart", "split"], yeni: "Yeni: Bölünenler — vurulunca ikiye ayrılırlar." },
+  { count: 26, types: ["blob", "dart", "split", "tank"], yeni: "Yeni: Kalkanlılar — yavaş ama dayanıklı." },
+  { count: 30, types: ["blob", "dart", "split", "tank", "spitter"], yeni: "Yeni: Tükürenler — uzaktan ateş ederler." },
+  { count: 34, types: ["dart", "split", "tank", "spitter", "spitter"] },
+  { count: 34, types: ["dart", "split", "spitter", "charger", "charger"], yeni: "Yeni: Hücumcular — bir an durur, sonra üstüne atılırlar!" },
+  { count: 34, types: ["dart", "tank", "charger", "ghost", "ghost"], yeni: "Yeni: Hayaletler — saydamken mermi işlemez." },
+  { count: 34, types: ["spitter", "split", "ghost", "bomber", "bomber"], yeni: "Yeni: Bombacılar — vurulunca etrafa mermi saçarlar." },
+  { count: 36, types: ["tank", "spitter", "charger", "ghost", "bomber", "dart"], yeni: "Son dalga: hepsi bir arada!" },
 ];
+const WAVES = WAVE_DEF.length;
+const STMT_PER_WAVE = 2;
 
 type PK = "rapid" | "triple" | "shield" | "speed" | "bomb";
 const PSTYLE: Record<PK, { icon: string; color: string; name: string }> = {
@@ -38,12 +48,12 @@ const PSTYLE: Record<PK, { icon: string; color: string; name: string }> = {
   bomb: { icon: "✸", color: C.coral, name: "Bomba" },
 };
 
-type Enemy = { t: ET; x: number; y: number; vx: number; vy: number; hp: number; hit: number; cd: number; wob: number };
+type Enemy = { t: ET; x: number; y: number; vx: number; vy: number; hp: number; hit: number; cd: number; wob: number; state: number; dx: number; dy: number };
 type Bullet = { x: number; y: number; vx: number; vy: number; life: number; enemy?: boolean };
-type Stmt = { ifade: Ifade; myth: boolean; x: number; y: number; vx: number; vy: number; w: number; h: number; life: number; dead?: boolean };
+type Stmt = { id: number; ifade: Ifade; myth: boolean; x: number; y: number; vx: number; vy: number; w: number; h: number; life: number; dead?: boolean };
 type Pow = { k: PK; x: number; y: number; life: number };
 type Float = { x: number; y: number; text: string; color: string; life: number; big?: boolean };
-type Decision = { ifade: Ifade; myth: boolean; shot: boolean };
+type Decision = { ifade: Ifade; myth: boolean; taken: boolean };
 type Phase = "intro" | "play" | "paused" | "wave" | "over" | "win";
 
 const GATES = [
@@ -54,6 +64,7 @@ const GATES = [
 ];
 
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
+const ghostSolid = (e: Enemy) => e.t !== "ghost" || (e.wob / 6) % 3 < 1.9;
 
 export function MythHunter() {
   const { ref, ctx } = useCanvas(W, H);
@@ -61,8 +72,11 @@ export function MythHunter() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [best, submitBest] = useBest("mit-avcisi");
   const [end, setEnd] = useState({ score: 0, wave: 0, decisions: [] as Decision[] });
+  const [bubbles, setBubbles] = useState<{ id: number; text: string }[]>([]);
   const moveStick = useRef({ x: 0, y: 0, active: false });
   const aimStick = useRef({ x: 0, y: 0, active: false });
+  const layer = useRef<HTMLDivElement>(null);
+  const bubbleEls = useRef(new Map<number, HTMLDivElement>());
 
   const g = useRef({
     px: W / 2,
@@ -80,22 +94,21 @@ export function MythHunter() {
     enemies: [] as Enemy[],
     bullets: [] as Bullet[],
     stmts: [] as Stmt[],
+    stmtSpawned: 0,
     pows: [] as Pow[],
     floats: [] as Float[],
     particles: [] as Particle[],
     fx: { rapid: 0, triple: 0, shield: 0, speed: 0 },
-    stmtCd: 6,
     pool: [] as { ifade: Ifade; myth: boolean }[],
     decisions: [] as Decision[],
     shake: 0,
     t: 0,
     halt: true,
     banner: 0,
+    nextId: 1,
   });
 
-  const refillPool = () => {
-    g.current.pool = shuffle([...mitler.map((i) => ({ ifade: i, myth: true })), ...gercekler.map((i) => ({ ifade: i, myth: false }))]);
-  };
+  const syncBubbles = () => setBubbles(g.current.stmts.filter((s) => !s.dead).map((s) => ({ id: s.id, text: s.ifade.metin })));
 
   const start = () => {
     Object.assign(g.current, {
@@ -112,16 +125,18 @@ export function MythHunter() {
       enemies: [],
       bullets: [],
       stmts: [],
+      stmtSpawned: 0,
       pows: [],
       floats: [],
       particles: [],
       fx: { rapid: 0, triple: 0, shield: 0, speed: 0 },
-      stmtCd: 7,
       decisions: [],
       halt: false,
-      banner: 2.2,
+      banner: 2.6,
+      // 10 mit + 10 gerçek, karışık; her dalgaya 2 tane
+      pool: shuffle([...mitler.map((i) => ({ ifade: i, myth: true })), ...gercekler.map((i) => ({ ifade: i, myth: false }))]),
     });
-    refillPool();
+    setBubbles([]);
     setPhase("play");
   };
 
@@ -130,8 +145,9 @@ export function MythHunter() {
     s.wave += 1;
     s.spawned = 0;
     s.killed = 0;
+    s.stmtSpawned = 0;
     s.spawnCd = 1;
-    s.banner = 2.2;
+    s.banner = 2.6;
     s.halt = false;
     setPhase("play");
   };
@@ -141,6 +157,8 @@ export function MythHunter() {
     s.halt = true;
     if (win) s.score += s.lives * 1000;
     submitBest(s.score);
+    s.stmts = [];
+    setBubbles([]);
     setEnd({ score: s.score, wave: s.wave, decisions: [...s.decisions] });
     setPhase(win ? "win" : "over");
   };
@@ -166,11 +184,11 @@ export function MythHunter() {
       g.current.mouse.down = true;
     };
     const up = () => (g.current.mouse.down = false);
-    cv.addEventListener("pointermove", mv);
+    window.addEventListener("pointermove", mv);
     cv.addEventListener("pointerdown", dn);
     window.addEventListener("pointerup", up);
     return () => {
-      cv.removeEventListener("pointermove", mv);
+      window.removeEventListener("pointermove", mv);
       cv.removeEventListener("pointerdown", dn);
       window.removeEventListener("pointerup", up);
     };
@@ -194,39 +212,54 @@ export function MythHunter() {
       hit: 0,
       cd: 1.5 + Math.random() * 1.5,
       wob: Math.random() * 6,
+      state: 0,
+      dx: 0,
+      dy: 0,
     });
     s.spawned += 1;
   };
 
   const spawnStmt = () => {
     const s = g.current;
-    if (!s.pool.length) refillPool();
-    const { ifade, myth } = s.pool.pop()!;
-    const c = ctx.current;
-    let w = 250;
-    let lines = 2;
-    if (c) {
-      c.font = FONT(15);
-      w = Math.max(190, Math.min(260, c.measureText(ifade.metin).width + 30));
-      lines = 1;
-      let line = "";
-      for (const word of ifade.metin.split(" ")) {
-        const test = line ? `${line} ${word}` : word;
-        if (c.measureText(test).width > w - 22 && line) {
-          lines += 1;
-          line = word;
-        } else line = test;
-      }
-    }
-    const h = 32 + lines * 19;
+    const item = s.pool.pop();
+    s.stmtSpawned += 1;
+    if (!item) return;
     const horizontal = Math.random() < 0.6;
     const dir = Math.random() < 0.5 ? 1 : -1;
-    const sp = 52 + s.wave * 4;
+    // Sonraki dalgalarda yargılar biraz daha yavaş geçer (karar süresi uzar, kalabalık artar)
+    const sp = 58 - Math.min(s.wave, 9) * 1.5;
     const st: Stmt = horizontal
-      ? { ifade, myth, x: dir > 0 ? -w / 2 : W + w / 2, y: 140 + Math.random() * (H - 280), vx: dir * sp, vy: (Math.random() - 0.5) * 20, w, h, life: 0 }
-      : { ifade, myth, x: 160 + Math.random() * (W - 320), y: dir > 0 ? -h / 2 : H + h / 2, vx: (Math.random() - 0.5) * 30, vy: dir * sp * 0.75, w, h, life: 0 };
+      ? { id: s.nextId++, ...item, x: dir > 0 ? -140 : W + 140, y: 150 + Math.random() * (H - 300), vx: dir * sp, vy: (Math.random() - 0.5) * 16, w: 240, h: 70, life: 0 }
+      : { id: s.nextId++, ...item, x: 200 + Math.random() * (W - 400), y: dir > 0 ? -60 : H + 60, vx: (Math.random() - 0.5) * 24, vy: dir * sp * 0.8, w: 240, h: 70, life: 0 };
     s.stmts.push(st);
+    syncBubbles();
     sfx.power();
+  };
+
+  const resolveStmt = (st: Stmt, taken: boolean) => {
+    const s = g.current;
+    st.dead = true;
+    s.decisions.push({ ifade: st.ifade, myth: st.myth, taken });
+    const fx = Math.max(130, Math.min(W - 130, st.x));
+    const fy = Math.max(70, Math.min(H - 70, st.y));
+    if (taken && !st.myth) {
+      s.score += 500;
+      sfx.correct();
+      burst(s.particles, st.x, st.y, C.mint, 34, 300);
+      float(fx, fy, "Gerçek! +500", C.mint, true);
+    } else if (taken && st.myth) {
+      s.score = Math.max(0, s.score - 300);
+      sfx.wrong();
+      s.shake = 0.3;
+      burst(s.particles, st.x, st.y, C.red, 24, 200);
+      float(fx, fy, "Bu bir mitti! −300", C.coral, true);
+    } else if (!taken && st.myth) {
+      s.score += 100;
+      float(fx, fy, "Miti geçirdin +100", C.mint);
+    } else {
+      float(fx, fy, "Bir gerçeği kaçırdın", C.peach);
+    }
+    syncBubbles();
   };
 
   const hurt = () => {
@@ -244,7 +277,6 @@ export function MythHunter() {
     s.shake = 0.4;
     sfx.crash();
     burst(s.particles, s.px, s.py, C.coral, 26, 260);
-    // Yakındaki düşmanları it
     for (const e of s.enemies) {
       const dx = e.x - s.px;
       const dy = e.y - s.py;
@@ -252,6 +284,7 @@ export function MythHunter() {
       if (d < 200) {
         e.x += (dx / d) * (200 - d);
         e.y += (dy / d) * (200 - d);
+        e.state = 0;
       }
     }
     s.bullets = s.bullets.filter((b) => !b.enemy);
@@ -264,11 +297,16 @@ export function MythHunter() {
     s.enemies.splice(i, 1);
     s.score += st.pts;
     if (e.t !== "mini") s.killed += 1;
-    burst(s.particles, e.x, e.y, st.color, e.t === "tank" ? 22 : 10);
+    burst(s.particles, e.x, e.y, st.color, e.t === "tank" || e.t === "bomber" ? 22 : 10);
     sfx.hit();
     if (e.t === "split")
-      for (const sgn of [-1, 1]) s.enemies.push({ t: "mini", x: e.x + sgn * 10, y: e.y, vx: sgn * 120, vy: 0, hp: 1, hit: 0, cd: 0, wob: Math.random() * 6 });
-    if (Math.random() < (e.t === "tank" ? 0.35 : 0.07)) {
+      for (const sgn of [-1, 1]) s.enemies.push({ t: "mini", x: e.x + sgn * 10, y: e.y, vx: sgn * 120, vy: 0, hp: 1, hit: 0, cd: 0, wob: Math.random() * 6, state: 0, dx: 0, dy: 0 });
+    if (e.t === "bomber")
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        s.bullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 2.6, enemy: true });
+      }
+    if (Math.random() < (e.t === "tank" || e.t === "bomber" ? 0.3 : 0.07)) {
       const ks: PK[] = ["rapid", "triple", "shield", "speed", "bomb"];
       s.pows.push({ k: ks[Math.floor(Math.random() * ks.length)], x: e.x, y: e.y, life: 9 });
     }
@@ -341,20 +379,17 @@ export function MythHunter() {
         sfx.shoot();
       }
 
-      // Düşman üretimi
+      // Düşman üretimi (6. dalgadan sonra eş zamanlı düşman sayısı sabit)
       const def = WAVE_DEF[s.wave];
       s.spawnCd -= dt;
-      if (s.spawnCd <= 0 && s.spawned < def.count && s.enemies.length < 6 + s.wave * 2) {
+      if (s.spawnCd <= 0 && s.spawned < def.count && s.enemies.length < 6 + Math.min(s.wave, 5) * 2) {
         spawnEnemy();
-        s.spawnCd = Math.max(0.35, 1.25 - s.wave * 0.15) * (0.6 + Math.random() * 0.8);
+        s.spawnCd = Math.max(0.5, 1.25 - Math.min(s.wave, 5) * 0.15) * (0.6 + Math.random() * 0.8);
       }
 
-      // Mit / gerçek yaratığı: 10–20 sn'de bir
-      s.stmtCd -= dt;
-      if (s.stmtCd <= 0) {
-        spawnStmt();
-        s.stmtCd = 10 + Math.random() * 10;
-      }
+      // Her dalgada 2 yargı: dalganın ~%25'inde ve ~%65'inde
+      const due = s.spawned >= def.count * (s.stmtSpawned === 0 ? 0.25 : 0.65);
+      if (s.stmtSpawned < STMT_PER_WAVE && due && s.stmts.length === 0) spawnStmt();
 
       // Düşmanlar
       for (const e of s.enemies) {
@@ -366,6 +401,8 @@ export function MythHunter() {
         const d = Math.hypot(dx, dy) || 1;
         let tx = dx / d;
         let ty = dy / d;
+        let speed = st.sp;
+        let acc = e.t === "dart" ? 5 : 3;
         if (e.t === "spitter") {
           if (d < 230) {
             tx = -tx;
@@ -376,7 +413,7 @@ export function MythHunter() {
           }
           e.cd -= dt;
           if (e.cd <= 0 && d < 520) {
-            e.cd = 2.2 - s.wave * 0.1;
+            e.cd = 2.2 - Math.min(s.wave, 6) * 0.1;
             s.bullets.push({ x: e.x, y: e.y, vx: (dx / d) * 210, vy: (dy / d) * 210, life: 3.2, enemy: true });
           }
         }
@@ -384,14 +421,38 @@ export function MythHunter() {
           tx += Math.sin(e.wob) * 0.5;
           ty += Math.cos(e.wob) * 0.5;
         }
-        const acc = e.t === "dart" ? 5 : 3;
-        e.vx += (tx * st.sp - e.vx) * Math.min(1, dt * acc);
-        e.vy += (ty * st.sp - e.vy) * Math.min(1, dt * acc);
+        if (e.t === "charger") {
+          // 0: yürü, 1: hazırlan (titreşir), 2: hücum
+          e.cd -= dt;
+          if (e.state === 0 && e.cd <= 0 && d < 420) {
+            e.state = 1;
+            e.cd = 0.55;
+          } else if (e.state === 1) {
+            speed = 0;
+            acc = 12;
+            if (e.cd <= 0) {
+              e.state = 2;
+              e.cd = 0.5;
+              e.dx = tx;
+              e.dy = ty;
+            }
+          } else if (e.state === 2) {
+            tx = e.dx;
+            ty = e.dy;
+            speed = 430;
+            acc = 20;
+            if (e.cd <= 0) {
+              e.state = 0;
+              e.cd = 2 + Math.random() * 1.5;
+            }
+          }
+        }
+        e.vx += (tx * speed - e.vx) * Math.min(1, dt * acc);
+        e.vy += (ty * speed - e.vy) * Math.min(1, dt * acc);
         e.x = Math.max(WALL, Math.min(W - WALL, e.x + e.vx * dt));
         e.y = Math.max(WALL, Math.min(H - WALL, e.y + e.vy * dt));
-        if (d < st.r + 14) hurt();
+        if (d < st.r + 14 && ghostSolid(e)) hurt();
       }
-      // Düşmanlar birbirinden ayrışsın
       for (let i = 0; i < s.enemies.length; i++)
         for (let j = i + 1; j < s.enemies.length; j++) {
           const a = s.enemies[i];
@@ -410,25 +471,29 @@ export function MythHunter() {
           }
         }
 
-      // Mit / gerçek ifadeleri
+      // Yargı balonları: boyutları HTML'den ölçülür; oyuncu üstüne yürürse toplanır
+      const lw = layer.current?.clientWidth || W;
+      const scale = W / lw;
       for (const st of s.stmts) {
+        if (st.dead) continue;
         st.life += dt;
         st.x += st.vx * dt;
         st.y += st.vy * dt;
-        const out = st.x < -st.w || st.x > W + st.w || st.y < -st.h - 10 || st.y > H + st.h + 10;
-        if (out && st.life > 2 && !st.dead) {
-          st.dead = true;
-          s.decisions.push({ ifade: st.ifade, myth: st.myth, shot: false });
-          if (st.myth) float(Math.max(120, Math.min(W - 120, st.x)), Math.max(60, Math.min(H - 60, st.y)), "Mit kaçtı!", C.peach);
-          else {
-            s.score += 100;
-            float(Math.max(120, Math.min(W - 120, st.x)), Math.max(60, Math.min(H - 60, st.y)), "Doğru karar: gerçekti +100", C.mint);
-          }
+        const el = bubbleEls.current.get(st.id);
+        if (el) {
+          st.w = el.offsetWidth * scale;
+          st.h = el.offsetHeight * scale;
         }
+        if (Math.abs(s.px - st.x) < st.w / 2 + 10 && Math.abs(s.py - st.y) < st.h / 2 + 10) {
+          resolveStmt(st, true);
+          continue;
+        }
+        const out = st.x < -st.w / 2 - 20 || st.x > W + st.w / 2 + 20 || st.y < -st.h / 2 - 20 || st.y > H + st.h / 2 + 20;
+        if (out && st.life > 3) resolveStmt(st, false);
       }
       s.stmts = s.stmts.filter((st) => !st.dead);
 
-      // Mermiler
+      // Mermiler (yargı balonlarından geçer)
       for (let i = s.bullets.length - 1; i >= 0; i--) {
         const b = s.bullets[i];
         b.x += b.vx * dt;
@@ -441,43 +506,22 @@ export function MythHunter() {
             hurt();
           }
         } else if (!gone) {
-          for (const st of s.stmts) {
-            if (Math.abs(b.x - st.x) < st.w / 2 && Math.abs(b.y - st.y) < st.h / 2) {
+          for (let j = s.enemies.length - 1; j >= 0; j--) {
+            const e = s.enemies[j];
+            if (!ghostSolid(e)) continue;
+            if (Math.hypot(b.x - e.x, b.y - e.y) < ESTAT[e.t].r + 5) {
               gone = true;
-              st.dead = true;
-              s.decisions.push({ ifade: st.ifade, myth: st.myth, shot: true });
-              if (st.myth) {
-                s.score += 500;
-                sfx.correct();
-                burst(s.particles, st.x, st.y, C.mint, 34, 300);
-                float(st.x, st.y, "MİT avlandı! +500", C.mint, true);
-              } else {
-                s.score = Math.max(0, s.score - 300);
-                sfx.wrong();
-                s.shake = 0.3;
-                burst(s.particles, st.x, st.y, C.red, 24, 200);
-                float(st.x, st.y, "Bu bir GERÇEKTİ! −300", C.coral, true);
-              }
+              e.hp -= 1;
+              e.hit = 0.1;
+              if (e.hp <= 0) killEnemy(e, j);
+              else sfx.bounce();
               break;
             }
           }
-          if (!gone)
-            for (let j = s.enemies.length - 1; j >= 0; j--) {
-              const e = s.enemies[j];
-              if (Math.hypot(b.x - e.x, b.y - e.y) < ESTAT[e.t].r + 5) {
-                gone = true;
-                e.hp -= 1;
-                e.hit = 0.1;
-                if (e.hp <= 0) killEnemy(e, j);
-                else sfx.bounce();
-                break;
-              }
-            }
         }
         if (gone) s.bullets.splice(i, 1);
       }
 
-      // Güçlendirmeler
       for (let i = s.pows.length - 1; i >= 0; i--) {
         const p = s.pows[i];
         p.life -= dt;
@@ -487,8 +531,8 @@ export function MythHunter() {
         } else if (p.life <= 0) s.pows.splice(i, 1);
       }
 
-      // Dalga bitti mi?
-      if (!s.halt && s.spawned >= def.count && s.enemies.length === 0) {
+      // Dalga bitti mi? (düşmanlar bitti ve 2 yargı da karara bağlandı)
+      if (!s.halt && s.spawned >= def.count && s.enemies.length === 0 && s.stmtSpawned >= STMT_PER_WAVE && s.stmts.length === 0) {
         s.halt = true;
         s.score += 250 * (s.wave + 1);
         sfx.levelUp();
@@ -500,15 +544,41 @@ export function MythHunter() {
       }
     }
 
+    // Balonların ekran konumunu güncelle (React'e uğramadan)
+    for (const st of s.stmts) {
+      const el = bubbleEls.current.get(st.id);
+      if (el) {
+        el.style.left = `${(st.x / W) * 100}%`;
+        el.style.top = `${(st.y / H) * 100}%`;
+      }
+    }
+
     draw(c, s, dt, touch);
   }, true);
 
-  const right = end.decisions.filter((d) => d.shot === d.myth).length;
+  const right = end.decisions.filter((d) => d.taken !== d.myth).length;
+  const nextDef = WAVE_DEF[Math.min(end.wave + 1, WAVES - 1)];
 
   return (
     <div className="space-y-4">
       <GameFrame aspect={`${W}/${H}`} canPause={phase === "play" || phase === "paused"} paused={phase === "paused"} onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}>
         <canvas ref={ref} className="absolute inset-0 size-full cursor-crosshair touch-none" />
+        {/* Yargı balonları: okunaklı kalsın diye HTML metin */}
+        <div ref={layer} className="pointer-events-none absolute inset-0 overflow-hidden">
+          {bubbles.map((b) => (
+            <div
+              key={b.id}
+              ref={(el) => {
+                if (el) bubbleEls.current.set(b.id, el);
+                else bubbleEls.current.delete(b.id);
+              }}
+              className="absolute w-max max-w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-lavender bg-[#f6f3ff] px-2.5 py-1.5 text-center text-[11px] font-bold leading-tight text-navy-900 shadow-[0_0_24px_rgba(195,180,239,0.85)] sm:max-w-[30%] sm:px-3 sm:py-2 sm:text-sm"
+              style={{ left: "-50%", top: "-50%" }}
+            >
+              {b.text}
+            </div>
+          ))}
+        </div>
         {touch && phase === "play" && (
           <>
             <Joystick out={moveStick} side="left" label="Hareket" />
@@ -517,14 +587,23 @@ export function MythHunter() {
         )}
         {phase === "intro" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">6 dalga · 3 can · 5 güçlendirme</p>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">10 dalga · 3 can · 20 yargı</p>
             <h2 className="text-3xl font-bold sm:text-4xl">Mit Avcısı</h2>
-            <p className="max-w-lg text-blue-100/90">
-              Okul bahçesine dört kapıdan yaratıklar giriyor. Hepsini vur! Arada bir, üzerinde bir cümle taşıyan balon belirir:
-              <b className="text-mint"> mitse vur (+500)</b>, <b className="text-peach">gerçekse vurma (−300)</b>. Gerçeği sağ salim geçirirsen +100.
-            </p>
+            <p className="max-w-lg text-blue-100/90">Okul bahçesine dört kapıdan yaratıklar giriyor. Hepsini vur!</p>
+            <div className="grid max-w-xl gap-2 text-left text-sm sm:grid-cols-2">
+              <p className="rounded-xl bg-white/10 px-3 py-2">
+                Arada bir üstünde bir <b>yargı</b> yazan balon geçer. Mermiler balondan geçer; karar senin hareketinle verilir.
+              </p>
+              <p className="rounded-xl bg-success/30 px-3 py-2">
+                Yargı <b>doğruysa (gerçek)</b>: üstüne yürü, topla → <b>+500</b>
+              </p>
+              <p className="rounded-xl bg-accent/30 px-3 py-2">
+                Yargı <b>yanlışsa (mit)</b>: dokunma, ekrandan çıksın → <b>+100</b>. Toplarsan <b>−300</b>.
+              </p>
+              <p className="rounded-xl bg-white/10 px-3 py-2">Gerçeği kaçırırsan puan alamazsın. Her dalgada 2 yargı gelir.</p>
+            </div>
             <p className="text-sm text-blue-100/70">
-              {touch ? "Sol çubuk: hareket · Sağ çubuk: nişan al ve ateş et" : "WASD: hareket · Fare: nişan · Tıkla/basılı tut: ateş · (ok tuşlarıyla da ateş edebilirsin)"}
+              {touch ? "Sol çubuk: hareket · Sağ çubuk: nişan al ve ateş et" : "WASD: hareket · Fare: nişan · Tıkla/basılı tut: ateş · Ok tuşlarıyla da ateş edebilirsin"}
             </p>
             <BigButton onClick={start}>Avı başlat</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best.toLocaleString("tr-TR")}</p>}
@@ -539,8 +618,11 @@ export function MythHunter() {
         {phase === "wave" && (
           <Screen>
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-mint">Dalga {end.wave + 1} temizlendi</p>
-            <h2 className="text-3xl font-bold">Sıradaki: Dalga {end.wave + 2}</h2>
-            <p className="text-blue-100/80">Puan: {end.score.toLocaleString("tr-TR")} · Yeni yaratıklar geliyor.</p>
+            <h2 className="text-3xl font-bold">
+              Sıradaki: Dalga {end.wave + 2} / {WAVES}
+            </h2>
+            {nextDef.yeni && <p className="rounded-xl bg-white/10 px-4 py-2 font-bold text-butter">{nextDef.yeni}</p>}
+            <p className="text-blue-100/80">Puan: {end.score.toLocaleString("tr-TR")}</p>
             <BigButton onClick={nextWave}>Devam</BigButton>
           </Screen>
         )}
@@ -553,11 +635,11 @@ export function MythHunter() {
             {end.decisions.length > 0 && (
               <>
                 <p className="text-blue-100/80">
-                  Mit/gerçek kararları: {right} / {end.decisions.length} doğru
+                  Yargı kararları: {right} / {end.decisions.length} doğru
                 </p>
                 <ul className="grid max-w-2xl gap-1.5 text-left text-sm sm:grid-cols-2">
                   {end.decisions.map((d, i) => (
-                    <li key={i} className={`rounded-xl px-3 py-2 ${d.shot === d.myth ? "bg-success/30" : "bg-accent/30"}`}>
+                    <li key={i} className={`rounded-xl px-3 py-2 ${d.taken !== d.myth ? "bg-success/30" : "bg-accent/30"}`}>
                       <b>{d.myth ? "MİT" : "GERÇEK"}:</b> {d.ifade.metin}
                       <span className="block text-blue-100/80">{d.ifade.aciklama}</span>
                     </li>
@@ -612,7 +694,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     s.shake -= dt;
     c.translate((Math.random() - 0.5) * 30 * s.shake, (Math.random() - 0.5) * 30 * s.shake);
   }
-  // Zemin: okul bahçesi taşları
   c.fillStyle = "#2b3360";
   c.fillRect(-20, -20, W + 40, H + 40);
   for (let y = 0; y < H; y += 40)
@@ -620,26 +701,22 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
       c.fillStyle = (x / 40 + y / 40) % 2 ? "#2f3866" : "#29315c";
       c.fillRect(x, y, 40, 40);
     }
-  // Orta daire (oyun alanı çizgisi)
   c.strokeStyle = "rgba(188,200,246,0.14)";
   c.lineWidth = 4;
   c.beginPath();
   c.arc(W / 2, H / 2, 110, 0, Math.PI * 2);
   c.stroke();
   c.strokeRect(160, 90, W - 320, H - 180);
-  // Duvarlar
   c.fillStyle = C.navyDeep;
   c.fillRect(0, 0, W, WALL);
   c.fillRect(0, H - WALL, W, WALL);
   c.fillRect(0, 0, WALL, H);
   c.fillRect(W - WALL, 0, WALL, H);
-  // Kapılar
   for (const g of GATES) {
     c.fillStyle = "rgba(224,86,106,0.55)";
     if (g.nx === 0) c.fillRect(g.x - 60, g.y - (g.ny > 0 ? WALL : 0), 120, WALL);
     else c.fillRect(g.x - (g.nx > 0 ? WALL : 0), g.y - 60, WALL, 120);
   }
-  // Köşe çalıları
   for (const [x, y] of [
     [60, 60],
     [W - 60, 60],
@@ -656,7 +733,15 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.fill();
   }
 
-  // Güçlendirmeler
+  // Yargı balonlarının arkasındaki parıltı
+  for (const st of s.stmts) {
+    const gr = c.createRadialGradient(st.x, st.y, 10, st.x, st.y, Math.max(st.w, st.h) * 0.8);
+    gr.addColorStop(0, "rgba(195,180,239,0.35)");
+    gr.addColorStop(1, "rgba(195,180,239,0)");
+    c.fillStyle = gr;
+    c.fillRect(st.x - st.w, st.y - st.w, st.w * 2, st.w * 2);
+  }
+
   for (const p of s.pows) {
     if (p.life < 2.5 && Math.floor(s.t * 8) % 2) continue;
     const st = PSTYLE[p.k];
@@ -676,17 +761,18 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.fillText(st.icon, p.x, p.y + bob + 1);
   }
 
-  // Düşmanlar
   for (const e of s.enemies) {
     const st = ESTAT[e.t];
     const r = st.r * (1 + Math.sin(e.wob) * 0.05);
     c.save();
     c.translate(e.x, e.y);
+    if (e.t === "charger" && e.state === 1) c.translate((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4);
+    if (!ghostSolid(e)) c.globalAlpha = 0.28;
     c.fillStyle = "rgba(0,0,0,0.22)";
     c.beginPath();
     c.ellipse(0, r * 0.9, r, r * 0.35, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = e.hit > 0 ? "#fff" : st.color;
+    c.fillStyle = e.hit > 0 ? "#fff" : e.t === "charger" && e.state === 1 ? C.red : st.color;
     c.beginPath();
     if (e.t === "dart") {
       const a = Math.atan2(e.vy, e.vx);
@@ -703,8 +789,39 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
       c.fill();
       c.fillStyle = "rgba(22,27,51,0.25)";
       for (let i = 0; i < ESTAT.tank.hp - e.hp; i++) c.fillRect(-r + 6 + i * 8, r - 10, 5, 5);
+    } else if (e.t === "charger") {
+      // Boynuzlu, sivri gövde
+      c.moveTo(-r, r * 0.7);
+      c.lineTo(-r * 0.8, -r * 0.6);
+      c.lineTo(-r * 0.5, -r * 1.3);
+      c.lineTo(-r * 0.2, -r * 0.8);
+      c.lineTo(r * 0.2, -r * 0.8);
+      c.lineTo(r * 0.5, -r * 1.3);
+      c.lineTo(r * 0.8, -r * 0.6);
+      c.lineTo(r, r * 0.7);
+      c.closePath();
+      c.fill();
+    } else if (e.t === "ghost") {
+      c.arc(0, -r * 0.2, r, Math.PI, 0);
+      c.lineTo(r, r * 0.9);
+      for (let i = 0; i < 4; i++) c.lineTo(r - (i + 0.5) * (r / 2), r * (i % 2 ? 0.9 : 0.55));
+      c.lineTo(-r, r * 0.9);
+      c.closePath();
+      c.fill();
+    } else if (e.t === "bomber") {
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = C.navyDeep;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, -r);
+      c.quadraticCurveTo(6, -r - 10, 2, -r - 14);
+      c.stroke();
+      c.fillStyle = Math.floor(s.t * 8) % 2 ? C.red : C.butter;
+      c.beginPath();
+      c.arc(2, -r - 15, 4, 0, Math.PI * 2);
+      c.fill();
     } else {
-      // Dalgalı kenarlı bulut-gövde
       for (let i = 0; i <= 16; i++) {
         const a = (i / 16) * Math.PI * 2;
         const rad = r * (1 + Math.sin(a * 5 + e.wob) * 0.08);
@@ -713,7 +830,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
       }
       c.fill();
     }
-    // Gözler (oyuncuya bakar)
     if (e.t !== "dart") {
       const a = Math.atan2(s.py - e.y, s.px - e.x);
       for (const sgn of [-1, 1]) {
@@ -738,7 +854,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.restore();
   }
 
-  // Mermiler
   for (const b of s.bullets) {
     c.save();
     c.shadowColor = b.enemy ? C.mint : C.butter;
@@ -750,7 +865,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.restore();
   }
 
-  // Oyuncu
   const blink = s.inv > 0 && Math.floor(s.t * 14) % 2 === 0;
   if (!blink) {
     c.save();
@@ -759,7 +873,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.beginPath();
     c.ellipse(0, 15, 16, 6, 0, 0, Math.PI * 2);
     c.fill();
-    // Silah (ışık fenerli kalem)
     c.save();
     c.rotate(s.aim);
     rr(c, 6, -5, 26, 10, 4);
@@ -790,40 +903,8 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     }
   }
 
-  // Mit / gerçek balonları (en üstte okunur)
-  for (const st of s.stmts) {
-    const x = st.x - st.w / 2;
-    const y = st.y - st.h / 2;
-    c.save();
-    c.shadowColor = "rgba(195,180,239,0.9)";
-    c.shadowBlur = 22 + Math.sin(s.t * 5) * 6;
-    rr(c, x, y, st.w, st.h, 16);
-    c.fillStyle = "#f6f3ff";
-    c.fill();
-    c.restore();
-    c.lineWidth = 3;
-    c.strokeStyle = C.lavender;
-    rr(c, x, y, st.w, st.h, 16);
-    c.stroke();
-    // Kuyruk
-    c.fillStyle = "#f6f3ff";
-    c.beginPath();
-    c.moveTo(st.x - 12, y + st.h - 1);
-    c.lineTo(st.x, y + st.h + 14);
-    c.lineTo(st.x + 10, y + st.h - 1);
-    c.fill();
-    c.fillStyle = C.navy;
-    c.font = FONT(11);
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText("MİT Mİ, GERÇEK Mİ?", st.x, y + 13);
-    c.font = FONT(15);
-    wrapText(c, st.ifade.metin, st.x, y + 14 + (st.h - 14) / 2, st.w - 22, 19);
-  }
-
   stepParticles(c, s.particles, dt);
 
-  // Yüzen yazılar
   for (let i = s.floats.length - 1; i >= 0; i--) {
     const f = s.floats[i];
     f.life += dt;
@@ -832,7 +913,7 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
       continue;
     }
     c.globalAlpha = Math.min(1, 1.8 - f.life);
-    c.font = FONT(f.big ? 22 : 16);
+    c.font = FONT(f.big ? 24 : 18);
     c.textAlign = "center";
     c.lineWidth = 5;
     c.strokeStyle = C.navyDeep;
@@ -867,7 +948,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
   rr(c, W / 2 - 90, WALL + 38, Math.max(6, 180 * Math.min(1, s.killed / def.count)), 6, 3);
   c.fillStyle = C.mint;
   c.fill();
-  // Etkin güçler
   let ix = WALL + 14;
   for (const k of ["rapid", "triple", "shield", "speed"] as const) {
     if (s.fx[k] <= 0) continue;
@@ -877,16 +957,21 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
     c.fillText(`${PSTYLE[k].icon} ${Math.ceil(s.fx[k])}s`, ix, H - WALL - (touch ? 150 : 18));
     ix += 70;
   }
-  // Dalga afişi
   if (s.banner > 0) {
     c.globalAlpha = Math.min(1, s.banner);
-    c.fillStyle = C.white;
-    c.font = FONT(44);
     c.textAlign = "center";
     c.lineWidth = 6;
     c.strokeStyle = C.navyDeep;
-    c.strokeText(`DALGA ${s.wave + 1}`, W / 2, H / 2 - 60);
-    c.fillText(`DALGA ${s.wave + 1}`, W / 2, H / 2 - 60);
+    c.fillStyle = C.white;
+    c.font = FONT(44);
+    c.strokeText(`DALGA ${s.wave + 1}`, W / 2, H / 2 - 70);
+    c.fillText(`DALGA ${s.wave + 1}`, W / 2, H / 2 - 70);
+    if (def.yeni) {
+      c.font = FONT(20);
+      c.fillStyle = C.butter;
+      c.strokeText(def.yeni, W / 2, H / 2 - 30);
+      c.fillText(def.yeni, W / 2, H / 2 - 30);
+    }
     c.globalAlpha = 1;
   }
   c.restore();

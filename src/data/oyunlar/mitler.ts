@@ -1,10 +1,11 @@
 /*
  * MİT AVCISI – MİTLER VE GERÇEKLER (düzenlenebilir)
  * ---------------------------------------------------------------
- * Oyunda 10–20 saniyede bir, üzerinde bir cümle yazan özel bir yaratık çıkar.
- *   - Cümle MİT ise vur  → +500 puan
- *   - Cümle GERÇEK ise vurma → vurursan −300 puan
- * Cümleleri kısa tut (en fazla ~60 karakter) ki ekranda okunsun.
+ * Her dalgada 2 kez, üzerinde bir yargı yazan balon ekrandan geçer (10 dalga = 20 yargı).
+ *   - Yargı GERÇEK ise üstüne yürüyüp toplanır → +500 (kaçırılırsa 0)
+ *   - Yargı MİT ise dokunulmaz, ekrandan çıkar → +100 (toplanırsa −300)
+ * Oyun 10 mit + 10 gerçek kullanır; sayıları eşit tut.
+ * Cümleleri kısa tut (en fazla ~60 karakter) ki telefonda da okunsun.
  * "aciklama" oyun sonunda gösterilir.
  */
 

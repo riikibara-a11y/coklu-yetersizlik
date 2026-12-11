@@ -44,4 +44,11 @@ export const games = [
     short: "Yetersizlikleri birleştir, gerçek hayattan bir günün nasıl değiştiğini oku.",
     color: "from-lavender to-blue-600",
   },
+  {
+    slug: "onun-yerinde",
+    title: "Onun Yerinde",
+    genre: "3B simülasyon",
+    short: "5 farklı öğrencinin gözünden okulda sınıfına ulaşmaya çalış; çevresel engelleri yaşa.",
+    color: "from-mint to-blue-600",
+  },
 ] as const;

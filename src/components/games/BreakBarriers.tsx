@@ -94,6 +94,8 @@ export function BreakBarriers() {
     broken: [] as Engel[],
     t: 0,
     halt: false,
+    direct: false,
+    kv: 0,
   });
 
   const newBall = (): Ball => ({ x: g.current.paddle.x, y: PADDLE_Y - BALL_R - 2, vx: 0, vy: 0, stuck: true, trail: [] });
@@ -138,18 +140,24 @@ export function BreakBarriers() {
   useEffect(() => {
     const cv = ref.current;
     if (!cv) return;
-    const mv = (e: PointerEvent) => {
+    const set = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
       g.current.target = ((e.clientX - r.left) / r.width) * W;
+      g.current.direct = true;
     };
+    // Fare tuvalden çıksa bile raket takip etsin; dokunmada yalnızca tuval üstü
+    const winMove = (e: PointerEvent) => e.pointerType === "mouse" && set(e);
+    const touchMove = (e: PointerEvent) => e.pointerType !== "mouse" && set(e);
     const down = (e: PointerEvent) => {
-      mv(e);
+      set(e);
       if (phase === "play") launch();
     };
-    cv.addEventListener("pointermove", mv);
+    window.addEventListener("pointermove", winMove);
+    cv.addEventListener("pointermove", touchMove);
     cv.addEventListener("pointerdown", down);
     return () => {
-      cv.removeEventListener("pointermove", mv);
+      window.removeEventListener("pointermove", winMove);
+      cv.removeEventListener("pointermove", touchMove);
       cv.removeEventListener("pointerdown", down);
     };
   });
@@ -190,7 +198,8 @@ export function BreakBarriers() {
       s.score += 150 * (s.level + 1);
       s.broken.push(br.barrier);
       s.floats.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, text: `✓ ${br.barrier.cozum}`, life: 0, color: C.mint });
-      const kinds: DropKind[] = ["wide", "multi", "slow", "pierce"];
+      // 1. bölümde yavaş top yok; 2 ve 3. bölümde hepsi var
+      const kinds: DropKind[] = s.level === 0 ? ["wide", "multi", "multi", "pierce"] : ["wide", "multi", "slow", "pierce"];
       const kind: DropKind = Math.random() < 0.12 ? "life" : kinds[Math.floor(Math.random() * kinds.length)];
       s.drops.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, kind });
     } else {
@@ -213,12 +222,18 @@ export function BreakBarriers() {
 
       // Raket
       const k = keys.current;
-      if (k.has("arrowleft") || k.has("a")) s.target -= 640 * dt;
-      if (k.has("arrowright") || k.has("d")) s.target += 640 * dt;
+      // Klavye: hızlanarak ilerler (en fazla 1100 px/sn), bırakınca hemen durur
+      const dir = (k.has("arrowright") || k.has("d") ? 1 : 0) - (k.has("arrowleft") || k.has("a") ? 1 : 0);
+      if (dir) {
+        s.direct = false;
+        s.kv = Math.sign(s.kv) === dir ? Math.min(1100, Math.abs(s.kv) + 4200 * dt) * dir : 520 * dir;
+        s.target = s.paddle.x + s.kv * dt;
+      } else s.kv = 0;
       const wantW = s.fx.wide > 0 ? 190 : 120 - s.level * 8;
       s.paddle.w += (wantW - s.paddle.w) * Math.min(1, dt * 10);
       s.target = Math.max(s.paddle.w / 2, Math.min(W - s.paddle.w / 2, s.target));
-      s.paddle.x += (s.target - s.paddle.x) * Math.min(1, dt * 18);
+      // Fare ve klavye doğrudan; gecikme yok
+      s.paddle.x = s.target;
 
       // Toplar
       const speedMul = s.fx.slow > 0 ? 0.65 : 1;

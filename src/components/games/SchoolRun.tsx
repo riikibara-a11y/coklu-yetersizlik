@@ -4,7 +4,7 @@
 import { useRef, useState } from "react";
 import { sorular, type Soru } from "@/data/oyunlar/kosu-sorulari";
 import { sfx } from "@/lib/sfx";
-import { BigButton, burst, C, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useKeys, useLoop, useSwipe, type Particle } from "./engine";
+import { BigButton, burst, C, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, useSwipe, type Particle } from "./engine";
 
 /* ---------------- Sabitler ---------------- */
 const W = 800;
@@ -17,21 +17,25 @@ const UNIT = 100;
 const ZFAR = 70;
 const TARGET = 100_000;
 const QUESTIONS = Math.min(15, sorular.length);
+const GRAVITY = 27;
+const JUMP_V = 10.2;
 
-type Kind = "car" | "bus" | "barrier" | "boxes" | "sign" | "coin" | "card";
-type Obj = { kind: Kind; lane: number; z: number; len: number; color?: string; dead?: boolean };
+type Kind = "car" | "bus" | "barrier" | "boxes" | "bar" | "coin" | "card";
+type Obj = { kind: Kind; lane: number; z: number; len: number; y: number; color: string; dead?: boolean };
 type Phase = "intro" | "play" | "paused" | "question" | "over" | "win";
 type Answer = { soru: Soru; secilen: number };
 
-const KIND: Record<Kind, { len: number; type: "block" | "low" | "high" | "coin" | "card"; h: number }> = {
-  car: { len: 1.8, type: "block", h: 0.85 },
-  bus: { len: 4.2, type: "block", h: 1.5 },
-  barrier: { len: 0.35, type: "low", h: 0.5 },
-  boxes: { len: 0.7, type: "low", h: 0.62 },
-  sign: { len: 0.35, type: "high", h: 1.2 },
+/* solid: üstüne çıkılabilen araç · low: üstünden atla · high: altından kay */
+const KIND: Record<Kind, { len: number; type: "solid" | "low" | "high" | "coin" | "card"; h: number }> = {
+  car: { len: 2.3, type: "solid", h: 0.78 },
+  bus: { len: 6.5, type: "solid", h: 1.3 },
+  barrier: { len: 0.3, type: "low", h: 0.5 },
+  boxes: { len: 0.75, type: "low", h: 0.62 },
+  bar: { len: 0.3, type: "high", h: 1.2 },
   coin: { len: 0.4, type: "coin", h: 0.3 },
   card: { len: 0.6, type: "card", h: 0.5 },
 };
+const CAR_COLORS = ["#e0566a", "#6d84e3", "#8b74d6", "#2b8a6c", "#f0a35e"];
 
 function proj(x: number, z: number) {
   const s = F / (F + Math.max(z, -F + 0.5));
@@ -41,6 +45,7 @@ function proj(x: number, z: number) {
 export function SchoolRun() {
   const { ref, ctx } = useCanvas(W, H);
   const frame = useRef<HTMLDivElement>(null);
+  const touch = useIsTouch();
   const [phase, setPhase] = useState<Phase>("intro");
   const [best, submitBest] = useBest("okul-kosusu");
   const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number } | null>(null);
@@ -52,6 +57,7 @@ export function SchoolRun() {
     laneX: 0,
     jy: 0,
     vy: 0,
+    ground: 0,
     slide: 0,
     dist: 0,
     bonus: 0,
@@ -72,6 +78,7 @@ export function SchoolRun() {
   });
 
   const score = () => Math.floor(g.current.dist * 6 + g.current.bonus);
+  // Yanlış cevaplar oyunu kalıcı olarak hızlandırır
   const speed = () => 14 + Math.min(21, g.current.dist / 240) + g.current.speedBoost;
 
   const reset = () => {
@@ -81,6 +88,7 @@ export function SchoolRun() {
       laneX: 0,
       jy: 0,
       vy: 0,
+      ground: 0,
       slide: 0,
       dist: 0,
       bonus: 0,
@@ -111,13 +119,13 @@ export function SchoolRun() {
       s.lane += 1;
       sfx.slide();
     }
-    if (a === "up" && s.jy <= 0.001) {
-      s.vy = 9.2;
+    if (a === "up" && s.jy <= s.ground + 0.02) {
+      s.vy = JUMP_V;
       s.slide = 0;
       sfx.jump();
     }
     if (a === "down") {
-      if (s.jy > 0.05) s.vy = -14;
+      if (s.jy > s.ground + 0.05) s.vy = -16;
       s.slide = 0.7;
       sfx.slide();
     }
@@ -134,6 +142,7 @@ export function SchoolRun() {
       s.shield = 6;
     } else {
       sfx.wrong();
+      s.speedBoost += 1.6;
     }
     setQ({ ...q, secilen: i });
   };
@@ -169,31 +178,33 @@ export function SchoolRun() {
     const count = roll < 0.22 * d ? 3 : roll < 0.62 - 0.25 * d ? 1 : 2;
     const pick = (): Kind => {
       const r = Math.random();
-      if (r < 0.1 + 0.1 * d) return "bus";
+      if (r < 0.12 + 0.1 * d) return "bus";
       if (r < 0.42) return "car";
       if (r < 0.62) return "barrier";
       if (r < 0.78) return "boxes";
-      return "sign";
+      return "bar";
     };
     const row: Obj[] = [];
     for (let i = 0; i < count; i++) {
       let kind = pick();
-      // Üç şerit doluysa en az biri aşılabilir olmalı
-      if (count === 3 && i === 2 && row.every((o) => KIND[o.kind].type === "block")) kind = Math.random() < 0.5 ? "barrier" : "sign";
-      row.push({ kind, lane: lanes[i], z: ZFAR, len: KIND[kind].len, color: [C.coral, C.blue, C.lavender, C.mintDeep][Math.floor(Math.random() * 4)] });
+      // Üç şerit doluysa en az biri kolay aşılabilir olmalı
+      if (count === 3 && i === 2 && row.every((o) => KIND[o.kind].type === "solid")) kind = Math.random() < 0.5 ? "barrier" : "bar";
+      row.push({ kind, lane: lanes[i], z: ZFAR, len: KIND[kind].len, y: 0, color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)] });
     }
     s.objs.push(...row);
+    // Otobüsün üstüne altın dizisi (üstünde koşmayı ödüllendirir)
+    for (const o of row)
+      if (o.kind === "bus" && Math.random() < 0.6) for (let i = 0; i < 4; i++) s.objs.push({ kind: "coin", lane: o.lane, z: o.z + 1.2 + i * 1.4, len: KIND.coin.len, y: o.y + KIND.bus.h, color: "" });
     const freeLanes = [-1, 0, 1].filter((l) => !row.some((o) => o.lane === l));
-    // Altın sırası
     if (freeLanes.length && Math.random() < 0.65) {
       const l = freeLanes[Math.floor(Math.random() * freeLanes.length)];
-      for (let i = 0; i < 5; i++) s.objs.push({ kind: "coin", lane: l, z: ZFAR + 1 + i * 1.5, len: KIND.coin.len });
+      for (let i = 0; i < 5; i++) s.objs.push({ kind: "coin", lane: l, z: ZFAR + 1 + i * 1.5, len: KIND.coin.len, y: 0, color: "" });
     }
-    // Soru kartı: 30–60 sn'de bir
+    // Soru kartı: 30–60 sn'de bir, engellerin arasında
     if (s.qTimer <= 0 && s.spawnedQ < QUESTIONS) {
-      const options = [-1, 0, 1].filter((l) => !row.some((o) => o.lane === l && KIND[o.kind].type === "block"));
+      const options = [-1, 0, 1].filter((l) => !row.some((o) => o.lane === l && KIND[o.kind].type === "solid"));
       const l = options[Math.floor(Math.random() * options.length)] ?? 0;
-      s.objs.push({ kind: "card", lane: l, z: ZFAR + 4, len: KIND.card.len });
+      s.objs.push({ kind: "card", lane: l, z: ZFAR + 4, len: KIND.card.len, y: 0, color: "" });
       s.spawnedQ += 1;
       s.qTimer = 30 + Math.random() * 30;
     }
@@ -209,6 +220,17 @@ export function SchoolRun() {
     submitBest(sc);
     setResult({ score: sc, answers: [...s.answers], asked: s.askedQ });
     setPhase("over");
+  };
+
+  const shieldBreak = (o: Obj) => {
+    const s = g.current;
+    o.dead = true;
+    s.shield = 0;
+    s.invuln = 0.6;
+    sfx.boom();
+    const p = proj(o.lane, Math.max(0, o.z));
+    burst(s.particles, p.x, p.y - 50, C.mint, 24, 260);
+    s.shake = 0.25;
   };
 
   /* ---------------- Döngü ---------------- */
@@ -227,10 +249,25 @@ export function SchoolRun() {
       s.invuln = Math.max(0, s.invuln - dt);
       s.slide = Math.max(0, s.slide - dt);
       s.laneX += (s.lane - s.laneX) * Math.min(1, dt * 14);
-      if (s.jy > 0 || s.vy > 0) {
-        s.vy -= 27 * dt;
-        s.jy = Math.max(0, s.jy + s.vy * dt);
-        if (s.jy === 0) s.vy = 0;
+
+      // Nesneleri ilerlet
+      for (const o of s.objs) o.z -= v * dt;
+
+      // Zemin: oyuncunun altında bir araç varsa ve üstündeyse, onun tavanı
+      let ground = 0;
+      for (const o of s.objs) {
+        if (o.dead || KIND[o.kind].type !== "solid") continue;
+        if (Math.abs(s.laneX - o.lane) > 0.42) continue;
+        if (o.z < 0.3 && o.z + o.len > -0.3 && s.jy >= KIND[o.kind].h - 0.3) ground = Math.max(ground, KIND[o.kind].h);
+      }
+      s.ground = ground;
+      // Yerçekimi
+      s.vy -= GRAVITY * dt;
+      s.jy += s.vy * dt;
+      // Yükselirken tavana yapıştırma; yalnızca düşerken zemine otur
+      if (s.jy <= ground && s.vy <= 0) {
+        s.jy = ground;
+        s.vy = 0;
       }
 
       s.nextRow -= v * dt;
@@ -240,7 +277,6 @@ export function SchoolRun() {
       }
 
       for (const o of s.objs) {
-        o.z -= v * dt;
         if (o.dead) continue;
         const k = KIND[o.kind];
         // Bu karede kat edilen yolu da hesaba kat (düşük FPS'te içinden geçmesin)
@@ -248,12 +284,13 @@ export function SchoolRun() {
         const sameLane = Math.abs(s.laneX - o.lane) < 0.45;
         if (!overlap || !sameLane) continue;
         if (k.type === "coin") {
+          if (Math.abs(s.jy - o.y) > 0.9) continue;
           o.dead = true;
           s.coins += 1;
           s.bonus += 50;
           sfx.coin();
           const p = proj(o.lane, 0);
-          burst(s.particles, p.x, p.y - 40, C.butter, 8, 120);
+          burst(s.particles, p.x, p.y - 40 - o.y * UNIT * p.s, C.butter, 8, 120);
           continue;
         }
         if (k.type === "card") {
@@ -266,15 +303,14 @@ export function SchoolRun() {
           s.halt = true;
           break;
         }
-        const avoided = (k.type === "low" && s.jy > k.h - 0.08) || (k.type === "high" && s.slide > 0);
-        if (avoided || s.invuln > 0) continue;
+        if (s.invuln > 0) continue;
+        let hit = false;
+        if (k.type === "solid") hit = s.jy < k.h - 0.3;
+        else if (k.type === "low") hit = s.jy < k.h - 0.08;
+        else if (k.type === "high") hit = s.slide <= 0 && s.jy < k.h;
+        if (!hit) continue;
         if (s.shield > 0) {
-          o.dead = true;
-          s.shield = 0;
-          sfx.boom();
-          const p = proj(o.lane, Math.max(0, o.z));
-          burst(s.particles, p.x, p.y - 50, C.mint, 24, 260);
-          s.shake = 0.25;
+          shieldBreak(o);
           continue;
         }
         crash();
@@ -295,20 +331,33 @@ export function SchoolRun() {
   }, true);
 
   const correct = result.answers.filter((a) => a.secilen === a.soru.dogru).length;
+  const pad = "grid h-14 place-items-center rounded-2xl bg-white/15 text-2xl text-white ring-1 ring-white/25 active:bg-white/35";
+  const press = (a: "left" | "right" | "up" | "down") => (e: React.PointerEvent) => {
+    e.preventDefault();
+    if (phase === "play") act(a);
+  };
 
   return (
-    <div className="space-y-4" ref={frame}>
+    <div className="space-y-3" ref={frame}>
       <GameFrame aspect={`${W}/${H}`} canPause={phase === "play" || phase === "paused"} paused={phase === "paused"} onPause={() => setPhase((p) => (p === "play" ? "paused" : "play"))}>
         <canvas ref={ref} className="absolute inset-0 size-full touch-none" />
         {phase === "intro" && (
           <Screen>
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">Hedef: 100.000 puan · 15 soru</p>
             <h2 className="text-3xl font-bold sm:text-4xl">Okul Koşusu</h2>
-            <p className="max-w-md text-blue-100/90">
-              Okul yolundaki engellerden kaç. Arabalardan şerit değiştirerek, bariyer ve kutulardan zıplayarak, iskelelerin altından kayarak geç. Yolda
-              beliren <b>?</b> kartlarını topla: oyun durur ve bir soru gelir. Doğru cevap 1.500 puan ve bir kalkan kazandırır.
+            <p className="max-w-lg text-blue-100/90">
+              Okul yolundaki engellerden kaç: arabaların ve servislerin üstüne zıpla, bariyer ve kutuların üstünden atla, şeritli direklerin altından kay.
+              Yolda beliren <b>?</b> kartını topla: oyun durur ve bir soru gelir.
             </p>
-            <p className="text-sm text-blue-100/70">← → şerit · ↑ / boşluk zıpla · ↓ kay · telefonda kaydır</p>
+            <div className="grid max-w-lg gap-2 text-left text-sm sm:grid-cols-2">
+              <p className="rounded-xl bg-success/30 px-3 py-2">
+                Doğru cevap: <b>+1.500 puan ve kalkan</b>
+              </p>
+              <p className="rounded-xl bg-accent/30 px-3 py-2">
+                Yanlış cevap: puan yok ve <b>oyun kalıcı olarak hızlanır</b>
+              </p>
+            </div>
+            <p className="text-sm text-blue-100/70">{touch ? "Kaydır ya da alttaki tuşları kullan" : "← → şerit · ↑ / boşluk zıpla · ↓ kay"}</p>
             <BigButton onClick={reset}>Koşmaya başla</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best.toLocaleString("tr-TR")}</p>}
           </Screen>
@@ -324,27 +373,23 @@ export function SchoolRun() {
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-lavender">
               Soru {q.no} / {QUESTIONS}
             </p>
-            <h2 className="max-w-xl text-xl font-bold sm:text-2xl">{q.soru.soru}</h2>
-            <div className="grid w-full max-w-xl gap-2">
+            <h2 className="max-w-2xl text-lg font-bold sm:text-2xl">{q.soru.soru}</h2>
+            <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
               {q.soru.siklar.map((sk, i) => {
                 const chosen = q.secilen === i;
                 const isRight = i === q.soru.dogru;
                 const done = q.secilen !== null;
                 return (
                   <button
-                    key={sk}
+                    key={i}
                     type="button"
                     disabled={done}
                     onClick={() => answer(i)}
-                    className={`rounded-2xl px-4 py-3 text-left font-bold ring-1 transition ${
-                      done && isRight
-                        ? "bg-success text-white ring-success"
-                        : done && chosen
-                          ? "bg-accent text-white ring-accent"
-                          : "bg-white/10 ring-white/25 hover:bg-white/20"
+                    className={`rounded-2xl px-4 py-2.5 text-left text-sm font-bold ring-1 transition sm:text-base ${
+                      done && isRight ? "bg-success text-white ring-success" : done && chosen ? "bg-accent text-white ring-accent" : "bg-white/10 ring-white/25 hover:bg-white/20"
                     }`}
                   >
-                    <span className="mr-2 text-white/60">{i + 1}.</span>
+                    <span className="mr-2 text-white/60">{"ABCD"[i] ?? i + 1})</span>
                     {sk}
                   </button>
                 );
@@ -353,7 +398,9 @@ export function SchoolRun() {
             {q.secilen !== null && (
               <>
                 <p className="max-w-xl text-blue-100/90">
-                  <b className={q.secilen === q.soru.dogru ? "text-mint" : "text-peach"}>{q.secilen === q.soru.dogru ? "Doğru! +1.500 ve kalkan" : "Yanlış."}</b>{" "}
+                  <b className={q.secilen === q.soru.dogru ? "text-mint" : "text-peach"}>
+                    {q.secilen === q.soru.dogru ? "Doğru! +1.500 ve kalkan." : "Yanlış. Koşu artık daha hızlı."}
+                  </b>{" "}
                   {q.soru.aciklama}
                 </p>
                 <BigButton onClick={resume}>Koşuya dön</BigButton>
@@ -363,28 +410,51 @@ export function SchoolRun() {
         )}
         {(phase === "over" || phase === "win") && (
           <Screen>
-            <h2 className="text-3xl font-bold">{phase === "win" ? "100.000! Okula vardın 🎉" : "Çarptın!"}</h2>
+            <h2 className="text-3xl font-bold">{phase === "win" ? "100.000! Okula vardın" : "Çarptın!"}</h2>
             <p className="text-lg">
               Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.score).toLocaleString("tr-TR")}</b>
             </p>
             <p className="text-blue-100/80">
-              Sorular: {correct} doğru / {result.asked} cevaplandı · toplam {QUESTIONS}
+              Sorular: {correct} doğru · {result.answers.length - correct} yanlış · toplam {QUESTIONS}
             </p>
-            {result.answers.some((a) => a.secilen !== a.soru.dogru) && (
-              <ul className="max-w-xl space-y-1 text-left text-sm">
-                {result.answers
-                  .filter((a) => a.secilen !== a.soru.dogru)
-                  .map((a) => (
-                    <li key={a.soru.soru} className="rounded-xl bg-white/10 px-3 py-2">
-                      {a.soru.soru} <b className="text-mint">→ {a.soru.siklar[a.soru.dogru]}</b>
+            {result.answers.length > 0 && (
+              <ul className="grid max-w-2xl gap-1.5 text-left text-sm sm:grid-cols-2">
+                {result.answers.map((a, i) => {
+                  const ok = a.secilen === a.soru.dogru;
+                  return (
+                    <li key={i} className={`rounded-xl px-3 py-2 ${ok ? "bg-success/30" : "bg-accent/30"}`}>
+                      <b>{ok ? "✓" : "✗"}</b> {a.soru.soru}
+                      {!ok && (
+                        <span className="block text-blue-100/85">
+                          Senin cevabın: {a.soru.siklar[a.secilen]} · <b className="text-mint">Doğrusu: {a.soru.siklar[a.soru.dogru]}</b>
+                        </span>
+                      )}
                     </li>
-                  ))}
+                  );
+                })}
               </ul>
             )}
             <BigButton onClick={reset}>Tekrar koş</BigButton>
           </Screen>
         )}
       </GameFrame>
+      {/* Yalnızca dokunmatik cihazlarda görünen kontrol tuşları */}
+      {touch && (
+        <div className="grid grid-cols-4 gap-2 rounded-3xl bg-navy-900 p-3" style={{ touchAction: "none" }} data-no-click-sound>
+          <button type="button" className={pad} onPointerDown={press("left")} aria-label="Sola">
+            ◀
+          </button>
+          <button type="button" className={pad} onPointerDown={press("up")} aria-label="Zıpla">
+            ▲
+          </button>
+          <button type="button" className={pad} onPointerDown={press("down")} aria-label="Kay">
+            ▼
+          </button>
+          <button type="button" className={pad} onPointerDown={press("right")} aria-label="Sağa">
+            ▶
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -408,6 +478,48 @@ type S = {
   flash: number;
 };
 
+const shade = (hex: string, amt: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v + 255 * amt)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+};
+
+/** Perspektifte bir kutu: yan yüz, üst yüz, arka (bize dönük) yüz. Köşe noktalarını döndürür. */
+function box3d(c: CanvasRenderingContext2D, cx: number, z0: number, z1: number, hw: number, y0: number, y1: number, color: string) {
+  const zN = Math.max(z0, -0.9);
+  const zF = Math.max(z1, -0.85);
+  const pt = (x: number, z: number, y: number) => {
+    const p = proj(x, z);
+    return { x: p.x, y: p.y - y * UNIT * p.s };
+  };
+  const nbl = pt(cx - hw, zN, y0),
+    nbr = pt(cx + hw, zN, y0),
+    ntl = pt(cx - hw, zN, y1),
+    ntr = pt(cx + hw, zN, y1);
+  const fbl = pt(cx - hw, zF, y0),
+    fbr = pt(cx + hw, zF, y0),
+    ftl = pt(cx - hw, zF, y1),
+    ftr = pt(cx + hw, zF, y1);
+  const quad = (a: { x: number; y: number }, b: { x: number; y: number }, d: { x: number; y: number }, e: { x: number; y: number }, fill: string) => {
+    c.beginPath();
+    c.moveTo(a.x, a.y);
+    c.lineTo(b.x, b.y);
+    c.lineTo(d.x, d.y);
+    c.lineTo(e.x, e.y);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+  };
+  // Görünen yan yüz: kutu sağdaysa sol yüzü, soldaysa sağ yüzü görürüz
+  if (cx - hw > 0.02) quad(nbl, ntl, ftl, fbl, shade(color, -0.2));
+  else if (cx + hw < -0.02) quad(nbr, ntr, ftr, fbr, shade(color, -0.2));
+  // Üst yüz (bakış yukarıdan olduğu için her zaman görünür)
+  quad(ntl, ntr, ftr, ftl, shade(color, 0.12));
+  // Arka yüz
+  quad(nbl, nbr, ntr, ntl, color);
+  return { nbl, nbr, ntl, ntr, fbl, fbr, ftl, ftr, s: proj(cx, zN).s };
+}
+
 function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: number) {
   c.save();
   if (s.shake > 0) {
@@ -422,15 +534,13 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   sky.addColorStop(1, "#f6c4a8");
   c.fillStyle = sky;
   c.fillRect(-20, -20, W + 40, HORIZON + 20);
-  // Güneş
   c.fillStyle = "rgba(255,240,190,0.85)";
   c.beginPath();
-  c.arc(W / 2 + 150, HORIZON - 34, 30, 0, Math.PI * 2);
+  c.arc(W / 2 + 170, HORIZON - 44, 28, 0, Math.PI * 2);
   c.fill();
-  // Bulutlar
   c.fillStyle = "rgba(255,255,255,0.7)";
   for (let i = 0; i < 4; i++) {
-    const x = ((i * 260 - s.dist * 0.6) % (W + 200) + W + 200) % (W + 200) - 100;
+    const x = ((((i * 260 - s.dist * 0.6) % (W + 200)) + W + 200) % (W + 200)) - 100;
     const y = 30 + (i % 2) * 34;
     c.beginPath();
     c.ellipse(x, y, 46, 14, 0, 0, Math.PI * 2);
@@ -442,29 +552,39 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   for (let i = 0; i < 18; i++) {
     const bw = 40 + ((i * 37) % 30);
     const bh = 30 + ((i * 53) % 50);
-    const x = ((i * 70 - s.dist * 1.2) % (W + 140) + W + 140) % (W + 140) - 70;
+    const x = ((((i * 70 - s.dist * 1.2) % (W + 140)) + W + 140) % (W + 140)) - 70;
     c.fillRect(x, HORIZON - bh, bw, bh);
   }
-  // Okul binası (ufukta)
-  c.fillStyle = C.peach;
-  c.fillRect(W / 2 - 46, HORIZON - 44, 92, 44);
-  c.fillStyle = C.coral;
-  c.beginPath();
-  c.moveTo(W / 2 - 54, HORIZON - 44);
-  c.lineTo(W / 2, HORIZON - 70);
-  c.lineTo(W / 2 + 54, HORIZON - 44);
-  c.fill();
-  c.fillStyle = "rgba(255,255,255,0.85)";
-  for (let i = 0; i < 4; i++) c.fillRect(W / 2 - 38 + i * 21, HORIZON - 36, 12, 10);
-  c.fillStyle = C.navyMid;
-  c.fillRect(W / 2 - 8, HORIZON - 18, 16, 18);
+  // Uzak orman şeridi (yolun iki yanında)
+  for (const side of [-1, 1]) {
+    c.fillStyle = "#4f9c80";
+    c.beginPath();
+    c.moveTo(W / 2 + side * 40, HORIZON);
+    for (let i = 0; i <= 24; i++) {
+      const x = W / 2 + side * (40 + i * 16);
+      const h = 10 + ((i * 7 + Math.floor(s.dist * 0.3)) % 5) * 3;
+      c.lineTo(x, HORIZON - h);
+      c.lineTo(x + side * 8, HORIZON - h + 6);
+    }
+    c.lineTo(W / 2 + side * 440, HORIZON);
+    c.fill();
+  }
+  drawSchool(c, s.t);
 
-  // Zemin (çimen)
+  // Çimen
   const grass = c.createLinearGradient(0, HORIZON, 0, H);
-  grass.addColorStop(0, "#a9d9c4");
-  grass.addColorStop(1, "#6fbf9f");
+  grass.addColorStop(0, "#8fcdb2");
+  grass.addColorStop(1, "#5fae8e");
   c.fillStyle = grass;
   c.fillRect(-20, HORIZON, W + 40, H - HORIZON + 20);
+  // Çimen dokusu: kayan çizgiler
+  c.fillStyle = "rgba(255,255,255,0.06)";
+  const gOff = s.dist % 4;
+  for (let z = -gOff; z < ZFAR; z += 4) {
+    const p1 = proj(-12, z);
+    const p2 = proj(12, z + 1.6);
+    c.fillRect(-20, p2.y, W + 40, Math.max(1, p1.y - p2.y));
+  }
 
   // Yol
   const a = proj(-1.75, ZFAR);
@@ -481,7 +601,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.lineTo(cc.x, cc.y);
   c.lineTo(d.x, d.y);
   c.fill();
-  // Kaldırımlar
   for (const side of [-1, 1]) {
     const p1 = proj(side * 1.75, ZFAR);
     const p2 = proj(side * 2.05, ZFAR);
@@ -495,7 +614,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
     c.lineTo(p4.x, p4.y);
     c.fill();
   }
-  // Şerit çizgileri
   c.fillStyle = "rgba(255,255,255,0.75)";
   const off = s.dist % 5;
   for (let z = -off; z < ZFAR; z += 5) {
@@ -512,53 +630,36 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
       c.fill();
     }
   }
-  // Yol kenarı süsleri (ağaç / direk)
-  const decoOff = s.dist % 8;
-  const decos: { x: number; z: number; tree: boolean }[] = [];
-  for (let z = ZFAR - decoOff; z > -2; z -= 8)
-    for (const side of [-1, 1]) decos.push({ x: side * 2.5, z, tree: Math.round((z + s.dist) / 8) % 2 === 0 });
-  decos.sort((p, q) => q.z - p.z);
-  for (const dc of decos) {
-    const p = proj(dc.x, dc.z);
-    if (dc.tree) {
-      c.fillStyle = "#8a6a55";
-      c.fillRect(p.x - 5 * p.s, p.y - 60 * p.s, 10 * p.s, 60 * p.s);
-      c.fillStyle = "#4fae8f";
-      c.beginPath();
-      c.arc(p.x, p.y - 80 * p.s, 34 * p.s, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,0.18)";
-      c.beginPath();
-      c.arc(p.x - 10 * p.s, p.y - 90 * p.s, 14 * p.s, 0, Math.PI * 2);
-      c.fill();
-    } else {
-      c.fillStyle = C.navyMid;
-      c.fillRect(p.x - 3 * p.s, p.y - 120 * p.s, 6 * p.s, 120 * p.s);
-      c.fillStyle = C.butter;
-      c.beginPath();
-      c.arc(p.x - (dc.x > 0 ? 14 : -14) * p.s, p.y - 118 * p.s, 8 * p.s, 0, Math.PI * 2);
-      c.fill();
+
+  // Yol kenarı ormanı: çalılar, çam ve yapraklı ağaçlar (uzaktan yakına)
+  const decos: { x: number; z: number; kind: number; seed: number }[] = [];
+  const STEP = 5;
+  const decoOff = s.dist % STEP;
+  for (let z = ZFAR - decoOff; z > -2; z -= STEP) {
+    const idx = Math.round((z + s.dist) / STEP);
+    for (const side of [-1, 1]) {
+      decos.push({ x: side * 2.35, z: z + 1.5, kind: 0, seed: idx * 3 + side });
+      decos.push({ x: side * (2.9 + ((idx * 13) % 5) * 0.08), z, kind: (idx + (side > 0 ? 1 : 0)) % 3 === 0 ? 2 : 1, seed: idx * 7 + side });
+      decos.push({ x: side * (3.8 + ((idx * 7) % 4) * 0.15), z: z + 2.5, kind: idx % 2 === 0 ? 1 : 2, seed: idx * 11 + side });
+      decos.push({ x: side * (5 + ((idx * 5) % 3) * 0.3), z: z + 1, kind: 1, seed: idx * 17 + side });
     }
   }
+  decos.sort((p, q) => q.z - p.z);
+  for (const dc of decos) drawTree(c, dc.x, dc.z, dc.kind, dc.seed);
 
   // Nesneler (uzaktan yakına)
-  const sorted = [...s.objs].filter((o) => !o.dead || o.kind === "card").sort((p, q) => q.z - p.z);
-  for (const o of sorted) {
-    if (o.dead) continue;
-    if (o.z > ZFAR) continue;
-    drawObj(c, o, s.t);
-  }
+  const sorted = [...s.objs].filter((o) => !o.dead && o.z <= ZFAR).sort((p, q) => q.z - p.z);
+  for (const o of sorted) drawObj(c, o, s.t);
 
   drawPlayer(c, s);
   stepParticles(c, s.particles, dt);
 
-  // Hız çizgileri
   if (v > 26) {
     c.strokeStyle = `rgba(255,255,255,${Math.min(0.25, (v - 26) / 40)})`;
     c.lineWidth = 2;
     for (let i = 0; i < 10; i++) {
       const y = HORIZON + 40 + ((i * 47 + s.t * 900) % (H - HORIZON));
-      const x = i % 2 ? 30 + (i * 13) % 60 : W - 30 - (i * 13) % 60;
+      const x = i % 2 ? 30 + ((i * 13) % 60) : W - 30 - ((i * 13) % 60);
       c.beginPath();
       c.moveTo(x, y);
       c.lineTo(x + (i % 2 ? -30 : 30), y + 30);
@@ -584,7 +685,6 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   rr(c, 28, 52, Math.max(8, 222 * Math.min(1, sc / TARGET)), 8, 4);
   c.fillStyle = C.mint;
   c.fill();
-
   rr(c, W / 2 - 80, 12, 160, 34, 17);
   c.fillStyle = "rgba(22,27,51,0.55)";
   c.fill();
@@ -592,19 +692,161 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.font = FONT(15);
   c.textAlign = "center";
   c.fillText(`? ${s.askedQ}/${QUESTIONS}   ★ ${s.coins}`, W / 2, 30);
-
   if (s.shield > 0) {
     c.fillStyle = C.mint;
     c.font = FONT(14);
     c.fillText(`Kalkan ${Math.ceil(s.shield)} sn`, W / 2, 60);
   }
-
   if (s.flash > 0) {
     s.flash -= dt;
     c.fillStyle = `rgba(224,86,106,${s.flash})`;
     c.fillRect(-20, -20, W + 40, H + 40);
   }
   c.restore();
+}
+
+/* Okul binası: kule, saat, bayrak, pencereler, merdiven */
+function drawSchool(c: CanvasRenderingContext2D, t: number) {
+  const cx = W / 2;
+  const base = HORIZON;
+  // Kanatlar
+  c.fillStyle = "#f2c2a4";
+  c.fillRect(cx - 78, base - 40, 156, 40);
+  c.fillStyle = "#c86a62";
+  c.fillRect(cx - 82, base - 44, 164, 6);
+  // Orta blok + alınlık
+  c.fillStyle = "#f7d2b8";
+  c.fillRect(cx - 32, base - 56, 64, 56);
+  c.fillStyle = "#e0566a";
+  c.beginPath();
+  c.moveTo(cx - 38, base - 56);
+  c.lineTo(cx, base - 76);
+  c.lineTo(cx + 38, base - 56);
+  c.fill();
+  // Kule ve saat
+  c.fillStyle = "#f7d2b8";
+  c.fillRect(cx - 10, base - 96, 20, 24);
+  c.fillStyle = "#c86a62";
+  c.beginPath();
+  c.moveTo(cx - 13, base - 96);
+  c.lineTo(cx, base - 110);
+  c.lineTo(cx + 13, base - 96);
+  c.fill();
+  c.fillStyle = "#fff";
+  c.beginPath();
+  c.arc(cx, base - 84, 6, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = C.navy;
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(cx, base - 84);
+  c.lineTo(cx, base - 88);
+  c.moveTo(cx, base - 84);
+  c.lineTo(cx + 3, base - 84);
+  c.stroke();
+  // Bayrak (dalgalanır)
+  c.strokeStyle = "#6b7280";
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(cx + 60, base - 40);
+  c.lineTo(cx + 60, base - 90);
+  c.stroke();
+  c.fillStyle = "#e0303f";
+  c.beginPath();
+  c.moveTo(cx + 60, base - 90);
+  for (let i = 0; i <= 6; i++) c.lineTo(cx + 60 + i * 3.5, base - 90 + Math.sin(t * 6 + i) * 1.5);
+  for (let i = 6; i >= 0; i--) c.lineTo(cx + 60 + i * 3.5, base - 78 + Math.sin(t * 6 + i) * 1.5);
+  c.fill();
+  // Pencereler
+  c.fillStyle = "#cfe3ff";
+  for (let r = 0; r < 2; r++)
+    for (let i = 0; i < 4; i++) {
+      c.fillRect(cx - 72 + i * 11, base - 34 + r * 14, 7, 8);
+      c.fillRect(cx + 36 + i * 11, base - 34 + r * 14, 7, 8);
+    }
+  for (let i = 0; i < 3; i++) c.fillRect(cx - 24 + i * 18, base - 48, 10, 10);
+  // Kapı ve merdiven
+  c.fillStyle = C.navyMid;
+  rr(c, cx - 9, base - 22, 18, 22, 4);
+  c.fill();
+  c.fillStyle = "#e9eefc";
+  c.fillRect(cx - 18, base - 3, 36, 3);
+  c.fillRect(cx - 14, base - 6, 28, 3);
+}
+
+function drawTree(c: CanvasRenderingContext2D, x: number, z: number, kind: number, seed: number) {
+  if (z > ZFAR || z < -1.8) return;
+  const p = proj(x, z);
+  const s = p.s;
+  const sz = 0.85 + ((Math.abs(seed) * 37) % 10) / 25;
+  if (kind === 0) {
+    // Çalı
+    c.fillStyle = "#4a9a7c";
+    c.beginPath();
+    c.ellipse(p.x, p.y - 10 * s, 26 * s * sz, 14 * s * sz, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#62b393";
+    c.beginPath();
+    c.ellipse(p.x - 8 * s, p.y - 16 * s, 14 * s * sz, 9 * s * sz, 0, 0, Math.PI * 2);
+    c.fill();
+    if (seed % 3 === 0) {
+      c.fillStyle = "#f6b89c";
+      c.beginPath();
+      c.arc(p.x + 10 * s, p.y - 16 * s, 3.5 * s, 0, Math.PI * 2);
+      c.arc(p.x - 12 * s, p.y - 8 * s, 3.5 * s, 0, Math.PI * 2);
+      c.fill();
+    }
+    return;
+  }
+  // Gölge
+  c.fillStyle = "rgba(22,27,51,0.18)";
+  c.beginPath();
+  c.ellipse(p.x, p.y, 34 * s * sz, 8 * s, 0, 0, Math.PI * 2);
+  c.fill();
+  // Gövde
+  c.fillStyle = "#7a5a48";
+  c.fillRect(p.x - 6 * s, p.y - 50 * s * sz, 12 * s, 50 * s * sz);
+  if (kind === 2) {
+    // Çam: katmanlı üçgenler, bir yanı gölgeli
+    for (let i = 0; i < 3; i++) {
+      const top = p.y - (70 + i * 34) * s * sz;
+      const half = (46 - i * 11) * s * sz;
+      const hgt = 56 * s * sz;
+      c.fillStyle = "#2f7f66";
+      c.beginPath();
+      c.moveTo(p.x, top - hgt * 0.55);
+      c.lineTo(p.x + half, top + hgt * 0.45);
+      c.lineTo(p.x - half, top + hgt * 0.45);
+      c.fill();
+      c.fillStyle = "#3f9a7c";
+      c.beginPath();
+      c.moveTo(p.x, top - hgt * 0.55);
+      c.lineTo(p.x, top + hgt * 0.45);
+      c.lineTo(p.x - half, top + hgt * 0.45);
+      c.fill();
+    }
+  } else {
+    // Yapraklı ağaç: üç kümeli taç ve ışık
+    const cy = p.y - 86 * s * sz;
+    const r = 34 * s * sz;
+    c.fillStyle = "#3e9478";
+    c.beginPath();
+    c.arc(p.x - r * 0.6, cy + r * 0.25, r * 0.75, 0, Math.PI * 2);
+    c.arc(p.x + r * 0.6, cy + r * 0.25, r * 0.75, 0, Math.PI * 2);
+    c.arc(p.x, cy - r * 0.3, r * 0.9, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#58b08f";
+    c.beginPath();
+    c.arc(p.x - r * 0.35, cy - r * 0.45, r * 0.45, 0, Math.PI * 2);
+    c.fill();
+    if (seed % 4 === 1) {
+      c.fillStyle = "#f4d985";
+      c.beginPath();
+      c.arc(p.x + r * 0.3, cy, 3 * s, 0, Math.PI * 2);
+      c.arc(p.x - r * 0.5, cy + r * 0.3, 3 * s, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
 }
 
 function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
@@ -614,98 +856,141 @@ function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
   const w = LANE * 0.78 * s;
   c.save();
   // Gölge
-  c.fillStyle = "rgba(22,27,51,0.22)";
-  c.beginPath();
-  c.ellipse(p.x, p.y, w * 0.55, 7 * s, 0, 0, Math.PI * 2);
-  c.fill();
+  if (o.kind !== "coin" && o.kind !== "card") {
+    c.fillStyle = "rgba(22,27,51,0.22)";
+    c.beginPath();
+    c.ellipse(p.x, p.y, w * 0.55, 7 * s, 0, 0, Math.PI * 2);
+    c.fill();
+  }
 
-  if (o.kind === "car" || o.kind === "bus") {
-    const h = (o.kind === "bus" ? 1.45 : 0.82) * UNIT * s;
-    const bw = o.kind === "bus" ? w * 1.02 : w * 0.92;
-    const col = o.kind === "bus" ? C.butter : o.color ?? C.coral;
-    rr(c, p.x - bw / 2, p.y - h, bw, h - 8 * s, 12 * s);
-    c.fillStyle = col;
-    c.fill();
+  if (o.kind === "car") {
+    const body = box3d(c, o.lane, o.z, o.z + o.len, 0.37, 0.12, 0.48, o.color);
+    // Kabin (camlı üst kısım)
+    const cab = box3d(c, o.lane, o.z + 0.55, o.z + o.len - 0.45, 0.3, 0.48, 0.8, shade(o.color, 0.05));
     // Arka cam
-    rr(c, p.x - bw * 0.36, p.y - h + 8 * s, bw * 0.72, h * (o.kind === "bus" ? 0.35 : 0.34), 8 * s);
-    c.fillStyle = "rgba(35,42,77,0.75)";
+    const gw = cab.ntr.x - cab.ntl.x;
+    const gh = cab.nbl.y - cab.ntl.y;
+    c.fillStyle = "rgba(35,42,77,0.8)";
+    rr(c, cab.ntl.x + gw * 0.08, cab.ntl.y + gh * 0.15, gw * 0.84, gh * 0.7, 4 * s);
     c.fill();
-    c.fillStyle = "rgba(255,255,255,0.35)";
-    c.fillRect(p.x - bw * 0.3, p.y - h + 12 * s, bw * 0.12, h * 0.25);
-    // Stop lambaları
+    c.fillStyle = "rgba(255,255,255,0.3)";
+    c.fillRect(cab.ntl.x + gw * 0.15, cab.ntl.y + gh * 0.22, gw * 0.1, gh * 0.5);
+    // Stop lambaları, tampon, plaka
+    const bw = body.nbr.x - body.nbl.x;
+    const bh = body.nbl.y - body.ntl.y;
     c.fillStyle = C.red;
-    rr(c, p.x - bw / 2 + 6 * s, p.y - h * 0.45, bw * 0.16, 9 * s, 4 * s);
+    rr(c, body.ntl.x + bw * 0.05, body.ntl.y + bh * 0.2, bw * 0.18, bh * 0.25, 3 * s);
     c.fill();
-    rr(c, p.x + bw / 2 - 6 * s - bw * 0.16, p.y - h * 0.45, bw * 0.16, 9 * s, 4 * s);
+    rr(c, body.ntr.x - bw * 0.23, body.ntl.y + bh * 0.2, bw * 0.18, bh * 0.25, 3 * s);
     c.fill();
-    // Plaka
-    c.fillStyle = C.white;
-    rr(c, p.x - bw * 0.14, p.y - h * 0.3, bw * 0.28, 10 * s, 2 * s);
+    c.fillStyle = "#f4f6ff";
+    rr(c, body.ntl.x + bw * 0.38, body.ntl.y + bh * 0.45, bw * 0.24, bh * 0.22, 2 * s);
     c.fill();
-    if (o.kind === "bus") {
-      c.fillStyle = C.navy;
-      c.font = FONT(Math.max(6, 14 * s));
-      c.textAlign = "center";
-      c.fillText("OKUL", p.x, p.y - h * 0.5);
-    }
+    c.fillStyle = "rgba(22,27,51,0.45)";
+    c.fillRect(body.nbl.x, body.nbl.y - bh * 0.18, bw, bh * 0.12);
     // Tekerlekler
     c.fillStyle = C.navyDeep;
-    rr(c, p.x - bw / 2 + 4 * s, p.y - 12 * s, 18 * s, 12 * s, 4 * s);
+    for (const ex of [body.nbl.x + bw * 0.06, body.nbr.x - bw * 0.06 - 18 * s]) {
+      rr(c, ex, body.nbl.y - 2 * s, 18 * s, 14 * s, 4 * s);
+      c.fill();
+    }
+  } else if (o.kind === "bus") {
+    const color = "#f4c84f";
+    const bb = box3d(c, o.lane, o.z, o.z + o.len, 0.4, 0.1, KIND.bus.h, color);
+    // Yan pencereler (görünen yan yüzde)
+    if (Math.abs(o.lane) > 0.01) {
+      const sx = o.lane > 0 ? -0.4 : 0.4;
+      for (let i = 0; i < 6; i++) {
+        const za = Math.max(o.z + 0.6 + i * 0.95, -0.85);
+        const zb = Math.max(za + 0.65, -0.8);
+        if (zb <= za) continue;
+        const q = (zz: number, yy: number) => {
+          const pp = proj(o.lane + sx, zz);
+          return { x: pp.x, y: pp.y - yy * UNIT * pp.s };
+        };
+        const a1 = q(za, 0.75),
+          a2 = q(za, 1.12),
+          b2 = q(zb, 1.12),
+          b1 = q(zb, 0.75);
+        c.fillStyle = "rgba(35,42,77,0.7)";
+        c.beginPath();
+        c.moveTo(a1.x, a1.y);
+        c.lineTo(a2.x, a2.y);
+        c.lineTo(b2.x, b2.y);
+        c.lineTo(b1.x, b1.y);
+        c.fill();
+      }
+    }
+    // Tavan şeridi ve arka yüz detayları
+    const bw = bb.nbr.x - bb.nbl.x;
+    const bh = bb.nbl.y - bb.ntl.y;
+    c.fillStyle = "rgba(35,42,77,0.8)";
+    rr(c, bb.ntl.x + bw * 0.1, bb.ntl.y + bh * 0.1, bw * 0.8, bh * 0.36, 5 * s);
     c.fill();
-    rr(c, p.x + bw / 2 - 22 * s, p.y - 12 * s, 18 * s, 12 * s, 4 * s);
+    c.fillStyle = "#1f2547";
+    c.fillRect(bb.nbl.x, bb.ntl.y + bh * 0.56, bw, bh * 0.06);
+    c.fillStyle = C.red;
+    rr(c, bb.ntl.x + bw * 0.05, bb.ntl.y + bh * 0.66, bw * 0.12, bh * 0.12, 3 * s);
     c.fill();
+    rr(c, bb.ntr.x - bw * 0.17, bb.ntl.y + bh * 0.66, bw * 0.12, bh * 0.12, 3 * s);
+    c.fill();
+    c.fillStyle = C.navyDeep;
+    for (const ex of [bb.nbl.x + bw * 0.06, bb.nbr.x - bw * 0.06 - 20 * s]) {
+      rr(c, ex, bb.nbl.y - 2 * s, 20 * s, 14 * s, 4 * s);
+      c.fill();
+    }
   } else if (o.kind === "barrier") {
-    const h = 0.5 * UNIT * s;
-    c.fillStyle = C.navyMid;
-    c.fillRect(p.x - w * 0.4, p.y - h, 6 * s, h);
-    c.fillRect(p.x + w * 0.4 - 6 * s, p.y - h, 6 * s, h);
-    rr(c, p.x - w / 2, p.y - h, w, 18 * s, 4 * s);
-    c.fillStyle = C.white;
-    c.fill();
+    // İki ayak ve kırmızı-beyaz şeritli kalas
+    box3d(c, o.lane - 0.3, o.z, o.z + 0.12, 0.04, 0, 0.5, "#9aa3c7");
+    box3d(c, o.lane + 0.3, o.z, o.z + 0.12, 0.04, 0, 0.5, "#9aa3c7");
+    const pl = box3d(c, o.lane, o.z, o.z + 0.15, 0.38, 0.32, 0.5, "#ffffff");
     c.save();
+    c.beginPath();
+    c.rect(pl.ntl.x, pl.ntl.y, pl.ntr.x - pl.ntl.x, pl.nbl.y - pl.ntl.y);
     c.clip();
     c.fillStyle = C.coral;
-    for (let i = -4; i < 10; i++) {
+    const ph = pl.nbl.y - pl.ntl.y;
+    for (let i = -2; i < 12; i++) {
+      const x0 = pl.ntl.x + i * 22 * s;
       c.beginPath();
-      c.moveTo(p.x - w / 2 + i * 22 * s, p.y - h);
-      c.lineTo(p.x - w / 2 + i * 22 * s + 11 * s, p.y - h);
-      c.lineTo(p.x - w / 2 + i * 22 * s - 7 * s, p.y - h + 18 * s);
-      c.lineTo(p.x - w / 2 + i * 22 * s - 18 * s, p.y - h + 18 * s);
+      c.moveTo(x0, pl.ntl.y);
+      c.lineTo(x0 + 11 * s, pl.ntl.y);
+      c.lineTo(x0 - 7 * s, pl.ntl.y + ph);
+      c.lineTo(x0 - 18 * s, pl.ntl.y + ph);
       c.fill();
     }
     c.restore();
   } else if (o.kind === "boxes") {
-    const bs = 0.34 * UNIT * s;
-    const box = (x: number, y: number) => {
-      rr(c, x, y, bs, bs, 3 * s);
-      c.fillStyle = "#d9a77c";
-      c.fill();
-      c.fillStyle = "rgba(255,255,255,0.35)";
-      c.fillRect(x + bs * 0.42, y, bs * 0.16, bs);
-      c.strokeStyle = "rgba(90,60,40,0.4)";
-      c.lineWidth = 1.5 * s;
-      c.strokeRect(x, y, bs, bs);
-    };
-    box(p.x - bs * 1.05, p.y - bs);
-    box(p.x + bs * 0.05, p.y - bs);
-    box(p.x - bs * 0.5, p.y - bs * 1.95);
-  } else if (o.kind === "sign") {
-    const top = 1.25 * UNIT * s;
-    const barH = 0.34 * UNIT * s;
-    c.fillStyle = C.navyMid;
-    c.fillRect(p.x - w * 0.5, p.y - top, 7 * s, top);
-    c.fillRect(p.x + w * 0.5 - 7 * s, p.y - top, 7 * s, top);
-    rr(c, p.x - w * 0.55, p.y - top, w * 1.1, barH, 6 * s);
-    c.fillStyle = C.butter;
-    c.fill();
+    // Üst üste kartonlar
+    box3d(c, o.lane - 0.17, o.z, o.z + 0.34, 0.16, 0, 0.32, "#d9a77c");
+    box3d(c, o.lane + 0.17, o.z, o.z + 0.34, 0.16, 0, 0.32, "#cf9a6c");
+    const top = box3d(c, o.lane, o.z + 0.05, o.z + 0.35, 0.15, 0.32, 0.62, "#e0b38b");
+    c.fillStyle = "rgba(255,255,255,0.35)";
+    c.fillRect(top.ntl.x + (top.ntr.x - top.ntl.x) * 0.42, top.ntl.y, (top.ntr.x - top.ntl.x) * 0.16, top.nbl.y - top.ntl.y);
+  } else if (o.kind === "bar") {
+    // Kayılacak direk: iki dikme ve sarı-lacivert şeritli üst kiriş (yazısız)
+    box3d(c, o.lane - 0.42, o.z, o.z + 0.12, 0.04, 0, 1.25, "#7d86b3");
+    box3d(c, o.lane + 0.42, o.z, o.z + 0.12, 0.04, 0, 1.25, "#7d86b3");
+    const beam = box3d(c, o.lane, o.z, o.z + 0.18, 0.46, 0.88, 1.18, C.butter);
+    c.save();
+    c.beginPath();
+    c.rect(beam.ntl.x, beam.ntl.y, beam.ntr.x - beam.ntl.x, beam.nbl.y - beam.ntl.y);
+    c.clip();
     c.fillStyle = C.navy;
-    c.font = FONT(Math.max(6, 15 * s));
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText("DİKKAT · İSKELE", p.x, p.y - top + barH / 2);
+    const bh = beam.nbl.y - beam.ntl.y;
+    for (let i = -2; i < 14; i++) {
+      const x0 = beam.ntl.x + i * 20 * s;
+      c.beginPath();
+      c.moveTo(x0, beam.ntl.y);
+      c.lineTo(x0 + 10 * s, beam.ntl.y);
+      c.lineTo(x0 - 6 * s, beam.ntl.y + bh);
+      c.lineTo(x0 - 16 * s, beam.ntl.y + bh);
+      c.fill();
+    }
+    c.restore();
   } else if (o.kind === "coin") {
     const r = 13 * s;
-    const y = p.y - 38 * s + Math.sin(t * 6 + o.z) * 5 * s;
+    const y = p.y - (38 + o.y * UNIT) * s + Math.sin(t * 6 + o.z) * 5 * s;
     const sx = Math.abs(Math.cos(t * 4 + o.z));
     c.save();
     c.translate(p.x, y);
@@ -757,7 +1042,6 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
   const sliding = s.slide > 0;
   const blink = s.invuln > 0 && Math.floor(s.t * 12) % 2 === 0;
 
-  // Gölge
   c.fillStyle = "rgba(22,27,51,0.28)";
   c.beginPath();
   c.ellipse(p.x, p.y, 30 * sc * (1 - Math.min(0.5, s.jy / 3)), 8 * sc, 0, 0, Math.PI * 2);
@@ -767,11 +1051,9 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
   c.save();
   c.translate(p.x, p.y - lift);
   c.scale(sc, sc);
-  const tilt = (s.laneX - Math.round(s.laneX)) * -0.6;
-  c.rotate(tilt);
+  c.rotate((s.laneX - Math.round(s.laneX)) * -0.6);
 
   if (sliding) {
-    // Kayma: alçak, öne eğik
     rr(c, -26, -42, 52, 30, 14);
     c.fillStyle = C.blue;
     c.fill();
@@ -786,7 +1068,6 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
     rr(c, -24, -16, 48, 14, 7);
     c.fill();
   } else {
-    // Bacaklar
     c.strokeStyle = C.navy;
     c.lineWidth = 11;
     c.lineCap = "round";
@@ -796,17 +1077,14 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
     c.moveTo(8, -40);
     c.lineTo(8 - run * 9, -6 - Math.max(0, -run) * 8);
     c.stroke();
-    // Ayakkabılar
     c.fillStyle = C.white;
     c.beginPath();
     c.arc(-8 + run * 9, -4 - Math.max(0, run) * 8, 7, 0, Math.PI * 2);
     c.arc(8 - run * 9, -4 - Math.max(0, -run) * 8, 7, 0, Math.PI * 2);
     c.fill();
-    // Gövde
     rr(c, -20, -86, 40, 50, 14);
     c.fillStyle = C.blue;
     c.fill();
-    // Kollar
     c.strokeStyle = "#f2c7a5";
     c.lineWidth = 9;
     c.beginPath();
@@ -815,14 +1093,12 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
     c.moveTo(20, -78);
     c.lineTo(27 + run * 6, -52);
     c.stroke();
-    // Sırt çantası
     rr(c, -16, -84, 32, 38, 10);
     c.fillStyle = C.coral;
     c.fill();
     rr(c, -11, -66, 22, 12, 5);
     c.fillStyle = "#f7a99d";
     c.fill();
-    // Baş (arkadan)
     c.fillStyle = "#f2c7a5";
     c.beginPath();
     c.arc(0, -100, 17, 0, Math.PI * 2);

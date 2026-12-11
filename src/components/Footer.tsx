@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { navItems } from "@/data/nav";
+import { EmailCopy } from "./EmailCopy";
 import { Logo } from "./Logo";
 
 /** Üç yetersizlik alanı birbirine yaklaşıp uzaklaşır; kesişimleri yeni bir renk doğurur. */
@@ -61,9 +62,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="container-page py-5 text-center text-sm">
-          <a href="mailto:riikibara@gmail.com" className="font-semibold text-blue-100/90 hover:text-white">
-            riikibara@gmail.com
-          </a>
+          <EmailCopy email="riikibara@gmail.com" />
         </p>
       </div>
     </footer>

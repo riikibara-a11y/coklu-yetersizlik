@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { kartlar, senaryolar, ucluNot, type KartKodu } from "@/data/oyunlar/birlesik-etki";
+import { kartlar, metinler as M, senaryolar, ucluNot, type KartKodu } from "@/data/oyunlar/birlesik-etki";
 
 const keyOf = (a: KartKodu, b: KartKodu) => [a, b].sort().join("+");
 
@@ -31,7 +31,7 @@ export function CombinedEffect() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
       <div>
-        <h2 className="text-lg font-bold text-heading">1. Kartları seç (en fazla 3)</h2>
+        <h2 className="text-lg font-bold text-heading">{M.kartBasligi}</h2>
         <div role="group" aria-label="Yetersizlik kartları" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {(Object.keys(kartlar) as KartKodu[]).map((k) => {
             const c = kartlar[k];
@@ -57,7 +57,7 @@ export function CombinedEffect() {
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-muted">Kartların altında, o yetersizlik tek başına olsaydı işe yarayacak destek yazıyor.</p>
+        <p className="mt-3 text-sm text-muted">{M.kartAltNotu}</p>
 
         <div className="card mt-6 p-4">
           <svg viewBox="0 0 400 300" className="w-full" role="img" aria-label={selected.length ? `Seçilen: ${selected.map((k) => kartlar[k].ad).join(", ")}` : "Henüz kart seçilmedi"}>
@@ -81,7 +81,7 @@ export function CombinedEffect() {
             </AnimatePresence>
             {selected.length === 0 && (
               <text x="200" y="155" textAnchor="middle" fill="currentColor" opacity="0.6" fontSize="15">
-                Kart seçtikçe daireler burada kesişecek
+                {M.bosDiyagram}
               </text>
             )}
             {selected.map((k, i) => {
@@ -104,13 +104,13 @@ export function CombinedEffect() {
       </div>
 
       <div aria-live="polite">
-        <h2 className="text-lg font-bold text-heading">2. Kesişimde bir gün</h2>
+        <h2 className="text-lg font-bold text-heading">{M.sahneBasligi}</h2>
         {selected.length < 2 ? (
           <div className="mt-4 rounded-2xl bg-tint p-6">
             <p className="leading-relaxed">
               {selected.length === 0
-                ? "İki ya da üç kart seç. Her kesişim için okuldan gerçekçi bir an göreceksin: tek başına işe yarayan destek neden yetmedi, sonunda ne işe yaradı?"
-                : `${kartlar[selected[0]].ad} tek başına olsaydı: ${kartlar[selected[0]].tekBasina.toLocaleLowerCase("tr-TR")}. Şimdi ikinci bir kart ekle.`}
+                ? M.hicKartYok
+                : M.tekKart.replace("{kart}", kartlar[selected[0]].ad).replace("{destek}", kartlar[selected[0]].tekBasina.toLocaleLowerCase("tr-TR"))}
             </p>
           </div>
         ) : (
@@ -147,11 +147,11 @@ export function CombinedEffect() {
                       <p className="leading-relaxed">{s.sahne}</p>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-xl bg-accent/10 p-3">
-                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">Neden olmadı?</p>
+                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">{M.nedenBasligi}</p>
                           <p className="mt-1 text-sm leading-relaxed">{s.neden}</p>
                         </div>
                         <div className="rounded-xl bg-success/10 p-3">
-                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-success">Ne işe yaradı?</p>
+                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-success">{M.cozumBasligi}</p>
                           <p className="mt-1 text-sm leading-relaxed">{s.cozum}</p>
                         </div>
                       </div>
@@ -170,7 +170,7 @@ export function CombinedEffect() {
               onClick={() => setSelected([])}
               className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-bold text-heading hover:bg-tint"
             >
-              <RotateCcw className="size-4" aria-hidden /> Baştan başla
+              <RotateCcw className="size-4" aria-hidden /> {M.bastanBasla}
             </button>
           </div>
         )}
