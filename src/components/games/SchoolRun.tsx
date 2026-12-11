@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- oyun durumu ref'lerde tutulur ve her karede değiştirilir */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sorular, type Soru } from "@/data/oyunlar/kosu-sorulari";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
@@ -28,6 +28,17 @@ const TOOLS = {
   atla: { ad: "Sonraki soruya ışınlan", fiyat: 25, aciklama: "Yolu atla, sıradaki soru hemen gelsin" },
 } as const;
 const TURBO_SEC = 30;
+
+/* Zorluk: koşu başlangıç hızından tavan hıza yumuşakça yaklaşır (eskiden doğrusal artıp 42'ye çıkıyordu) */
+type Diff = "kolay" | "orta" | "zor";
+const DIFF: Record<Diff, { ad: string; v0: number; vmax: number; aciklama: string }> = {
+  kolay: { ad: "Kolay", v0: 12, vmax: 22, aciklama: "Yavaş başlar, az hızlanır" },
+  orta: { ad: "Orta", v0: 14, vmax: 28, aciklama: "Dengeli hızlanma" },
+  zor: { ad: "Zor", v0: 16, vmax: 35, aciklama: "Hızlı başlar, çok hızlanır" },
+};
+/** Bu kadar yol koşulunca (≈42.000 puan) başlangıç ile tavan arasındaki farkın %63'ü kapanır */
+const RAMP = 7000;
+const ADMIN_KEY = "kosu-yonetici";
 /** Sonraki soru kartına kalan süre (sn) */
 const nextQTimer = (base: number, spread: number) => base + rnd() * spread;
 const JUMP_V = 10.2;
@@ -55,15 +66,18 @@ function rnd() {
   return Math.random();
 }
 
-const baseSpeed = (dist: number) => 14 + Math.min(28, dist / 260);
+const baseSpeed = (dist: number, diff: Diff) => {
+  const d = DIFF[diff];
+  return d.v0 + (d.vmax - d.v0) * (1 - Math.exp(-dist / RAMP));
+};
 
 /** Sıradaki soru kartına kalan yol: kart yoldaysa onun uzaklığı, değilse kartın çıkacağı yerin tahmini */
-function distToNextQ(s: { objs: Obj[]; qTimer: number; dist: number; nextRow: number }) {
+function distToNextQ(s: { objs: Obj[]; qTimer: number; dist: number; nextRow: number; diff: Diff }) {
   const card = s.objs.filter((o) => o.kind === "card" && !o.dead).sort((a, b) => a.z - b.z)[0];
   if (card) return Math.max(0, card.z);
   // Kart, soru sayacı bitince gelen ilk engel sırasıyla ZFAR + 4 ileride doğar
   let d = 0;
-  for (let t = Math.max(0, s.qTimer); t > 0; t -= 0.05) d += baseSpeed(s.dist + d) * 0.05;
+  for (let t = Math.max(0, s.qTimer); t > 0; t -= 0.05) d += baseSpeed(s.dist + d, s.diff) * 0.05;
   return d + Math.max(0, s.nextRow) + ZFAR + 4;
 }
 
@@ -79,7 +93,9 @@ export function SchoolRun() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [best, submitBest] = useBest("okul-kosusu");
   const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number; coins: number; shield?: boolean; turbo?: boolean } | null>(null);
-  const [result, setResult] = useState({ score: 0, answers: [] as Answer[], asked: 0, skipped: 0 });
+  const [result, setResult] = useState({ score: 0, answers: [] as Answer[], asked: 0, skipped: 0, cheated: false });
+  const [diff, setDiff] = useState<Diff>("orta");
+  const [admin, setAdmin] = useState(false);
 
   const g = useRef({
     objs: [] as Obj[],
@@ -93,6 +109,11 @@ export function SchoolRun() {
     bonus: 0,
     coins: 0,
     turbo: 0,
+    diff: "orta" as Diff,
+    // Yönetici paneli: ölümsüzlük ve hız çarpanı koşular arasında korunur; kullanılırsa skor kaydedilmez
+    god: false,
+    speedMul: 1,
+    cheated: false,
     nextRow: 10,
     qTimer: 18,
     spawnedQ: 0,
@@ -109,8 +130,8 @@ export function SchoolRun() {
   });
 
   const score = () => Math.floor(g.current.dist * 6 + g.current.bonus);
-  // Koşu zamanla kendiliğinden hızlanır (14 → 42); "2× hız" aracı bunu ikiye katlar
-  const speed = () => baseSpeed(g.current.dist) * (g.current.turbo > 0 ? 2 : 1);
+  // Koşu zamanla zorluğa göre hızlanır; "2× hız" aracı bunu ikiye katlar
+  const speed = () => baseSpeed(g.current.dist, g.current.diff) * (g.current.turbo > 0 ? 2 : 1) * g.current.speedMul;
 
   const reset = () => {
     Object.assign(g.current, {
@@ -125,6 +146,8 @@ export function SchoolRun() {
       bonus: 0,
       coins: 0,
       turbo: 0,
+      diff,
+      cheated: g.current.god || g.current.speedMul !== 1,
       nextRow: 12,
       qTimer: nextQTimer(15, 5),
       spawnedQ: 0,
@@ -139,6 +162,17 @@ export function SchoolRun() {
     });
     setPhase("play");
   };
+
+  // Yönetici paneli: adrese ?yonetici eklenince açılır ve bu tarayıcıda hatırlanır; ?yonetici=0 kapatır
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.has("yonetici")) {
+      if (p.get("yonetici") === "0") localStorage.removeItem(ADMIN_KEY);
+      else localStorage.setItem(ADMIN_KEY, "1");
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adres ve tarayıcı deposu yalnızca tarayıcıda okunabilir
+    setAdmin(localStorage.getItem(ADMIN_KEY) === "1");
+  }, []);
 
   /* ---------------- Kontroller ---------------- */
   const act = (a: "left" | "right" | "up" | "down") => {
@@ -288,8 +322,8 @@ export function SchoolRun() {
     s.shake = 0.5;
     s.flash = 0.4;
     const sc = score();
-    submitBest(sc);
-    setResult({ score: sc, answers: [...s.answers], asked: s.askedQ, skipped: s.skipped });
+    if (!s.cheated) submitBest(sc);
+    setResult({ score: sc, answers: [...s.answers], asked: s.askedQ, skipped: s.skipped, cheated: s.cheated });
     setPhase("over");
   };
 
@@ -375,7 +409,7 @@ export function SchoolRun() {
           s.halt = true;
           break;
         }
-        if (s.invuln > 0) continue;
+        if (s.invuln > 0 || s.god) continue;
         let hit = false;
         if (k.type === "solid") hit = s.jy < k.h - 0.3;
         else if (k.type === "low") hit = s.jy < k.h - 0.08;
@@ -402,8 +436,8 @@ export function SchoolRun() {
       if (!s.halt && score() >= TARGET) {
         s.halt = true;
         sfx.levelUp();
-        submitBest(score());
-        setResult({ score: score(), answers: [...s.answers], asked: s.askedQ, skipped: s.skipped });
+        if (!s.cheated) submitBest(score());
+        setResult({ score: score(), answers: [...s.answers], asked: s.askedQ, skipped: s.skipped, cheated: s.cheated });
         setPhase("win");
       }
     }
@@ -473,6 +507,24 @@ export function SchoolRun() {
               </p>
             </div>
             <p className="text-sm text-blue-100/70">{touch ? "Kaydır ya da alttaki tuşları kullan" : "← → şerit · ↑ / boşluk zıpla · ↓ kay"}</p>
+            <div className="w-full max-w-lg">
+              <p className="mb-2 text-sm text-blue-100/80">Zorluk seç</p>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Zorluk">
+                {(Object.keys(DIFF) as Diff[]).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    role="radio"
+                    aria-checked={diff === d}
+                    onClick={() => setDiff(d)}
+                    className={`rounded-xl px-3 py-2 text-left ring-1 transition-colors ${diff === d ? "bg-white text-navy-900 ring-white" : "bg-white/5 text-white ring-white/20 hover:bg-white/10"}`}
+                  >
+                    <span className="block font-semibold">{DIFF[d].ad}</span>
+                    <span className={`block text-xs ${diff === d ? "text-navy-700" : "text-blue-100/70"}`}>{DIFF[d].aciklama}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <BigButton onClick={reset}>Koşmaya başla</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best.toLocaleString("tr-TR")}</p>}
           </Screen>
@@ -553,7 +605,7 @@ export function SchoolRun() {
           <Screen>
             <h2 className="text-3xl font-semibold">{phase === "win" ? "150.000! Okula vardın" : "Çarptın!"}</h2>
             <p className="text-lg">
-              Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.score).toLocaleString("tr-TR")}</b>
+              Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.cheated ? 0 : result.score).toLocaleString("tr-TR")}</b>
             </p>
             <p className="text-blue-100/80">
               Sorular: {correct} doğru · {result.answers.length - correct} yanlış{result.skipped > 0 ? ` · ${result.skipped} kez ışınlandın` : ""} · toplam {QUESTIONS}
@@ -575,12 +627,143 @@ export function SchoolRun() {
                 })}
               </ul>
             )}
-            <ScorePanel game="okul-kosusu" score={result.score} />
+            <ScorePanel
+              game="okul-kosusu"
+              score={result.score}
+              note={DIFF[diff].ad}
+              blocked={result.cheated ? "Yönetici araçları kullanıldığı için bu koşu skor tablosuna yazılmaz." : undefined}
+            />
             <BigButton onClick={reset}>Tekrar koş</BigButton>
           </Screen>
         )}
       </GameFrame>
+      {admin && (
+        <AdminPanel
+          g={g}
+          phase={phase}
+          score={score}
+          speed={speed}
+          onClose={() => {
+            localStorage.removeItem(ADMIN_KEY);
+            setAdmin(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Yönetici paneli: oyunu hızlıca denemek için                          */
+/* ------------------------------------------------------------------ */
+type AdminState = {
+  dist: number;
+  bonus: number;
+  coins: number;
+  turbo: number;
+  shield: number;
+  god: boolean;
+  speedMul: number;
+  cheated: boolean;
+  lane: number;
+  objs: Obj[];
+  spawnedQ: number;
+  askedQ: number;
+  qTimer: number;
+};
+
+function AdminPanel({
+  g,
+  phase,
+  score,
+  speed,
+  onClose,
+}: {
+  g: React.RefObject<AdminState>;
+  phase: Phase;
+  score: () => number;
+  speed: () => number;
+  onClose: () => void;
+}) {
+  const [, tick] = useState(0);
+  // Canlı göstergeler için panel saniyede dört kez yenilenir
+  useEffect(() => {
+    const id = window.setInterval(() => tick((n) => n + 1), 250);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const s = g.current;
+  const cheat = (fn: (s: AdminState) => void) => () => {
+    fn(g.current);
+    g.current.cheated = true;
+    tick((n) => n + 1);
+  };
+  const addScore = (n: number) => cheat((s) => (s.dist += n / 6));
+  const playing = phase === "play";
+  const base = "rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 transition disabled:opacity-40";
+  const btn = `${base} bg-white/10 ring-white/20 enabled:hover:bg-white/20`;
+  const toggle = (active: boolean) => (active ? `${base} bg-mint text-navy-900 ring-mint` : btn);
+
+  return (
+    <section aria-label="Yönetici paneli" data-no-swipe className="rounded-3xl bg-navy-900 p-4 text-white ring-1 ring-navy-800 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold">
+          Yönetici paneli <span className="text-sm font-normal text-blue-100/70">· yalnızca deneme içindir, kullanılırsa skor kaydedilmez</span>
+        </p>
+        <button type="button" onClick={onClose} className={btn}>
+          Paneli kapat
+        </button>
+      </div>
+
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
+        {[
+          ["Puan", score().toLocaleString("tr-TR")],
+          ["Hız", speed().toFixed(1)],
+          ["Soru", `${s.askedQ} / ${QUESTIONS}`],
+          ["Sonraki soru", s.spawnedQ > s.askedQ ? "yolda" : `${Math.max(0, s.qTimer).toFixed(0)} sn`],
+          ["Altın", `★ ${s.coins}`],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-xl bg-white/5 px-3 py-2">
+            <dt className="text-xs text-blue-100/70">{k}</dt>
+            <dd className="font-semibold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className={btn} onClick={addScore(10_000)}>+10.000 puan</button>
+        <button type="button" className={btn} onClick={addScore(50_000)}>+50.000 puan</button>
+        <button type="button" className={btn} onClick={cheat((s) => (s.dist = Math.max(s.dist, (TARGET - 3000 - s.bonus) / 6)))}>
+          Hedefin 3.000 gerisine git
+        </button>
+        <button type="button" className={btn} onClick={cheat((s) => (s.coins += 100))}>+100 altın</button>
+        <button
+          type="button"
+          className={btn}
+          disabled={!playing || s.askedQ >= QUESTIONS || s.spawnedQ > s.askedQ}
+          onClick={cheat((s) => {
+            s.objs.push({ kind: "card", lane: s.lane, z: 6, len: KIND.card.len, y: 0, color: "" });
+            s.spawnedQ += 1;
+          })}
+        >
+          Soru kartını hemen getir
+        </button>
+        <button type="button" className={btn} onClick={cheat((s) => (s.turbo = TURBO_SEC))}>2× hız (30 sn)</button>
+        <button type="button" className={btn} onClick={cheat((s) => (s.shield = 10))}>Kalkan (10 sn)</button>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={s.god} className={toggle(s.god)} onClick={cheat((s) => (s.god = !s.god))}>
+          Ölümsüzlük {s.god ? "açık" : "kapalı"}
+        </button>
+        <span className="ml-2 text-sm text-blue-100/80">Hız çarpanı:</span>
+        {[0.5, 1, 1.5, 2].map((m) => (
+          <button key={m} type="button" aria-pressed={s.speedMul === m} className={toggle(s.speedMul === m)} onClick={cheat((s) => (s.speedMul = m))}>
+            ×{String(m).replace(".", ",")}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
