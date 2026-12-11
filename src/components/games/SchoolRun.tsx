@@ -28,8 +28,8 @@ const TOOLS = {
   atla: { ad: "Sonraki soruya ışınlan", fiyat: 25, aciklama: "Yolu atla, sıradaki soru hemen gelsin" },
 } as const;
 const TURBO_SEC = 30;
-/** 2× hız bitince yavaşlamaya alışmak için verilen kısa kalkan (sn) */
-const TURBO_END_SHIELD = 1.5;
+/** 2× hız bittiği anda başlayan koruma (sn): süre boyunca engeller dağılır, ilk çarpışmada bitmez */
+const TURBO_GUARD = 3;
 
 /* Zorluk: koşu başlangıç hızından tavan hıza yumuşakça yaklaşır (eskiden doğrusal artıp 42'ye çıkıyordu) */
 type Diff = "kolay" | "orta" | "zor";
@@ -143,6 +143,7 @@ export function SchoolRun() {
     bonus: 0,
     coins: 0,
     turbo: 0,
+    guard: 0,
     diff: "orta" as Diff,
     // Yönetici paneli: ölümsüzlük ve hız çarpanı koşular arasında korunur; kullanılırsa skor kaydedilmez
     nextRow: 10,
@@ -178,6 +179,7 @@ export function SchoolRun() {
       bonus: 0,
       coins: 0,
       turbo: 0,
+      guard: 0,
       diff,
       nextRow: 12,
       qTimer: nextQTimer(15, 5),
@@ -373,7 +375,8 @@ export function SchoolRun() {
       s.dist += v * dt;
       s.qTimer -= dt;
       s.shield = Math.max(0, s.shield - dt);
-      if (s.turbo > 0 && s.turbo - dt <= 0) s.shield = Math.max(s.shield, TURBO_END_SHIELD);
+      s.guard = Math.max(0, s.guard - dt);
+      if (s.turbo > 0 && s.turbo - dt <= 0) s.guard = TURBO_GUARD;
       s.turbo = Math.max(0, s.turbo - dt);
       s.invuln = Math.max(0, s.invuln - dt);
       s.slide = Math.max(0, s.slide - dt);
@@ -440,8 +443,8 @@ export function SchoolRun() {
         // Kayan direk: kiriş ile üstündeki levha zıplama yüksekliğinden (≈1,9) uzun; yalnızca kayarak geçilir
         else if (k.type === "high") hit = s.slide <= 0;
         if (!hit) continue;
-        // 2× hızdayken engeller dağılır, kalkan harcanmaz
-        if (s.turbo > 0) {
+        // 2× hızdayken ve hız bittikten sonraki korumada engeller dağılır, kalkan harcanmaz
+        if (s.turbo > 0 || s.guard > 0) {
           o.dead = true;
           const p = proj(o.lane, Math.max(0, o.z));
           burst(s.particles, p.x, p.y - 50, C.butter, 18, 240);
@@ -672,6 +675,7 @@ type S = {
   coins: number;
   shield: number;
   turbo: number;
+  guard: number;
   invuln: number;
   askedQ: number;
   particles: Particle[];
@@ -953,7 +957,13 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.font = FONT(15);
   c.textAlign = "center";
   c.fillText(`? ${s.askedQ}/${QUESTIONS}   ★ ${s.coins}`, W / 2, 30);
-  const status = [s.turbo > 0 ? `2× hız ${Math.ceil(s.turbo)} sn` : "", s.shield > 0 ? `Kalkan ${Math.ceil(s.shield)} sn` : ""].filter(Boolean).join("   ·   ");
+  const status = [
+    s.turbo > 0 ? `2× hız ${Math.ceil(s.turbo)} sn` : "",
+    s.guard > 0 ? `Koruma ${Math.ceil(s.guard)} sn` : "",
+    s.shield > 0 ? `Kalkan ${Math.ceil(s.shield)} sn` : "",
+  ]
+    .filter(Boolean)
+    .join("   ·   ");
   if (status) {
     c.fillStyle = s.turbo > 0 ? C.butter : C.mint;
     c.font = FONT(14);
@@ -1394,9 +1404,10 @@ function drawPlayer(c: CanvasRenderingContext2D, s: S) {
   }
   c.restore();
 
-  if (s.shield > 0) {
+  if (s.shield > 0 || s.guard > 0) {
     c.save();
-    c.strokeStyle = `rgba(147,211,190,${0.6 + Math.sin(s.t * 8) * 0.3})`;
+    // Hız sonrası koruma sarı, kalkan nane yeşili
+    c.strokeStyle = s.guard > 0 ? `rgba(246,214,120,${0.6 + Math.sin(s.t * 8) * 0.3})` : `rgba(147,211,190,${0.6 + Math.sin(s.t * 8) * 0.3})`;
     c.lineWidth = 4;
     c.beginPath();
     c.ellipse(p.x, p.y - lift - 55 * sc, 46 * sc, 66 * sc, 0, 0, Math.PI * 2);
