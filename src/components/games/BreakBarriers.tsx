@@ -152,20 +152,23 @@ export function BreakBarriers() {
       g.current.target = ((e.clientX - r.left) / r.width) * W;
       g.current.direct = true;
     };
-    // Fare tuvalden çıksa bile raket takip etsin; dokunmada yalnızca tuval üstü
+    // Fare tuvalden çıksa bile raket takip etsin. Dokunmada tüm oyun çerçevesi (tam ekrandaki
+    // kenar boşlukları dahil) kullanılır: parmak topu ve tuğlaları kapatmadan raketi sürebilir
+    const pad = (cv.closest(".game-frame") as HTMLElement | null) ?? cv;
     const winMove = (e: PointerEvent) => e.pointerType === "mouse" && set(e);
     const touchMove = (e: PointerEvent) => e.pointerType !== "mouse" && set(e);
     const down = (e: PointerEvent) => {
+      if ((e.target as Element).closest("button, [data-game-screen]")) return;
       set(e);
       if (phase === "play") launch();
     };
     window.addEventListener("pointermove", winMove);
-    cv.addEventListener("pointermove", touchMove);
-    cv.addEventListener("pointerdown", down);
+    pad.addEventListener("pointermove", touchMove);
+    pad.addEventListener("pointerdown", down);
     return () => {
       window.removeEventListener("pointermove", winMove);
-      cv.removeEventListener("pointermove", touchMove);
-      cv.removeEventListener("pointerdown", down);
+      pad.removeEventListener("pointermove", touchMove);
+      pad.removeEventListener("pointerdown", down);
     };
   });
 

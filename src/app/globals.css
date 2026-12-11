@@ -268,6 +268,17 @@ html[data-motion="reduce"] .train-move {
 
 /* ---------- Oyun ekranları: küçük çerçevede (telefon) yazılar ve boşluklar küçülür ---------- */
 .game-frame { container: game / inline-size; }
+/* Tam ekranda joystickler oyun alanının değil ekranın alt köşelerine oturur: yanlardaki ya da
+   (telefon dik tutulduğunda) alttaki boşluğu kullanır, oyunun üstünü daha az kapatır */
+.game-frame[data-full] .joy-default { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); }
+.game-frame[data-full] .joy-left { left: max(1rem, env(safe-area-inset-left)); }
+.game-frame[data-full] .joy-right { right: max(1rem, env(safe-area-inset-right)); }
+/* Küçük çerçevede (tam ekran dışı, telefon) joystickler oyunun yarısını kapatmasın */
+@container game (max-width: 560px) {
+  .game-frame:not([data-full]) .joy-default { transform: scale(0.66); }
+  .game-frame:not([data-full]) .joy-left { transform-origin: bottom left; }
+  .game-frame:not([data-full]) .joy-right { transform-origin: bottom right; }
+}
 @container game (max-width: 560px) {
   .game-screen { gap: 0.6rem; padding: 0.75rem 0.9rem; }
   .game-screen h2 { font-size: 1.35rem; line-height: 1.2; }

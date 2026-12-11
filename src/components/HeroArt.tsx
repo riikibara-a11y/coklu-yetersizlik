@@ -467,7 +467,7 @@ export function HeroArt() {
     <svg
       aria-hidden
       viewBox="0 0 400 300"
-      className="pointer-events-none mx-auto -mt-6 mb-8 block h-auto w-[min(88%,24rem)] md:absolute md:right-0 md:top-1/2 md:m-0 md:h-[94%] md:max-h-[400px] md:w-auto md:-translate-y-1/2 md:opacity-40 lg:right-[2%] lg:opacity-95"
+      className="pointer-events-none relative z-0 mx-auto mb-8 block h-36 w-auto max-w-[88%] sm:mb-10 sm:h-44 md:absolute md:max-w-none md:right-0 md:top-1/2 md:m-0 md:h-[94%] md:max-h-[400px] md:w-auto md:-translate-y-1/2 md:opacity-40 lg:right-[2%] lg:opacity-95"
     >
       {arts[key]}
     </svg>

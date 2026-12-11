@@ -374,11 +374,18 @@ export function GameFrame({
     <>
       <div
         ref={box}
+        data-full={full || undefined}
         onClickCapture={onClickCapture}
         className={`game-frame mx-auto w-full select-none overflow-hidden bg-navy-950 ${
           full ? "flex items-center justify-center" : "rounded-3xl shadow-md ring-1 ring-navy-800"
         } ${pseudo ? "fixed inset-0 z-[80] h-[100dvh]" : "relative"}`}
-        style={{ touchAction: "none", overscrollBehavior: "none" }}
+        style={{
+          touchAction: "none",
+          overscrollBehavior: "none",
+          // Tam ekran dışında da oyun alanı ekran yüksekliğini aşmasın (üstte 4rem başlık çubuğu var):
+          // yatay tutulan telefonda alt kenar, raket ve joystickler görünür kalır
+          maxWidth: full ? undefined : `calc((100dvh - 5rem) * (${aspect}))`,
+        }}
       >
         <div
           className="relative w-full"
@@ -392,7 +399,7 @@ export function GameFrame({
           </div>
         )}
         {full && portrait && landscapeGame && (
-          <p className="pointer-events-none absolute inset-x-0 top-3 z-30 mx-auto flex w-fit items-center gap-2 rounded-full bg-navy-950/80 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20">
+          <p className="pointer-events-none absolute inset-x-4 top-16 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-navy-950/80 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20">
             <RotateCw className="size-4" aria-hidden /> Daha geniş görüntü için telefonu yan çevir
           </p>
         )}
@@ -492,7 +499,9 @@ export function Joystick({
       ref={base}
       aria-label={label}
       data-no-swipe
-      className={`size-28 rounded-full bg-white/10 ring-2 ring-white/25 backdrop-blur-sm ${className ?? `absolute bottom-4 z-20 ${side === "left" ? "left-4" : "right-4"}`}`}
+      className={`size-28 rounded-full bg-white/10 ring-2 ring-white/25 backdrop-blur-sm ${
+        className ?? `joy-default ${side === "left" ? "joy-left left-4" : "joy-right right-4"} absolute bottom-4 z-20`
+      }`}
       style={{ touchAction: "none" }}
       onPointerDown={(e) => {
         pid.current = e.pointerId;
