@@ -519,7 +519,10 @@ export function MythHunter() {
       }
       s.stmts = s.stmts.filter((st) => !st.dead);
 
-      // Mermiler (yargı balonlarından geçer)
+      // Mermiler (yargı balonlarından geçer).
+      // Oyuncu vurulursa hurt() düşman mermilerini temizleyip diziyi değiştirir; döngü bitmeden
+      // çağrılırsa sonraki indeksler boş kalır ve oyun çöker. Bu yüzden hasar döngüden sonra verilir.
+      let playerHit = false;
       for (let i = s.bullets.length - 1; i >= 0; i--) {
         const b = s.bullets[i];
         b.x += b.vx * dt;
@@ -529,7 +532,7 @@ export function MythHunter() {
         if (!gone && b.enemy) {
           if (Math.hypot(b.x - s.px, b.y - s.py) < 18) {
             gone = true;
-            hurt();
+            playerHit = true;
           }
         } else if (!gone) {
           for (let j = s.enemies.length - 1; j >= 0; j--) {
@@ -547,6 +550,7 @@ export function MythHunter() {
         }
         if (gone) s.bullets.splice(i, 1);
       }
+      if (playerHit) hurt();
 
       for (let i = s.pows.length - 1; i >= 0; i--) {
         const p = s.pows[i];
