@@ -23,13 +23,13 @@ const QUESTIONS = Math.min(15, sorular.length);
 const GRAVITY = 27;
 /* Soru ekranındaki altınla alınan araçlar */
 const TOOLS = {
-  atla: { ad: "Soruyu atla", fiyat: 25, aciklama: "Bu soruyu geç, 450 m ileri sıçra" },
-  yari: { ad: "Yarı yarıya", fiyat: 10, aciklama: "İki yanlış şıkkı sil" },
   kalkan: { ad: "Kalkan", fiyat: 15, aciklama: "10 sn boyunca bir çarpışmayı engeller" },
+  hiz: { ad: "2× hız", fiyat: 20, aciklama: "30 sn iki kat hızlı koş; engeller seni durduramaz" },
+  atla: { ad: "Sonraki soruya ışınlan", fiyat: 25, aciklama: "Yolu atla, sıradaki soru hemen gelsin" },
 } as const;
-const SKIP_DIST = 450;
+const TURBO_SEC = 30;
 /** Sonraki soru kartına kalan süre (sn) */
-const nextQTimer = (base: number, spread: number) => base + Math.random() * spread;
+const nextQTimer = (base: number, spread: number) => base + rnd() * spread;
 const JUMP_V = 10.2;
 
 type Kind = "car" | "bus" | "barrier" | "boxes" | "bar" | "coin" | "card";
@@ -49,6 +49,24 @@ const KIND: Record<Kind, { len: number; type: "solid" | "low" | "high" | "coin" 
 };
 const CAR_COLORS = ["#e0566a", "#6d84e3", "#8b74d6", "#2b8a6c", "#f0a35e"];
 
+/* Oyun döngüsü ve olay işleyicileri için rastgele sayı. React derleyicisinin saflık denetimi, döngü
+   geri çağrısını render sanabiliyor; rastgelelik yalnızca kare ve tıklama anında kullanılıyor. */
+function rnd() {
+  return Math.random();
+}
+
+const baseSpeed = (dist: number) => 14 + Math.min(28, dist / 260);
+
+/** Sıradaki soru kartına kalan yol: kart yoldaysa onun uzaklığı, değilse kartın çıkacağı yerin tahmini */
+function distToNextQ(s: { objs: Obj[]; qTimer: number; dist: number; nextRow: number }) {
+  const card = s.objs.filter((o) => o.kind === "card" && !o.dead).sort((a, b) => a.z - b.z)[0];
+  if (card) return Math.max(0, card.z);
+  // Kart, soru sayacı bitince gelen ilk engel sırasıyla ZFAR + 4 ileride doğar
+  let d = 0;
+  for (let t = Math.max(0, s.qTimer); t > 0; t -= 0.05) d += baseSpeed(s.dist + d) * 0.05;
+  return d + Math.max(0, s.nextRow) + ZFAR + 4;
+}
+
 function proj(x: number, z: number) {
   const s = F / (F + Math.max(z, -F + 0.5));
   return { x: W / 2 + x * LANE * s, y: HORIZON + (GROUND - HORIZON) * s, s };
@@ -60,7 +78,7 @@ export function SchoolRun() {
   const touch = useIsTouch();
   const [phase, setPhase] = useState<Phase>("intro");
   const [best, submitBest] = useBest("okul-kosusu");
-  const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number; hidden: number[]; coins: number; shield?: boolean } | null>(null);
+  const [q, setQ] = useState<{ soru: Soru; secilen: number | null; no: number; coins: number; shield?: boolean; turbo?: boolean } | null>(null);
   const [result, setResult] = useState({ score: 0, answers: [] as Answer[], asked: 0, skipped: 0 });
 
   const g = useRef({
@@ -74,7 +92,7 @@ export function SchoolRun() {
     dist: 0,
     bonus: 0,
     coins: 0,
-    speedBoost: 0,
+    turbo: 0,
     nextRow: 10,
     qTimer: 18,
     spawnedQ: 0,
@@ -91,8 +109,8 @@ export function SchoolRun() {
   });
 
   const score = () => Math.floor(g.current.dist * 6 + g.current.bonus);
-  // Koşu zamanla kendiliğinden hızlanır (14 → 42); cevaplar hızı değiştirmez
-  const speed = () => 14 + Math.min(28, g.current.dist / 260) + g.current.speedBoost;
+  // Koşu zamanla kendiliğinden hızlanır (14 → 42); "2× hız" aracı bunu ikiye katlar
+  const speed = () => baseSpeed(g.current.dist) * (g.current.turbo > 0 ? 2 : 1);
 
   const reset = () => {
     Object.assign(g.current, {
@@ -106,7 +124,7 @@ export function SchoolRun() {
       dist: 0,
       bonus: 0,
       coins: 0,
-      speedBoost: 0,
+      turbo: 0,
       nextRow: 12,
       qTimer: nextQTimer(15, 5),
       spawnedQ: 0,
@@ -171,34 +189,38 @@ export function SchoolRun() {
   const buy = (tool: keyof typeof TOOLS) => {
     const s = g.current;
     if (!q || s.coins < TOOLS[tool].fiyat) return;
-    if (tool === "yari") {
-      if (q.secilen !== null || q.hidden.length) return;
-      const wrong = q.soru.siklar.map((_, i) => i).filter((i) => i !== q.soru.dogru);
-      s.coins -= TOOLS.yari.fiyat;
-      sfx.power();
-      setQ({ ...q, coins: s.coins, hidden: wrong.sort(() => Math.random() - 0.5).slice(0, 2) });
-    } else if (tool === "kalkan") {
+    if (tool === "kalkan") {
       if (q.shield) return;
       s.coins -= TOOLS.kalkan.fiyat;
       s.shield = Math.max(s.shield, 10);
       sfx.power();
       setQ({ ...q, coins: s.coins, shield: true });
+    } else if (tool === "hiz") {
+      if (q.turbo) return;
+      s.coins -= TOOLS.hiz.fiyat;
+      s.turbo = TURBO_SEC;
+      sfx.power();
+      setQ({ ...q, coins: s.coins, turbo: true });
     } else {
-      if (q.secilen !== null) return;
+      // Soru cevaplandıktan sonra: sıradaki sorunun bulunduğu yere ışınlan. Aradaki yol kat edilmiş
+      // sayılır (puan da artar) ve sıradaki soru beklemeden gelir.
+      if (q.secilen === null || s.askedQ >= QUESTIONS) return;
+      const cardOnRoad = s.objs.some((o) => o.kind === "card" && !o.dead);
       s.coins -= TOOLS.atla.fiyat;
       s.skipped += 1;
-      // Mesafe kat edilir: yoldaki engeller de o kadar geride kalır
-      s.dist += SKIP_DIST;
-      s.objs = s.objs.filter((o) => o.kind === "card" && !o.dead && o.z > SKIP_DIST);
-      s.nextRow = 6;
+      s.dist += distToNextQ(s);
+      s.objs = [];
+      s.nextRow = 12;
       sfx.levelUp();
-      if (s.askedQ < QUESTIONS) {
-        // Sıradaki soru hemen gelir (sonraki kartın yerine sayılır)
-        s.askedQ += 1;
-        s.spawnedQ += 1;
-        s.qTimer = nextQTimer(25, 10);
-        setQ({ soru: sorular[(s.askedQ - 1) % sorular.length], secilen: null, no: s.askedQ, hidden: [], coins: s.coins, shield: q.shield });
-      } else resume();
+      if (score() >= TARGET) {
+        // Hedefe ulaşıldı: koşuya dönünce oyun kazanılır
+        resume();
+        return;
+      }
+      s.askedQ += 1;
+      if (!cardOnRoad) s.spawnedQ += 1;
+      s.qTimer = nextQTimer(25, 10);
+      setQ({ soru: sorular[(s.askedQ - 1) % sorular.length], secilen: null, no: s.askedQ, coins: s.coins });
     }
   };
 
@@ -221,11 +243,11 @@ export function SchoolRun() {
   const spawnRow = () => {
     const s = g.current;
     const d = Math.min(1, s.dist / 4500);
-    const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
-    const roll = Math.random();
+    const lanes = [-1, 0, 1].sort(() => rnd() - 0.5);
+    const roll = rnd();
     const count = roll < 0.22 * d ? 3 : roll < 0.62 - 0.25 * d ? 1 : 2;
     const pick = (): Kind => {
-      const r = Math.random();
+      const r = rnd();
       if (r < 0.12 + 0.1 * d) return "bus";
       if (r < 0.42) return "car";
       if (r < 0.62) return "barrier";
@@ -236,26 +258,26 @@ export function SchoolRun() {
     for (let i = 0; i < count; i++) {
       let kind = pick();
       // Üç şerit doluysa en az biri kolay aşılabilir olmalı
-      if (count === 3 && i === 2 && row.every((o) => KIND[o.kind].type === "solid")) kind = Math.random() < 0.5 ? "barrier" : "bar";
-      row.push({ kind, lane: lanes[i], z: ZFAR, len: KIND[kind].len, y: 0, color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)] });
+      if (count === 3 && i === 2 && row.every((o) => KIND[o.kind].type === "solid")) kind = rnd() < 0.5 ? "barrier" : "bar";
+      row.push({ kind, lane: lanes[i], z: ZFAR, len: KIND[kind].len, y: 0, color: CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)] });
     }
     s.objs.push(...row);
     // Otobüsün üstüne altın dizisi (üstünde koşmayı ödüllendirir)
     for (const o of row)
-      if (o.kind === "bus" && Math.random() < 0.6) for (let i = 0; i < 4; i++) s.objs.push({ kind: "coin", lane: o.lane, z: o.z + 1.2 + i * 1.4, len: KIND.coin.len, y: o.y + KIND.bus.h, color: "" });
+      if (o.kind === "bus" && rnd() < 0.6) for (let i = 0; i < 4; i++) s.objs.push({ kind: "coin", lane: o.lane, z: o.z + 1.2 + i * 1.4, len: KIND.coin.len, y: o.y + KIND.bus.h, color: "" });
     const freeLanes = [-1, 0, 1].filter((l) => !row.some((o) => o.lane === l));
-    if (freeLanes.length && Math.random() < 0.65) {
-      const l = freeLanes[Math.floor(Math.random() * freeLanes.length)];
+    if (freeLanes.length && rnd() < 0.65) {
+      const l = freeLanes[Math.floor(rnd() * freeLanes.length)];
       for (let i = 0; i < 5; i++) s.objs.push({ kind: "coin", lane: l, z: ZFAR + 1 + i * 1.5, len: KIND.coin.len, y: 0, color: "" });
     }
     // Soru kartı: 30–60 sn'de bir, engellerin arasında
     if (s.qTimer <= 0 && s.spawnedQ < QUESTIONS) {
       const options = [-1, 0, 1].filter((l) => !row.some((o) => o.lane === l && KIND[o.kind].type === "solid"));
-      const l = options[Math.floor(Math.random() * options.length)] ?? 0;
+      const l = options[Math.floor(rnd() * options.length)] ?? 0;
       s.objs.push({ kind: "card", lane: l, z: ZFAR + 4, len: KIND.card.len, y: 0, color: "" });
       s.spawnedQ += 1;
       // Sorular arası 25–35 sn: 15 sorunun hepsi hedef puana ulaşmadan gelir
-      s.qTimer = 25 + Math.random() * 10;
+      s.qTimer = 25 + rnd() * 10;
     }
   };
 
@@ -295,6 +317,7 @@ export function SchoolRun() {
       s.dist += v * dt;
       s.qTimer -= dt;
       s.shield = Math.max(0, s.shield - dt);
+      s.turbo = Math.max(0, s.turbo - dt);
       s.invuln = Math.max(0, s.invuln - dt);
       s.slide = Math.max(0, s.slide - dt);
       s.laneX += (s.lane - s.laneX) * Math.min(1, dt * 14);
@@ -322,7 +345,7 @@ export function SchoolRun() {
       s.nextRow -= v * dt;
       if (s.nextRow <= 0) {
         spawnRow();
-        s.nextRow = Math.max(10, 18 - s.dist / 400) + Math.random() * 3;
+        s.nextRow = Math.max(10, 18 - s.dist / 400) + rnd() * 3;
       }
 
       for (const o of s.objs) {
@@ -347,7 +370,7 @@ export function SchoolRun() {
           s.askedQ += 1;
           sfx.power();
           const soru = sorular[(s.askedQ - 1) % sorular.length];
-          setQ({ soru, secilen: null, no: s.askedQ, hidden: [], coins: s.coins });
+          setQ({ soru, secilen: null, no: s.askedQ, coins: s.coins });
           setPhase("question");
           s.halt = true;
           break;
@@ -359,6 +382,14 @@ export function SchoolRun() {
         // Kayan direk: kiriş ile üstündeki levha zıplama yüksekliğinden (≈1,9) uzun; yalnızca kayarak geçilir
         else if (k.type === "high") hit = s.slide <= 0;
         if (!hit) continue;
+        // 2× hızdayken engeller dağılır, kalkan harcanmaz
+        if (s.turbo > 0) {
+          o.dead = true;
+          const p = proj(o.lane, Math.max(0, o.z));
+          burst(s.particles, p.x, p.y - 50, C.butter, 18, 240);
+          s.shake = 0.12;
+          continue;
+        }
         if (s.shield > 0) {
           shieldBreak(o);
           continue;
@@ -460,7 +491,6 @@ export function SchoolRun() {
             <h2 className="max-w-2xl text-lg font-semibold sm:text-2xl">{q.soru.soru}</h2>
             <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
               {q.soru.siklar.map((sk, i) => {
-                if (q.hidden.includes(i)) return <div key={i} className="rounded-2xl px-4 py-2.5 ring-1 ring-white/10 ring-dashed" aria-hidden />;
                 const chosen = q.secilen === i;
                 const isRight = i === q.soru.dogru;
                 const done = q.secilen !== null;
@@ -485,8 +515,10 @@ export function SchoolRun() {
               <span className="mr-1 text-sm font-semibold text-butter">★ {q.coins}</span>
               {(Object.keys(TOOLS) as (keyof typeof TOOLS)[]).map((k) => {
                 const tool = TOOLS[k];
-                const used = k === "yari" ? q.hidden.length > 0 : k === "kalkan" ? !!q.shield : false;
-                const closed = (k !== "kalkan" && q.secilen !== null) || used || q.coins < tool.fiyat;
+                const used = k === "kalkan" ? !!q.shield : k === "hiz" ? !!q.turbo : false;
+                const noNext = k === "atla" && q.no >= QUESTIONS;
+                const waiting = k === "atla" && q.secilen === null;
+                const closed = used || noNext || waiting || q.coins < tool.fiyat;
                 return (
                   <button
                     key={k}
@@ -497,7 +529,9 @@ export function SchoolRun() {
                     className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/20 transition enabled:hover:bg-white/20 disabled:opacity-40 sm:text-sm"
                   >
                     {tool.ad} <span className="text-butter">★{tool.fiyat}</span>
-                    <span className="block text-[11px] font-normal text-blue-100/70">{used ? "Alındı" : tool.aciklama}</span>
+                    <span className="block text-[11px] font-normal text-blue-100/70">
+                      {used ? "Alındı" : noNext ? "Son soru bu" : waiting ? "Önce soruyu cevapla" : tool.aciklama}
+                    </span>
                   </button>
                 );
               })}
@@ -522,7 +556,7 @@ export function SchoolRun() {
               Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.score).toLocaleString("tr-TR")}</b>
             </p>
             <p className="text-blue-100/80">
-              Sorular: {correct} doğru · {result.answers.length - correct} yanlış{result.skipped > 0 ? ` · ${result.skipped} atlandı` : ""} · toplam {QUESTIONS}
+              Sorular: {correct} doğru · {result.answers.length - correct} yanlış{result.skipped > 0 ? ` · ${result.skipped} kez ışınlandın` : ""} · toplam {QUESTIONS}
             </p>
             {result.answers.length > 0 && (
               <ul className="grid max-w-2xl gap-1.5 text-left text-sm sm:grid-cols-2">
@@ -561,6 +595,7 @@ type S = {
   dist: number;
   coins: number;
   shield: number;
+  turbo: number;
   invuln: number;
   askedQ: number;
   particles: Particle[];
@@ -632,7 +667,7 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.save();
   if (s.shake > 0) {
     s.shake -= dt;
-    c.translate((Math.random() - 0.5) * 24 * s.shake, (Math.random() - 0.5) * 24 * s.shake);
+    c.translate((rnd() - 0.5) * 24 * s.shake, (rnd() - 0.5) * 24 * s.shake);
   }
 
   // Gökyüzü: 50.000 puanda gün batımına, 100.000 puanda geceye yumuşakça geçer
@@ -842,10 +877,11 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.font = FONT(15);
   c.textAlign = "center";
   c.fillText(`? ${s.askedQ}/${QUESTIONS}   ★ ${s.coins}`, W / 2, 30);
-  if (s.shield > 0) {
-    c.fillStyle = C.mint;
+  const status = [s.turbo > 0 ? `2× hız ${Math.ceil(s.turbo)} sn` : "", s.shield > 0 ? `Kalkan ${Math.ceil(s.shield)} sn` : ""].filter(Boolean).join("   ·   ");
+  if (status) {
+    c.fillStyle = s.turbo > 0 ? C.butter : C.mint;
     c.font = FONT(14);
-    c.fillText(`Kalkan ${Math.ceil(s.shield)} sn`, W / 2, 60);
+    c.fillText(status, W / 2, 60);
   }
   if (s.flash > 0) {
     s.flash -= dt;
