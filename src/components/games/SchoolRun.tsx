@@ -67,27 +67,29 @@ function rnd() {
   return Math.random();
 }
 
-/** Puan → yoğunluk eşdeğeri. Eski eğride 20.000'deki yoğunluk artık 20–50.000'e, 30.000'deki
- *  50–100.000'e, 40.000'deki 100–125.000'e, 50.000'deki 125–150.000'e yayılır. */
-const DENSITY_STEPS: [score: number, eq: number][] = [
-  [0, 0],
-  [20_000, 12_000],
-  [50_000, 20_000],
-  [100_000, 30_000],
-  [125_000, 40_000],
-  [150_000, 50_000],
+/** Zorluk ölçeği: puana göre saniyede gelen ortalama engel sayısı (aradaki puanlarda doğrusal geçiş) */
+const RATE_STEPS: [score: number, perSec: number][] = [
+  [0, 1.2],
+  [10_000, 1.5],
+  [20_000, 1.8],
+  [40_000, 2.5],
+  [60_000, 2.9],
+  [100_000, 3.3],
+  [150_000, 3.8],
 ];
-/** Engel yoğunluğu 0→≈0.46: 20.000 puanda 0.17 · 50.000'de 0.24 · 100.000'de 0.32 · 150.000'de 0.46 */
-const density = (dist: number) => {
+const obstacleRate = (dist: number) => {
   const sc = Math.min(dist * 6, TARGET);
-  const i = Math.max(1, DENSITY_STEPS.findIndex(([p]) => p >= sc));
-  const [p0, e0] = DENSITY_STEPS[i - 1];
-  const [p1, e1] = DENSITY_STEPS[i];
-  const eq = e0 + ((e1 - e0) * (sc - p0)) / (p1 - p0);
-  return (eq / TARGET) ** 0.7;
+  const i = Math.max(1, RATE_STEPS.findIndex(([p]) => p >= sc));
+  const [p0, r0] = RATE_STEPS[i - 1];
+  const [p1, r1] = RATE_STEPS[i];
+  return r0 + ((r1 - r0) * (sc - p0)) / (p1 - p0);
 };
-/** İki engel sırası arasında oyuncuya kalan tepki süresi (sn): 1.4 sn'den ≈1.15 sn'ye iner */
-const rowGapSec = (dist: number) => 1.4 - 0.55 * density(dist);
+/** Sıra dizilimi (3 şeritli duvar, otobüs payı) için 0→1 yoğunluk */
+const density = (dist: number) => Math.min(1, dist / (TARGET / 6)) ** 0.7;
+/** Bir sıradaki ortalama engel: 3'lü %15d, tekli %(65−40d), kalanı 2'li */
+const rowMean = (d: number) => 2 + 0.15 * d - (0.65 - 0.4 * d);
+/** Hedef engel/sn tutsun diye iki sıra arasındaki süre (sn); en az 0,45 sn */
+const rowGapSec = (dist: number) => Math.max(0.45, rowMean(density(dist)) / obstacleRate(dist));
 
 /** Her koşuda soruların sırası karışır (Fisher–Yates): kaybedip yeniden başlayan farklı sorular görür */
 function shuffledOrder() {
@@ -406,7 +408,8 @@ export function SchoolRun() {
       if (s.nextRow <= 0) {
         spawnRow();
         // Aralık hıza göre ölçeklenir: koşu hızlandıkça sıralar seyrekleşir, tepki süresi korunur
-        s.nextRow = v * rowGapSec(s.dist) + rnd() * 3;
+        // Ortalama aralık hedefi tutar: ±1,5 birimlik rastgelelik ortalamayı değiştirmez
+        s.nextRow = Math.max(8, v * rowGapSec(s.dist) - 1.5) + rnd() * 3;
       }
 
       for (const o of s.objs) {
