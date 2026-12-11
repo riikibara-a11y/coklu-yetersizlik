@@ -18,6 +18,7 @@
  *     "Embed" menüsündeki adres: "https://www.scribd.com/embeds/123456789/content").
  *     Boş bırakılırsa "Sitede oku" düğmesi görünmez.
  *   - "summary": kartta görünen kısa özet.
+ *   - "turkce": Türkçe baskı bilgisi (yayınevi, yıl, çevirmen); Türkçesi yoksa "".
  *   - "kunye": kitaba tıklayınca açılan panelin üstündeki bilgiler (etiket, değer).
  *   - "ozet": panelin altındaki uzun özet; her satır bir paragraf.
  */
@@ -81,6 +82,8 @@ export type Book = {
   summary: string;
   kapak: string;
   oku: string;
+  /** Türkçe baskı varsa "Yayınevi, yıl · çeviri"; yoksa boş bırak */
+  turkce: string;
   /** Panelin üstündeki künye satırları: [etiket, değer] */
   kunye: [string, string][];
   /** Panelin altındaki uzun özet (paragraflar) */
@@ -96,21 +99,25 @@ export const books: Book[] = [
       "Harvard Hukuk Fakültesi’nden mezun olan ilk görme-işitme yetersizliği olan kişinin anısı. Erişilebilirliğin bir lütuf değil, birlikte tasarlanacak bir hak olduğunu gösteriyor.",
     kapak: "haben.jpg",
     oku: "",
+    turkce: "Yakamoz Kitap, 2022 · Çeviri: Şafak Tahmaz",
     kunye: [
       ["Özgün ad", "Haben: The Deafblind Woman Who Conquered Harvard Law"],
       ["Yazar", "Haben Girma"],
       ["Yayınevi", "Twelve (Hachette Book Group)"],
       ["Yayın tarihi", "6 Ağustos 2019"],
       ["Sayfa", "288"],
-      ["Dil", "İngilizce"],
+      ["Özgün dil", "İngilizce"],
+      ["Türkçe baskı", "Var: Yakamoz Kitap (İstanbul, 2022), çeviren Şafak Tahmaz"],
       ["Tür", "Anı / otobiyografi"],
       ["Konu", "Görme-işitme yetersizliği (sağır-körlük)"],
       ["ISBN", "978-1-5387-2872-7"],
     ],
     ozet: [
-      "Haben Girma, Eritreli bir anne ile Etiyopyalı bir babanın kızı olarak Kaliforniya’da büyür; hem görme hem işitme yetersizliği vardır. Kitap, onun çocukluğundan başlayarak dünyayı dokunma, artık görme ve işitme ile birlikte yaratıcı çözümlerle nasıl keşfettiğini anlatır. Ailesinin göç hikâyesi ile kendi bağımsızlık arayışı yan yana ilerler.",
-      "Gençlik yıllarında Mali’de bir okul inşaatında gönüllü çalışmaktan Alaska’da buzula tırmanmaya, salsa öğrenmekten rehber köpeği Maxine ile yeni bir kampüste yolunu bulmaya kadar uzanan bölümler, engellerin çoğunun kişinin kendisinden değil çevrenin tasarımından kaynaklandığını gösterir. Haben, konuşmaları bir klavye ile kendisine aktarılan yazıyı Braille ekranında okuyarak sürdürür; okuru da bu iletişimin içine çeker.",
-      "Harvard Hukuk Fakültesi’ne giden yol, kitabın doruk noktasıdır: Haben, 2013’te bu okuldan mezun olan ilk görme-işitme yetersizliği olan kişi olur ve engelli hakları avukatı olarak çalışmaya başlar. Anı, bireysel bir başarı öyküsünün ötesinde, erişilebilirliğin herkes için daha iyi bir dünya kurduğunu savunur. Çoklu yetersizliği olan bireylerle çalışanlar için iletişim ve uyarlamaya dair somut örneklerle doludur.",
+      "Haben Girma 1988’de Kaliforniya’nın Oakland kentinde doğar. Annesi Eritre’deki bağımsızlık savaşından kaçarak Sudan’a sığınmış, oradan Amerika’ya göç etmiş; babası ise Etiyopyalıdır. Haben hem görme hem işitme yetersizliğiyle büyür. Kitabın ilk bölümleri, ailesinin savaş ve göçle örülü geçmişini Haben’in kendi çocukluğuyla iç içe anlatır: bir yanda yeni bir ülkede tutunmaya çalışan ebeveynler, öte yanda dünyayı dokunarak, artık görme ve işitmesini kullanarak ve sürekli yeni yollar deneyerek tanıyan bir çocuk.",
+      "Okul yılları, kitabın en öğretici kısımlarından biridir. Haben Braille öğrenir, genel eğitim sınıflarında okur ve kendisine yapılacak uyarlamaları istemeyi, gerektiğinde bunlar için ısrar etmeyi erken yaşta keşfeder. Yazar, “yapamaz” diye düşünülen her etkinliğin aslında doğru düzenlemeyle mümkün olduğunu küçük sahnelerle gösterir. Ailesi onu korumak ile özgür bırakmak arasında gidip gelirken Haben, bağımsızlığın risk almayı da içerdiğini öğrenir.",
+      "Gençlik yıllarında Mali’de bir okulun inşasına gönüllü olarak katılması, ufkunu genişleten bir dönüm noktasıdır. Ardından Lewis & Clark Üniversitesi’nde öğrenciyken yemekhane menülerinin kendisi için erişilebilir olmadığını fark eder ve okul yönetimiyle bu konuda mücadele eder. Küçük gibi görünen bu talep, ona erişilebilirliğin bir hak olduğunu ve kurumların değişebileceğini gösterir. Bu dönemde rehber köpeği Maxine ile birlikte eğitim alır; Maxine kitabın en sevimli karakterlerinden biridir.",
+      "Haben’in maceraları sınıfla sınırlı kalmaz: Alaska’da bir buzula tırmanır, salsa dansı öğrenir, yeni şehirlerde tek başına yolunu bulur. Kitap boyunca konuşmalar, Haben’in kullandığı iletişim yöntemine uygun biçimde aktarılır: karşısındaki kişi bir klavyeye yazar, Haben yazılanı Braille ekranından okur ve sesli yanıt verir. Bu anlatım, okura görme-işitme yetersizliği olan biriyle iletişimin nasıl kurulabileceğini doğrudan deneyimletir.",
+      "Harvard Hukuk Fakültesi’ne kabul edilmesiyle hikâye doruğa ulaşır. Haben, 2013’te bu okuldan mezun olan ilk görme-işitme yetersizliği olan kişi olur ve engelli hakları avukatı olarak çalışmaya başlar; dijital erişilebilirlik davalarında görev alır, Beyaz Saray’da onurlandırılır. Kitap, mizahi ve sıcak bir dille yazılmış olsa da güçlü bir mesaj taşır: engeli yaratan çoğu zaman kişinin bedeni değil, onu hesaba katmayan çevredir. Çoklu yetersizliği olan bireylerle çalışan öğretmenler ve aileler için iletişim, uyarlama ve öz savunuculuk üzerine somut örneklerle dolu bir kaynaktır.",
     ],
   },
   {
@@ -121,21 +128,25 @@ export const books: Book[] = [
       "Nadir görülen Wolf-Hirschhorn sendromuyla doğan kızı Fiona’yı büyüten bir annenin anısı. “Normal” ve “mükemmel” kavramlarını sorgulayan dürüst ve şiirsel bir anlatı.",
     kapak: "raising-a-rare-girl.jpg",
     oku: "",
+    turkce: "",
     kunye: [
       ["Özgün ad", "Raising a Rare Girl: A Memoir"],
       ["Yazar", "Heather Lanier"],
       ["Yayınevi", "Penguin Press"],
       ["Yayın tarihi", "7 Temmuz 2020"],
       ["Sayfa", "320"],
-      ["Dil", "İngilizce"],
+      ["Özgün dil", "İngilizce"],
+      ["Türkçe baskı", "Yok; yalnızca İngilizce okunabilir"],
       ["Tür", "Anı"],
       ["Konu", "Wolf-Hirschhorn sendromu (4. kromozomda nadir delesyon)"],
       ["ISBN", "978-0-525-55963-4"],
     ],
     ozet: [
-      "Şair ve deneme yazarı Heather Lanier, hamileliği boyunca “her şeyi doğru yapmaya” çalışır: doğru beslenir, doğru kitapları okur, kusursuz bir bebek bekler. Kızı Fiona doğduğunda çok küçüktür; aylar sonra, 4. kromozomdaki bir eksiklikten kaynaklanan ve çok nadir görülen Wolf-Hirschhorn sendromu tanısı konur. Doktorlar Fiona’nın yürüyemeyebileceğini, konuşamayabileceğini söyler.",
-      "Kitap, bu tanının ardından gelen tıbbi randevuları, terapileri, beslenme ve gelişim kaygılarını açık yüreklilikle anlatır. Ancak asıl yolculuk annenin içindedir: Lanier, çocuğunu “düzeltilmesi gereken bir sorun” olarak görmeye zorlayan bakışla yüzleşir. Fiona’nın kendi hızında öğrendiklerini, kahkahasını ve insanlarla kurduğu bağı izledikçe başarıyı ve gelişimi ölçen cetvellerin ne kadar dar olduğunu fark eder.",
-      "Raising a Rare Girl, bir ebeveynlik anısından çok, değer ve sevgi üzerine bir düşünme kitabıdır. Lanier, “iyi” ve “kötü” etiketlerinin bir insanı anlatmakta yetersiz kaldığını savunur ve okuru farklı bedenleri ve zihinleri merak ve kabulle karşılamaya davet eder. Ailelerin tanı sonrasında yaşadığı duygusal süreci anlamak isteyen öğretmen ve uzmanlar için güçlü bir kaynaktır.",
+      "Şair ve deneme yazarı Heather Lanier, hamileliği boyunca “her şeyi doğru yapmaya” çalışır: sağlıklı beslenir, ebeveynlik kitaplarını okur ve çocuğuna en iyi başlangıcı vermek ister. Kitabın açılışı, pek çok ebeveynin tanıdığı bir beklentiyi dürüstçe ortaya koyar: çocuğun sağlıklı, hızlı gelişen ve “başarılı” olması. Kızı Fiona doğduğunda ise beklenenden çok küçüktür ve büyümesi de yavaştır.",
+      "Uzun tetkiklerin ardından Fiona’ya, 4. kromozomun bir bölümünün eksik olmasından kaynaklanan Wolf-Hirschhorn sendromu tanısı konur. Bu çok nadir sendrom büyüme geriliği, gelişimsel gecikmeler, beslenme güçlükleri ve nöbetler gibi pek çok zorlukla ilişkilidir. Hekimlerin olasılıklar üzerine konuşması, çizilen kasvetli tablolar ve aileye sunulan istatistikler, Lanier için hem korkutucu hem de yabancılaştırıcıdır. Kitap, tanı anının bir ailenin hayatında yarattığı sarsıntıyı içtenlikle anlatır.",
+      "Sonraki bölümler hastane randevuları, terapiler, beslenme planları ve sürekli ölçülen gelişim basamaklarıyla doludur. Lanier, kızının her gün bir tabloya, bir yüzdelik dilime ya da “henüz yapamadığı” bir beceriye indirgenmesinden rahatsız olmaya başlar. Fiona’yı “düzeltilmesi gereken bir sorun” olarak gören bakış ile onu olduğu gibi tanımak isteyen annelik arasında sıkışır. Bu gerilim kitabın düşünsel omurgasını oluşturur.",
+      "Zamanla Fiona kendi kişiliğiyle öne çıkar: neşelidir, kahkahası bulaşıcıdır, insanlarla kendine özgü yollarla bağ kurar ve kendi hızında yeni şeyler öğrenir. Lanier, kızını izledikçe “normal” kavramının ne kadar dar, “başarı” ölçütlerinin ne kadar keyfi olduğunu fark eder. Kendi mükemmeliyetçiliğiyle, korkularıyla ve önyargılarıyla yüzleşir; annelik onun için bir tür ruhsal pratiğe dönüşür.",
+      "Kitap, Lanier’nin geniş kitlelere ulaşan konuşmasında da dile getirdiği fikre varır: “iyi” ve “kötü” gibi etiketler bir insanın hikâyesini anlatmakta hep eksik kalır. Raising a Rare Girl, okuru farklı bedenleri ve zihinleri acıma ya da korkuyla değil, merak ve kabulle karşılamaya davet eder. Tanı sonrasında ailelerin yaşadığı duygusal süreci anlamak isteyen öğretmenler, terapistler ve sağlık çalışanları için de güçlü ve düşündürücü bir kaynaktır.",
     ],
   },
   {
@@ -146,22 +157,26 @@ export const books: Book[] = [
       "Gazeteci Ian Brown’ın, konuşamayan ve ağır çoklu yetersizliği olan oğlu Walker’ın iç dünyasını anlama arayışı. 2010 Charles Taylor Ödülü sahibi.",
     kapak: "the-boy-in-the-moon.jpg",
     oku: "",
+    turkce: "",
     kunye: [
       ["Özgün ad", "The Boy in the Moon: A Father’s Search for His Disabled Son"],
       ["Yazar", "Ian Brown"],
       ["Yayınevi", "Random House Canada"],
       ["Yayın yılı", "2009"],
       ["Sayfa", "304"],
-      ["Dil", "İngilizce"],
+      ["Özgün dil", "İngilizce"],
+      ["Türkçe baskı", "Yok; yalnızca İngilizce okunabilir"],
       ["Tür", "Anı / edebi kurgu dışı"],
       ["Konu", "Kardiyo-fasiyo-kütanöz (CFC) sendromu"],
       ["Ödüller", "Charles Taylor Ödülü, B.C. National Award, Trillium Ödülü (2010)"],
       ["ISBN", "978-0-307-35710-6"],
     ],
     ozet: [
-      "Kanadalı gazeteci Ian Brown’ın oğlu Walker, dünyada çok az kişide görülen kardiyo-fasiyo-kütanöz (CFC) sendromuyla doğar. Walker konuşamaz, tüple beslenir, kendine zarar verme davranışları vardır ve sürekli bakıma ihtiyaç duyar. Kitap, Brown ve eşinin yıllarca süren uykusuz gecelerini, yorgunluğu ve buna karşın oğullarına duydukları derin sevgiyi dürüstçe anlatır.",
-      "Önce The Globe and Mail gazetesinde bir yazı dizisi olarak başlayan anlatı, bir babanın sorusu etrafında döner: Walker’ın zihninde neler oluyor ve onun gibi bir hayatın anlamı nedir? Brown bu soruların peşinde CFC sendromlu çocukları olan aileleri, genetik araştırmacıları ve hekimleri ziyaret eder; Fransa’da L’Arche topluluklarının kurucusu Jean Vanier ile görüşür.",
-      "Kitap aynı zamanda Walker’ın bir bakım evine yerleşmesi gibi zor bir kararın ve bu kararın ardındaki suçluluk ile rahatlamanın da hikâyesidir. Brown, toplumun “verimlilik” ölçüsünün dışında kalan hayatların değerini sorgularken, bakım veren ailelerin desteklenmesi gerektiğini güçlü biçimde savunur. 2010’da Charles Taylor Edebi Kurgu Dışı Ödülü başta olmak üzere birçok ödül almıştır.",
+      "Kanadalı gazeteci Ian Brown’ın oğlu Walker, 1996’da dünyada yalnızca birkaç yüz kişide tanımlanmış kardiyo-fasiyo-kütanöz (CFC) sendromuyla doğar. Walker konuşamaz, tüple beslenir, ağır zihinsel yetersizliği vardır ve kendine vurma gibi davranışlar gösterir. Brown, eşi gazeteci Johanna Schneller ve kızları Hayley ile birlikte yıllar boyunca Walker’ın yoğun bakım ihtiyacını karşılamaya çalışır.",
+      "Kitabın ilk bölümleri bu bakımın gündelik gerçekliğini hiçbir şeyi güzellemeden anlatır: geceleri nöbetleşe uyanmalar, ağlamaları dindirmeye çalışmak, beslenme tüpünü değiştirmek, bitmeyen hekim randevuları ve tükenmişlik. Brown, sevgiyle yorgunluğun, öfkeyle şefkatin aynı anda var olabildiğini cesurca kabul eder. Bu dürüstlük, bakım veren pek çok ailenin kendini kitapta bulmasını sağlar.",
+      "Anlatı önce The Globe and Mail gazetesinde yayımlanan bir yazı dizisi olarak doğar ve bir babanın sorusu etrafında genişler: Walker’ın zihninde neler oluyor, ne düşünüyor, ne hissediyor ve onun gibi bir hayatın anlamı nedir? Brown bu soruların peşinde CFC sendromlu çocukları ve yetişkinleri olan aileleri ziyaret eder, sendromun genetik kökenini araştıran bilim insanlarıyla ve hekimlerle görüşür.",
+      "Yolculuk onu Fransa’ya, zihinsel yetersizliği olan kişilerle yardımcılarının birlikte yaşadığı L’Arche topluluklarına ve kurucusu Jean Vanier’e götürür. Burada Brown, değeri verimlilik ve başarıyla ölçmeyen bir yaşam biçimiyle karşılaşır. Walker’ın konuşmadan da bir bağ kurabildiğini, insanların hayatına anlam katabildiğini görmeye başlar.",
+      "Kitap aynı zamanda ailenin vermek zorunda kaldığı en zor kararın, Walker’ın bir bakım evinde yaşamaya başlamasının ve bunun getirdiği suçluluk ile rahatlamanın da hikâyesidir. Brown, ağır yetersizliği olan bireylerin değerini sorgulayan bakışlara karşı çıkarken bakım veren ailelerin yalnız bırakılmaması gerektiğini güçlü biçimde savunur. Kitap 2010’da Charles Taylor Edebi Kurgu Dışı Ödülü, B.C. National Award ve Trillium Ödülü’nü kazanmıştır.",
     ],
   },
 ];

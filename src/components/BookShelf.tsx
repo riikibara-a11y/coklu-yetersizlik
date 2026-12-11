@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { BookOpen, ChevronRight, X } from "lucide-react";
+import { BookOpen, ChevronRight, Languages, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "@/data/media";
 
@@ -95,7 +95,7 @@ export function BookShelf({ books }: { books: Book[] }) {
   );
 }
 
-/** Sağdan kayan (telefonda alttan açılan) kitap paneli: üstte künye, altta uzun özet */
+/** Ekranın ortasında açılan kitap paneli: üstte künye, altta uzun özet */
 function BookPanel({ book, onClose, onRead }: { book: Book; onClose: () => void; onRead: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -120,68 +120,77 @@ function BookPanel({ book, onClose, onRead }: { book: Book; onClose: () => void;
         onClick={onClose}
         aria-hidden
       />
-      <motion.aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="kitap-panel-baslik"
-        className="fixed inset-x-0 bottom-0 z-[71] flex max-h-[88dvh] flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl ring-1 ring-line sm:inset-y-3 sm:left-auto sm:right-3 sm:max-h-none sm:w-[min(34rem,calc(100vw-1.5rem))] sm:rounded-3xl"
-        initial={{ opacity: 0, x: 0, y: 40 }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        exit={{ opacity: 0, y: 40 }}
-        transition={{ type: "spring", stiffness: 380, damping: 34 }}
-      >
-        <div className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-line sm:hidden" aria-hidden />
-        <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-3 sm:pt-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted">Kitap</p>
-          <button ref={closeRef} type="button" onClick={onClose} className="rounded-full p-2 hover:bg-tint" aria-label="Paneli kapat">
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
+      <div className="pointer-events-none fixed inset-0 z-[71] grid place-items-center p-3 sm:p-6">
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="kitap-panel-baslik"
+          className="pointer-events-auto flex max-h-[min(88dvh,52rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface shadow-2xl ring-1 ring-line"
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.96, y: 16 }}
+          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+        >
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Kitap</p>
+            <button ref={closeRef} type="button" onClick={onClose} className="rounded-full p-2 hover:bg-tint" aria-label="Paneli kapat">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
 
-        <div className="overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7">
-          {/* Üst: kapak ve künye */}
-          <div className="flex gap-5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda görseller doğrudan sunulur */}
-            <img
-              src={cover(book)}
-              alt={`${book.title} kitap kapağı`}
-              className="h-40 w-auto shrink-0 self-start rounded-md shadow-[0_14px_24px_-10px_rgba(0,0,0,0.45)] sm:h-48"
-            />
-            <div className="min-w-0">
-              <h2 id="kitap-panel-baslik" className="text-2xl font-semibold leading-tight text-heading">
-                {book.title}
-              </h2>
-              <p className="mt-1 text-sm text-muted">{book.author}</p>
-              {book.oku.trim() && (
-                <button
-                  type="button"
-                  onClick={onRead}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+          <div className="overflow-y-auto overscroll-contain px-5 pb-7 pt-5 sm:px-8">
+            {/* Üst: kapak, başlık, Türkçe baskı durumu ve künye */}
+            <div className="flex gap-5 sm:gap-7">
+              {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda görseller doğrudan sunulur */}
+              <img
+                src={cover(book)}
+                alt={`${book.title} kitap kapağı`}
+                className="h-40 w-auto shrink-0 self-start rounded-md shadow-[0_14px_24px_-10px_rgba(0,0,0,0.45)] sm:h-56"
+              />
+              <div className="min-w-0">
+                <h2 id="kitap-panel-baslik" className="text-2xl font-semibold leading-tight text-heading sm:text-3xl">
+                  {book.title}
+                </h2>
+                <p className="mt-1 text-muted">{book.author}</p>
+                <p
+                  className={`mt-3 inline-flex items-start gap-2 rounded-xl px-3 py-2 text-sm font-semibold ${
+                    book.turkce ? "bg-mint-soft text-heading" : "bg-tint text-muted"
+                  }`}
                 >
-                  <BookOpen className="size-4" aria-hidden /> Sitede oku
-                </button>
-              )}
+                  <Languages className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {book.turkce ? `Türkçesi var: ${book.turkce}` : "Türkçe çevirisi yok, yalnızca İngilizce"}
+                </p>
+                {book.oku.trim() && (
+                  <button
+                    type="button"
+                    onClick={onRead}
+                    className="mt-3 flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+                  >
+                    <BookOpen className="size-4" aria-hidden /> Sitede oku
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <dl className="mt-6 divide-y divide-line overflow-hidden rounded-2xl bg-tint text-sm">
+              {book.kunye.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[7rem_1fr] gap-3 px-4 py-2.5 sm:grid-cols-[9rem_1fr]">
+                  <dt className="font-semibold text-muted">{k}</dt>
+                  <dd className="text-heading">{v}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Alt: uzun özet */}
+            <h3 className="mt-8 text-xl font-semibold text-heading">Özet</h3>
+            <div className="mt-3 space-y-4 leading-relaxed">
+              {book.ozet.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
             </div>
           </div>
-
-          <dl className="mt-6 divide-y divide-line overflow-hidden rounded-2xl bg-tint text-sm">
-            {book.kunye.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-3 px-4 py-2.5">
-                <dt className="font-semibold text-muted">{k}</dt>
-                <dd className="text-heading">{v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {/* Alt: uzun özet */}
-          <h3 className="mt-7 text-lg font-semibold text-heading">Özet</h3>
-          <div className="mt-2 space-y-3 leading-relaxed">
-            {book.ozet.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-        </div>
-      </motion.aside>
+        </motion.div>
+      </div>
     </>
   );
 }
