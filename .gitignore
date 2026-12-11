@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local tooling
 /.claude/
+
+# Yönetici paneli şifresi (yalnızca yerelde)
+yonetici-sifresi.txt
