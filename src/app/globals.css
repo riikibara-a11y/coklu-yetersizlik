@@ -234,7 +234,10 @@ html[data-motion="reduce"] .train-move {
 
 /* ---------- Sayfa geçişi: boya sıçraması ---------- */
 .splat-blob {
+  position: absolute;
+  overflow: visible;
   transform: scale(0);
+  will-change: transform;
   animation: splat-grow 0.55s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 @keyframes splat-grow {
@@ -242,13 +245,25 @@ html[data-motion="reduce"] .train-move {
   to { transform: scale(var(--s)) rotate(var(--r1)); }
 }
 .splat-drop {
+  position: absolute;
+  border-radius: 9999px;
   transform: scale(0);
+  will-change: transform;
   animation: splat-drop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
 }
 @keyframes splat-drop {
   0% { transform: translate(0, 0) scale(0); }
   60% { transform: translate(calc(var(--dx) * 0.85), calc(var(--dy) * 0.85)) scale(1.25); }
   100% { transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+/* Yeni sayfa açılırken katmanlar dalga dalga yukarı kalkar */
+.wave-layer {
+  will-change: transform;
+  animation: wave-up 0.75s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes wave-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-110%); }
 }
 
 /* ---------- Alt bilgi animasyonu ---------- */

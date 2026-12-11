@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sfx } from "@/lib/sfx";
@@ -9,9 +8,13 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Boya katmanları: arkadan öne
 const COLORS = ["#f6b89c", "#c3b4ef", "#6d84e3", "#232a4d"];
-// Leke katmanları 70 ms arayla 550 ms büyür: son katman ~760 ms'de ekranı tam kaplar.
-// Geçiş, son katmanın animasyonu bitince yapılır; bu süre yalnızca animasyon olayı gelmezse (arka plan sekmesi) devreye girer.
-const COVER_FALLBACK_MS = 950;
+// Leke katmanları 70 ms arayla 550 ms büyür: son katman başladıktan ~760 ms sonra ekranı tam kaplar.
+// Geçiş, son katmanın animasyonu bitince yapılır. Yedek süreler yalnızca animasyon olayları gelmezse
+// (arka plan sekmesi) devreye girer; animasyonun gerçekten başladığı andan sayılır ki sayfa meşgulken
+// perde kapanmadan geçilmesin.
+const COVER_MS = 760;
+const COVER_HARD_MS = 2500;
+const REVEAL_MS = 1150;
 // Yeni sayfa bu sürede gelmezse perde kaldırılır (yavaş bağlantı)
 const STUCK_MS = 8000;
 
@@ -99,7 +102,13 @@ export function PageTransition() {
       if (url.origin !== location.origin) return;
       const norm = (p: string) => p.replace(/\/+$/, "") || "/";
       if (norm(url.pathname) === norm(location.pathname)) return; // aynı sayfa / çapa
-      if (reducedMotion() || phaseRef.current.kind !== "idle") return;
+      if (reducedMotion()) return;
+      // Perde kapanırken ikinci tıklamayı yut: gezinme zaten sürüyor
+      if (phaseRef.current.kind === "cover") {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
 
       e.preventDefault();
       e.stopPropagation();
@@ -111,7 +120,7 @@ export function PageTransition() {
       sfx.splash();
       pushed.current = null;
       setPhase({ kind: "cover", x: e.clientX, y: e.clientY, seed: Math.floor(Math.random() * 10000), to });
-      window.setTimeout(() => covered(to), COVER_FALLBACK_MS);
+      window.setTimeout(() => covered(to), COVER_HARD_MS);
       // Güvenlik: gezinme takılırsa perdeyi kaldır
       window.setTimeout(() => {
         if (phaseRef.current.kind === "cover") setPhase({ kind: "reveal", seed: 1 });
@@ -132,53 +141,75 @@ export function PageTransition() {
     }
   }, [pathname]);
 
-  return (
-    <AnimatePresence>
-      {phase.kind === "cover" && <Cover key="cover" x={phase.x} y={phase.y} seed={phase.seed} onCovered={() => covered(phase.to)} />}
-      {phase.kind === "reveal" && <Reveal key="reveal" onDone={finish} />}
-    </AnimatePresence>
-  );
+  if (phase.kind === "cover") return <Cover key={phase.seed} x={phase.x} y={phase.y} seed={phase.seed} onCovered={() => covered(phase.to)} />;
+  if (phase.kind === "reveal") return <Reveal key={phase.seed} onDone={finish} />;
+  return null;
 }
+
+/*
+ * Tüm hareket yalnızca HTML öğelerinin transform özelliğiyle yapılır: tarayıcı bunu ayrı çizim katmanında
+ * (compositor) yürütür, sayfa JavaScript ile meşgulken bile kare atlamaz. SVG içindeki öğelerin
+ * transform animasyonu ana iş parçacığında çalıştığı için geçiş eskiden yarım kalabiliyordu.
+ */
+// Lekenin çizildiği kare (merkez 0,0; en uzak damla ~165)
+const BLOB_BOX = 340;
+// Leke en fazla bu kadar büyütülür; kalan büyüklük SVG'nin piksel boyutundan gelir (kenarlar bulanıklaşmasın)
+const MAX_SCALE = 3;
 
 function Cover({ x, y, seed, onCovered }: { x: number; y: number; seed: number; onCovered: () => void }) {
   const w = typeof window !== "undefined" ? window.innerWidth : 1440;
   const h = typeof window !== "undefined" ? window.innerHeight : 900;
   const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
-  const scale = (far / 78) * 1.15; // lekenin en içteki yarıçapı ~78
+  const need = (far / 78) * 1.15; // lekenin en içteki yarıçapı ~78
+  const size = Math.ceil(BLOB_BOX * Math.max(1, need / MAX_SCALE));
+  const scale = need / (size / BLOB_BOX);
   const drops = droplets(seed);
 
+  // Son katman başladığında, kalan süre kadar sonra geçişi garantile
+  const onLastStart = () => window.setTimeout(onCovered, COVER_MS - 3 * 70 + 120);
+
   return (
-    <div aria-hidden className="pointer-events-auto fixed inset-0 z-[90]">
-      <svg className="absolute inset-0 size-full" width={w} height={h}>
-        <g transform={`translate(${x} ${y})`}>
-          {drops.map((d, i) => (
-            <circle
-              key={`d${i}`}
-              className="splat-drop"
-              r={d.r}
-              fill={d.c}
-              style={{ "--dx": `${d.dx}px`, "--dy": `${d.dy}px` } as React.CSSProperties}
-            />
-          ))}
-          {COLORS.map((c, i) => (
-            <path
-              key={c}
-              className="splat-blob"
-              d={splatPath(seed + i * 131)}
-              fill={c}
-              onAnimationEnd={i === COLORS.length - 1 ? onCovered : undefined}
-              style={
-                {
-                  "--s": scale,
-                  "--r0": `${i * 25}deg`,
-                  "--r1": `${i * 25 + 40}deg`,
-                  animationDelay: `${i * 70}ms`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </g>
-      </svg>
+    <div aria-hidden className="pointer-events-auto fixed inset-0 z-[90] overflow-hidden">
+      {drops.map((d, i) => (
+        <span
+          key={`d${i}`}
+          className="splat-drop"
+          style={
+            {
+              left: x - d.r,
+              top: y - d.r,
+              width: d.r * 2,
+              height: d.r * 2,
+              background: d.c,
+              "--dx": `${d.dx}px`,
+              "--dy": `${d.dy}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+      {COLORS.map((c, i) => (
+        <svg
+          key={c}
+          className="splat-blob"
+          width={size}
+          height={size}
+          viewBox={`${-BLOB_BOX / 2} ${-BLOB_BOX / 2} ${BLOB_BOX} ${BLOB_BOX}`}
+          onAnimationStart={i === COLORS.length - 1 ? onLastStart : undefined}
+          onAnimationEnd={i === COLORS.length - 1 ? onCovered : undefined}
+          style={
+            {
+              left: x - size / 2,
+              top: y - size / 2,
+              "--s": scale,
+              "--r0": `${i * 25}deg`,
+              "--r1": `${i * 25 + 40}deg`,
+              animationDelay: `${i * 70}ms`,
+            } as React.CSSProperties
+          }
+        >
+          <path d={splatPath(seed + i * 131)} fill={c} />
+        </svg>
+      ))}
     </div>
   );
 }
@@ -186,27 +217,25 @@ function Cover({ x, y, seed, onCovered }: { x: number; y: number; seed: number; 
 function Reveal({ onDone }: { onDone: () => void }) {
   // Öndeki koyu katman önce kalkar; arkadakiler dalga dalga onu izler.
   const layers = [...COLORS].reverse();
-  // Zamanlayıcıyla bitir: sekme arka plandayken animasyon olayları gelmeyebilir.
+  // Asıl bitiş son katmanın animationend olayıdır; zamanlayıcı yalnızca olay gelmezse (arka plan sekmesi) kapatır.
   useEffect(() => {
-    const t = window.setTimeout(onDone, 1250);
+    const t = window.setTimeout(onDone, REVEAL_MS + 1200);
     return () => window.clearTimeout(t);
   }, [onDone]);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
       {layers.map((c, i) => (
-        <motion.div
+        <div
           key={c}
-          className="absolute inset-x-0 top-0"
-          style={{ height: "calc(100% + 120px)", zIndex: layers.length - i }}
-          initial={{ y: 0 }}
-          animate={{ y: "-110%" }}
-          transition={{ duration: 0.75, delay: 0.05 + i * 0.09, ease: [0.76, 0, 0.24, 1] }}
+          className="wave-layer absolute inset-x-0 top-0"
+          onAnimationEnd={i === layers.length - 1 ? onDone : undefined}
+          style={{ height: "calc(100% + 120px)", zIndex: layers.length - i, animationDelay: `${50 + i * 90}ms` }}
         >
           <div className="h-[calc(100%-120px)]" style={{ background: c }} />
           <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="block h-[120px] w-full">
             <path d={WAVE} fill={c} />
           </svg>
-        </motion.div>
+        </div>
       ))}
     </div>
   );
