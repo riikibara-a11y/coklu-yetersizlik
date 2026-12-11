@@ -14,7 +14,7 @@ export function SettingsButton({ className = "" }: { className?: string }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`group inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/20 ${className}`}
+        className={`group inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/[0.08] px-3 py-2 text-sm font-semibold text-white outline-none transition-colors hover:bg-white/[0.14] focus-visible:ring-2 focus-visible:ring-white/70 ${className}`}
       >
         <Settings className="size-5 transition-transform duration-500 group-hover:rotate-90" aria-hidden />
         <span className="hidden sm:inline">Ayarlar</span>

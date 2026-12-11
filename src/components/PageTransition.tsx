@@ -9,9 +9,13 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 // Boya katmanları: arkadan öne
 const COLORS = ["#f6b89c", "#c3b4ef", "#6d84e3", "#232a4d"];
-const COVER_MS = 720;
+// Leke katmanları 70 ms arayla 550 ms büyür: son katman ~760 ms'de ekranı tam kaplar.
+// Geçiş, son katmanın animasyonu bitince yapılır; bu süre yalnızca animasyon olayı gelmezse (arka plan sekmesi) devreye girer.
+const COVER_FALLBACK_MS = 950;
+// Yeni sayfa bu sürede gelmezse perde kaldırılır (yavaş bağlantı)
+const STUCK_MS = 8000;
 
-type Phase = { kind: "idle" } | { kind: "cover"; x: number; y: number; seed: number } | { kind: "reveal"; seed: number };
+type Phase = { kind: "idle" } | { kind: "cover"; x: number; y: number; seed: number; to: string } | { kind: "reveal"; seed: number };
 
 /** Düzensiz kenarlı, damlalı bir boya lekesi yolu üretir (merkez 0,0, yarıçap ~100). */
 function splatPath(seed: number, spikes = 18) {
@@ -74,6 +78,17 @@ export function PageTransition() {
   const lastPath = useRef(pathname);
   const finish = useCallback(() => setPhase({ kind: "idle" }), []);
 
+  // Perde tamamen kapandığında yeni sayfaya geç (bir kez)
+  const pushed = useRef<string | null>(null);
+  const covered = useCallback(
+    (to: string) => {
+      if (pushed.current === to) return;
+      pushed.current = to;
+      router.push(to);
+    },
+    [router],
+  );
+
   // Site içi bağlantı tıklamalarını yakala
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -90,17 +105,21 @@ export function PageTransition() {
       e.stopPropagation();
       let path = url.pathname;
       if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length) || "/";
+      const to = path + url.search + url.hash;
+      // Sayfayı leke büyürken indir: perde kalkınca hazır olsun
+      router.prefetch(path);
       sfx.splash();
-      setPhase({ kind: "cover", x: e.clientX, y: e.clientY, seed: Math.floor(Math.random() * 10000) });
-      window.setTimeout(() => router.push(path + url.search + url.hash), COVER_MS);
+      pushed.current = null;
+      setPhase({ kind: "cover", x: e.clientX, y: e.clientY, seed: Math.floor(Math.random() * 10000), to });
+      window.setTimeout(() => covered(to), COVER_FALLBACK_MS);
       // Güvenlik: gezinme takılırsa perdeyi kaldır
       window.setTimeout(() => {
         if (phaseRef.current.kind === "cover") setPhase({ kind: "reveal", seed: 1 });
-      }, 4000);
+      }, STUCK_MS);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [router]);
+  }, [router, covered]);
 
   // Yeni sayfa geldiğinde dalgayla aç
   useEffect(() => {
@@ -115,13 +134,13 @@ export function PageTransition() {
 
   return (
     <AnimatePresence>
-      {phase.kind === "cover" && <Cover key="cover" x={phase.x} y={phase.y} seed={phase.seed} />}
+      {phase.kind === "cover" && <Cover key="cover" x={phase.x} y={phase.y} seed={phase.seed} onCovered={() => covered(phase.to)} />}
       {phase.kind === "reveal" && <Reveal key="reveal" onDone={finish} />}
     </AnimatePresence>
   );
 }
 
-function Cover({ x, y, seed }: { x: number; y: number; seed: number }) {
+function Cover({ x, y, seed, onCovered }: { x: number; y: number; seed: number; onCovered: () => void }) {
   const w = typeof window !== "undefined" ? window.innerWidth : 1440;
   const h = typeof window !== "undefined" ? window.innerHeight : 900;
   const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
@@ -147,6 +166,7 @@ function Cover({ x, y, seed }: { x: number; y: number; seed: number }) {
               className="splat-blob"
               d={splatPath(seed + i * 131)}
               fill={c}
+              onAnimationEnd={i === COLORS.length - 1 ? onCovered : undefined}
               style={
                 {
                   "--s": scale,

@@ -41,7 +41,8 @@ export function Header() {
         </Link>
 
         <nav aria-label="Ana menü" className="hidden xl:block">
-          <ul className="flex items-center gap-1">
+          {/* Düğmeler tek bir sakin rayda; etkin olanın altında kayan hap ve küçük vurgu çizgisi */}
+          <ul className="flex items-center gap-0.5 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.08]">
             {navItems.map((item) => {
               const active = isActive(item.href);
               return (
@@ -49,16 +50,19 @@ export function Header() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative block rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                      active ? "text-white" : "text-blue-100/80 hover:text-white"
+                    className={`relative isolate block rounded-lg px-3 py-1.5 text-sm font-semibold tracking-[-0.005em] transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                      active ? "text-white" : "text-blue-100/75 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 -z-10 rounded-lg bg-white/12 ring-1 ring-white/15"
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      />
+                        aria-hidden
+                        className="absolute inset-0 -z-10 rounded-lg bg-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(6,17,31,0.35)] ring-1 ring-inset ring-white/15"
+                        transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
+                      >
+                        <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-peach" />
+                      </motion.span>
                     )}
                     {item.label}
                   </Link>
@@ -72,7 +76,7 @@ export function Header() {
           <SettingsButton />
           <button
             type="button"
-            className="rounded-lg p-2 text-white transition-colors hover:bg-white/10 xl:hidden"
+            className="rounded-lg p-2 text-white outline-none ring-1 ring-inset ring-white/[0.08] transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/70 xl:hidden"
             aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
             aria-expanded={open}
             aria-controls="mobil-menu"
