@@ -31,7 +31,7 @@ export function MediaPlayer({ title, sources }: { title: string; sources: MediaS
 
   return (
     <div>
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-navy-950 shadow-xl ring-1 ring-navy-800">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-navy-950 shadow-md ring-1 ring-navy-800">
         {!media ? (
           <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-blue-100/70">Bu kaynak henüz eklenmedi.</div>
         ) : playing ? (
@@ -59,10 +59,10 @@ export function MediaPlayer({ title, sources }: { title: string; sources: MediaS
               />
             )}
             <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent" />
-            <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-white shadow-2xl ring-8 ring-white/20 transition group-hover:scale-110">
+            <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-white shadow-md ring-8 ring-white/20 transition group-hover:scale-110">
               <Play className="ml-1 size-9 fill-current" aria-hidden />
             </span>
-            <span className="absolute bottom-4 left-5 font-display text-lg font-extrabold text-white">{title}</span>
+            <span className="absolute bottom-4 left-5 font-display text-lg font-semibold text-white">{title}</span>
           </button>
         )}
       </div>
@@ -80,9 +80,9 @@ export function MediaPlayer({ title, sources }: { title: string; sources: MediaS
                 setActive(i);
                 setPlaying(true);
               }}
-              className={`rounded-xl px-3 py-3.5 text-sm font-extrabold transition sm:text-base ${
+              className={`rounded-xl px-3 py-3.5 text-sm font-semibold transition sm:text-base ${
                 on
-                  ? "bg-blue-600 text-white shadow-lg"
+                  ? "bg-blue-600 text-white shadow-sm"
                   : empty
                     ? "cursor-not-allowed border border-dashed border-line text-muted opacity-60"
                     : "border border-line bg-surface text-heading hover:border-blue-400 hover:bg-tint"

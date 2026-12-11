@@ -44,11 +44,11 @@ export default function TurkiyePage() {
             <ol className="relative mt-10 space-y-6 before:absolute before:bottom-2 before:left-[3.25rem] before:top-2 before:w-0.5 before:bg-blue-100">
               {timeline.map((e, i) => (
                 <Reveal as="li" key={e.y} delay={i * 0.06} className="relative grid grid-cols-[6.5rem_1fr] items-start gap-4">
-                  <span className="relative z-10 mx-auto grid h-10 w-20 place-items-center rounded-full bg-navy-900 font-display font-extrabold text-white">
+                  <span className="relative z-10 mx-auto grid h-10 w-20 place-items-center rounded-full bg-navy-900 font-display font-semibold text-white">
                     {e.y}
                   </span>
                   <div className="card p-5">
-                    <p className="text-lg font-extrabold text-heading">{e.t}</p>
+                    <p className="text-lg font-semibold text-heading">{e.t}</p>
                     <p className="mt-1 leading-relaxed">
                       {e.d}
                     </p>
@@ -90,7 +90,7 @@ export default function TurkiyePage() {
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {research.map((r, i) => (
                 <Reveal as="li" key={r.t} delay={(i % 3) * 0.06} className="card p-5">
-                  <p className="font-extrabold text-heading">{r.t}</p>
+                  <p className="font-semibold text-heading">{r.t}</p>
                 </Reveal>
               ))}
             </ul>
@@ -107,7 +107,7 @@ export default function TurkiyePage() {
                 { t: "Mevzuatta çoklu yetersizlik tanımının ve hizmetlerin açıkça düzenlenmesi", c: ["oehy2018", "kizir2018"] },
               ].map((x, i) => (
                 <Reveal as="li" key={x.t} delay={i * 0.05} className="flex items-start gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-bold text-white">{i + 1}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-semibold text-white">{i + 1}</span>
                   <span className="leading-relaxed">
                     <strong className="text-heading">{x.t}</strong>
                   </span>

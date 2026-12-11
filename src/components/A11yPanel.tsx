@@ -14,7 +14,7 @@ export function SettingsButton({ className = "" }: { className?: string }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`group inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/20 ${className}`}
+        className={`group inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/20 ${className}`}
       >
         <Settings className="size-5 transition-transform duration-500 group-hover:rotate-90" aria-hidden />
         <span className="hidden sm:inline">Ayarlar</span>
@@ -65,7 +65,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="flex h-full w-full max-w-sm flex-col gap-5 overflow-y-auto bg-surface p-6 text-ink shadow-2xl"
+        className="flex h-full w-full max-w-sm flex-col gap-5 overflow-y-auto bg-surface p-6 text-ink shadow-md"
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
@@ -73,7 +73,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 id="settings-title" className="text-xl font-bold text-heading">
+          <h2 id="settings-title" className="text-xl font-semibold text-heading">
             Ayarlar
           </h2>
           <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-tint" aria-label="Paneli kapat">

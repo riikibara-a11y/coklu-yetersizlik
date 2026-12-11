@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gercekler, mitler, type Ifade } from "@/data/oyunlar/mitler";
 import { sfx } from "@/lib/sfx";
+import { ScorePanel } from "./Leaderboard";
 import { BigButton, burst, C, FONT, GameFrame, Joystick, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, type Particle } from "./engine";
 
 const W = 960;
@@ -39,13 +40,22 @@ const WAVE_DEF: { count: number; types: ET[]; yeni?: string }[] = [
 const WAVES = WAVE_DEF.length;
 const STMT_PER_WAVE = 2;
 
-type PK = "rapid" | "triple" | "shield" | "speed" | "bomb";
+/* Zorluk: kolayda daha az yaratık gelir ama puanlar da düşük olur; skor tablosunda zor oynayan öne geçer. */
+type Diff = "kolay" | "orta" | "zor";
+const DIFF: Record<Diff, { ad: string; count: number; max: number; speed: number; puan: number; kalp: number; aciklama: string }> = {
+  kolay: { ad: "Kolay", count: 0.6, max: 0.7, speed: 0.85, puan: 0.5, kalp: 0.03, aciklama: "Daha az ve daha yavaş yaratık · puanlar ×0,5" },
+  orta: { ad: "Orta", count: 1, max: 1, speed: 1, puan: 1, kalp: 0.03, aciklama: "Dengeli · puanlar ×1" },
+  zor: { ad: "Zor", count: 1.25, max: 1.2, speed: 1.1, puan: 1.5, kalp: 0.05, aciklama: "Daha kalabalık ve hızlı · puanlar ×1,5" },
+};
+
+type PK = "rapid" | "triple" | "shield" | "speed" | "bomb" | "life";
 const PSTYLE: Record<PK, { icon: string; color: string; name: string }> = {
   rapid: { icon: "»", color: C.butter, name: "Hızlı atış" },
   triple: { icon: "⋔", color: C.lavender, name: "Üçlü atış" },
   shield: { icon: "◈", color: C.mint, name: "Kalkan" },
   speed: { icon: "➤", color: C.blueSoft, name: "Hız" },
   bomb: { icon: "✸", color: C.coral, name: "Bomba" },
+  life: { icon: "♥", color: "#ff8fa0", name: "+1 can" },
 };
 
 type Enemy = { t: ET; x: number; y: number; vx: number; vy: number; hp: number; hit: number; cd: number; wob: number; state: number; dx: number; dy: number };
@@ -70,6 +80,7 @@ export function MythHunter() {
   const { ref, ctx } = useCanvas(W, H);
   const touch = useIsTouch();
   const [phase, setPhase] = useState<Phase>("intro");
+  const [diff, setDiff] = useState<Diff>("orta");
   const [best, submitBest] = useBest("mit-avcisi");
   const [end, setEnd] = useState({ score: 0, wave: 0, decisions: [] as Decision[] });
   const [bubbles, setBubbles] = useState<{ id: number; text: string }[]>([]);
@@ -106,7 +117,10 @@ export function MythHunter() {
     halt: true,
     banner: 0,
     nextId: 1,
+    diff: "orta" as Diff,
   });
+  // Puanlar zorluk çarpanıyla eklenir
+  const addScore = (n: number) => (g.current.score += Math.round(n * DIFF[g.current.diff].puan));
 
   const syncBubbles = () => setBubbles(g.current.stmts.filter((s) => !s.dead).map((s) => ({ id: s.id, text: s.ifade.metin })));
 
@@ -133,6 +147,7 @@ export function MythHunter() {
       decisions: [],
       halt: false,
       banner: 2.6,
+      diff,
       // 10 mit + 10 gerçek, karışık; her dalgaya 2 tane
       pool: shuffle([...mitler.map((i) => ({ ifade: i, myth: true })), ...gercekler.map((i) => ({ ifade: i, myth: false }))]),
     });
@@ -155,7 +170,7 @@ export function MythHunter() {
   const finish = (win: boolean) => {
     const s = g.current;
     s.halt = true;
-    if (win) s.score += s.lives * 1000;
+    if (win) addScore(s.lives * 1000);
     submitBest(s.score);
     s.stmts = [];
     setBubbles([]);
@@ -226,8 +241,8 @@ export function MythHunter() {
     if (!item) return;
     const horizontal = Math.random() < 0.6;
     const dir = Math.random() < 0.5 ? 1 : -1;
-    // Sonraki dalgalarda yargılar biraz daha yavaş geçer (karar süresi uzar, kalabalık artar)
-    const sp = 58 - Math.min(s.wave, 9) * 1.5;
+    // Yargılar ekranı yaklaşık 12 saniyede geçer; sonraki dalgalarda biraz yavaşlar (karar süresi uzar)
+    const sp = 92 - Math.min(s.wave, 9) * 2;
     const st: Stmt = horizontal
       ? { id: s.nextId++, ...item, x: dir > 0 ? -140 : W + 140, y: 150 + Math.random() * (H - 300), vx: dir * sp, vy: (Math.random() - 0.5) * 16, w: 240, h: 70, life: 0 }
       : { id: s.nextId++, ...item, x: 200 + Math.random() * (W - 400), y: dir > 0 ? -60 : H + 60, vx: (Math.random() - 0.5) * 24, vy: dir * sp * 0.8, w: 240, h: 70, life: 0 };
@@ -243,18 +258,18 @@ export function MythHunter() {
     const fx = Math.max(130, Math.min(W - 130, st.x));
     const fy = Math.max(70, Math.min(H - 70, st.y));
     if (taken && !st.myth) {
-      s.score += 500;
+      addScore(500);
       sfx.correct();
       burst(s.particles, st.x, st.y, C.mint, 34, 300);
       float(fx, fy, "Gerçek! +500", C.mint, true);
     } else if (taken && st.myth) {
-      s.score = Math.max(0, s.score - 300);
+      s.score = Math.max(0, s.score - Math.round(300 * DIFF[s.diff].puan));
       sfx.wrong();
       s.shake = 0.3;
       burst(s.particles, st.x, st.y, C.red, 24, 200);
       float(fx, fy, "Bu bir mitti! −300", C.coral, true);
     } else if (!taken && st.myth) {
-      s.score += 100;
+      addScore(100);
       float(fx, fy, "Miti geçirdin +100", C.mint);
     } else {
       float(fx, fy, "Bir gerçeği kaçırdın", C.peach);
@@ -295,7 +310,7 @@ export function MythHunter() {
     const s = g.current;
     const st = ESTAT[e.t];
     s.enemies.splice(i, 1);
-    s.score += st.pts;
+    addScore(st.pts);
     if (e.t !== "mini") s.killed += 1;
     burst(s.particles, e.x, e.y, st.color, e.t === "tank" || e.t === "bomber" ? 22 : 10);
     sfx.hit();
@@ -306,7 +321,10 @@ export function MythHunter() {
         const a = (k / 8) * Math.PI * 2;
         s.bullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 2.6, enemy: true });
       }
-    if (Math.random() < (e.t === "tank" || e.t === "bomber" ? 0.3 : 0.07)) {
+    // Yaratıklar arada bir kalp düşürür (zor modda daha sık)
+    if (e.t !== "mini" && s.lives < 5 && Math.random() < DIFF[s.diff].kalp + (e.t === "tank" || e.t === "bomber" ? 0.07 : 0)) {
+      s.pows.push({ k: "life", x: e.x, y: e.y, life: 10 });
+    } else if (Math.random() < (e.t === "tank" || e.t === "bomber" ? 0.3 : 0.07)) {
       const ks: PK[] = ["rapid", "triple", "shield", "speed", "bomb"];
       s.pows.push({ k: ks[Math.floor(Math.random() * ks.length)], x: e.x, y: e.y, life: 9 });
     }
@@ -321,6 +339,10 @@ export function MythHunter() {
       for (let i = s.enemies.length - 1; i >= 0; i--) killEnemy(s.enemies[i], i);
       s.bullets = s.bullets.filter((b) => !b.enemy);
       sfx.boom();
+      return;
+    }
+    if (p.k === "life") {
+      s.lives = Math.min(5, s.lives + 1);
       return;
     }
     s.fx[p.k] = p.k === "shield" ? 12 : 9;
@@ -382,14 +404,18 @@ export function MythHunter() {
       // Düşman üretimi (6. dalgadan sonra eş zamanlı düşman sayısı sabit)
       const def = WAVE_DEF[s.wave];
       s.spawnCd -= dt;
-      if (s.spawnCd <= 0 && s.spawned < def.count && s.enemies.length < 6 + Math.min(s.wave, 5) * 2) {
+      const dd = DIFF[s.diff];
+      const count = Math.round(def.count * dd.count);
+      if (s.spawnCd <= 0 && s.spawned < count && s.enemies.length < Math.round((6 + Math.min(s.wave, 5) * 2) * dd.max)) {
         spawnEnemy();
         s.spawnCd = Math.max(0.5, 1.25 - Math.min(s.wave, 5) * 0.15) * (0.6 + Math.random() * 0.8);
       }
 
-      // Her dalgada 2 yargı: dalganın ~%25'inde ve ~%65'inde
-      const due = s.spawned >= def.count * (s.stmtSpawned === 0 ? 0.25 : 0.65);
+      // Her dalgada 2 yargı: biri dalga başlar başlamaz, diğeri dalganın ~%35'inde
+      const due = s.stmtSpawned === 0 ? s.banner <= 1.2 : s.spawned >= count * 0.35;
       if (s.stmtSpawned < STMT_PER_WAVE && due && s.stmts.length === 0) spawnStmt();
+      // Yaratıklar bitince kalan yargı hızlanır; oyuncu boşuna beklemez
+      const rush = s.spawned >= count && s.enemies.length === 0 ? 3 : 1;
 
       // Düşmanlar
       for (const e of s.enemies) {
@@ -401,7 +427,7 @@ export function MythHunter() {
         const d = Math.hypot(dx, dy) || 1;
         let tx = dx / d;
         let ty = dy / d;
-        let speed = st.sp;
+        let speed = st.sp * DIFF[s.diff].speed;
         let acc = e.t === "dart" ? 5 : 3;
         if (e.t === "spitter") {
           if (d < 230) {
@@ -477,8 +503,8 @@ export function MythHunter() {
       for (const st of s.stmts) {
         if (st.dead) continue;
         st.life += dt;
-        st.x += st.vx * dt;
-        st.y += st.vy * dt;
+        st.x += st.vx * dt * rush;
+        st.y += st.vy * dt * rush;
         const el = bubbleEls.current.get(st.id);
         if (el) {
           st.w = el.offsetWidth * scale;
@@ -489,7 +515,7 @@ export function MythHunter() {
           continue;
         }
         const out = st.x < -st.w / 2 - 20 || st.x > W + st.w / 2 + 20 || st.y < -st.h / 2 - 20 || st.y > H + st.h / 2 + 20;
-        if (out && st.life > 3) resolveStmt(st, false);
+        if (out && st.life > 2) resolveStmt(st, false);
       }
       s.stmts = s.stmts.filter((st) => !st.dead);
 
@@ -532,9 +558,9 @@ export function MythHunter() {
       }
 
       // Dalga bitti mi? (düşmanlar bitti ve 2 yargı da karara bağlandı)
-      if (!s.halt && s.spawned >= def.count && s.enemies.length === 0 && s.stmtSpawned >= STMT_PER_WAVE && s.stmts.length === 0) {
+      if (!s.halt && s.spawned >= count && s.enemies.length === 0 && s.stmtSpawned >= STMT_PER_WAVE && s.stmts.length === 0) {
         s.halt = true;
-        s.score += 250 * (s.wave + 1);
+        addScore(250 * (s.wave + 1));
         sfx.levelUp();
         if (s.wave === WAVES - 1) finish(true);
         else {
@@ -572,7 +598,7 @@ export function MythHunter() {
                 if (el) bubbleEls.current.set(b.id, el);
                 else bubbleEls.current.delete(b.id);
               }}
-              className="absolute w-max max-w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-lavender bg-[#f6f3ff] px-2.5 py-1.5 text-center text-[11px] font-bold leading-tight text-navy-900 shadow-[0_0_24px_rgba(195,180,239,0.85)] sm:max-w-[30%] sm:px-3 sm:py-2 sm:text-sm"
+              className="absolute w-max max-w-[42%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-lavender bg-[#f6f3ff] px-2.5 py-1.5 text-center text-[11px] font-semibold leading-tight text-navy-900 shadow-[0_0_24px_rgba(195,180,239,0.85)] sm:max-w-[30%] sm:px-3 sm:py-2 sm:text-sm"
               style={{ left: "-50%", top: "-50%" }}
             >
               {b.text}
@@ -587,8 +613,8 @@ export function MythHunter() {
         )}
         {phase === "intro" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">10 dalga · 3 can · 20 yargı</p>
-            <h2 className="text-3xl font-bold sm:text-4xl">Mit Avcısı</h2>
+            <p className="text-sm font-semibold text-blue-300">10 dalga · 3 can · 20 yargı</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">Mit Avcısı</h2>
             <p className="max-w-lg text-blue-100/90">Okul bahçesine dört kapıdan yaratıklar giriyor. Hepsini vur!</p>
             <div className="grid max-w-xl gap-2 text-left text-sm sm:grid-cols-2">
               <p className="rounded-xl bg-white/10 px-3 py-2">
@@ -605,30 +631,48 @@ export function MythHunter() {
             <p className="text-sm text-blue-100/70">
               {touch ? "Sol çubuk: hareket · Sağ çubuk: nişan al ve ateş et" : "WASD: hareket · Fare: nişan · Tıkla/basılı tut: ateş · Ok tuşlarıyla da ateş edebilirsin"}
             </p>
+            <div className="w-full max-w-xl">
+              <p className="mb-2 text-sm text-blue-100/80">Zorluk seç</p>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Zorluk">
+                {(Object.keys(DIFF) as Diff[]).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    role="radio"
+                    aria-checked={diff === d}
+                    onClick={() => setDiff(d)}
+                    className={`rounded-xl px-3 py-2 text-left ring-1 transition-colors ${diff === d ? "bg-white text-navy-900 ring-white" : "bg-white/5 text-white ring-white/20 hover:bg-white/10"}`}
+                  >
+                    <span className="block font-semibold">{DIFF[d].ad}</span>
+                    <span className={`block text-xs ${diff === d ? "text-navy-700" : "text-blue-100/70"}`}>{DIFF[d].aciklama}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <BigButton onClick={start}>Avı başlat</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best.toLocaleString("tr-TR")}</p>}
           </Screen>
         )}
         {phase === "paused" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Duraklatıldı</h2>
+            <h2 className="text-3xl font-semibold">Duraklatıldı</h2>
             <BigButton onClick={() => setPhase("play")}>Devam et</BigButton>
           </Screen>
         )}
         {phase === "wave" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-mint">Dalga {end.wave + 1} temizlendi</p>
-            <h2 className="text-3xl font-bold">
+            <p className="text-sm font-semibold text-mint">Dalga {end.wave + 1} temizlendi</p>
+            <h2 className="text-3xl font-semibold">
               Sıradaki: Dalga {end.wave + 2} / {WAVES}
             </h2>
-            {nextDef.yeni && <p className="rounded-xl bg-white/10 px-4 py-2 font-bold text-butter">{nextDef.yeni}</p>}
+            {nextDef.yeni && <p className="rounded-xl bg-white/10 px-4 py-2 font-semibold text-butter">{nextDef.yeni}</p>}
             <p className="text-blue-100/80">Puan: {end.score.toLocaleString("tr-TR")}</p>
             <BigButton onClick={nextWave}>Devam</BigButton>
           </Screen>
         )}
         {(phase === "over" || phase === "win") && (
           <Screen>
-            <h2 className="text-3xl font-bold">{phase === "win" ? "Bütün dalgalar temizlendi!" : `Dalga ${end.wave + 1}'de yenildin`}</h2>
+            <h2 className="text-3xl font-semibold">{phase === "win" ? "Bütün dalgalar temizlendi!" : `Dalga ${end.wave + 1}'de yenildin`}</h2>
             <p className="text-lg">
               Puan: <b>{end.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, end.score).toLocaleString("tr-TR")}</b>
             </p>
@@ -647,14 +691,20 @@ export function MythHunter() {
                 </ul>
               </>
             )}
-            <BigButton onClick={start}>Tekrar oyna</BigButton>
+            <ScorePanel game="mit-avcisi" score={end.score} note={DIFF[diff].ad} />
+            <div className="flex flex-wrap justify-center gap-3">
+              <BigButton onClick={start}>Tekrar oyna</BigButton>
+              <BigButton tone="ghost" onClick={() => setPhase("intro")}>
+                Zorluğu değiştir
+              </BigButton>
+            </div>
           </Screen>
         )}
       </GameFrame>
       <div className="flex flex-wrap gap-2 text-sm">
         {(Object.keys(PSTYLE) as PK[]).map((k) => (
           <span key={k} className="chip bg-tint text-heading">
-            <span className="grid size-5 place-items-center rounded-full text-xs font-bold text-navy-900" style={{ background: PSTYLE[k].color }}>
+            <span className="grid size-5 place-items-center rounded-full text-xs font-semibold text-navy-900" style={{ background: PSTYLE[k].color }}>
               {PSTYLE[k].icon}
             </span>
             {PSTYLE[k].name}
@@ -686,6 +736,7 @@ type S = {
   shake: number;
   t: number;
   banner: number;
+  diff: Diff;
 };
 
 function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
@@ -945,7 +996,7 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, touch: boolean) {
   rr(c, W / 2 - 90, WALL + 38, 180, 6, 3);
   c.fillStyle = "rgba(255,255,255,0.2)";
   c.fill();
-  rr(c, W / 2 - 90, WALL + 38, Math.max(6, 180 * Math.min(1, s.killed / def.count)), 6, 3);
+  rr(c, W / 2 - 90, WALL + 38, Math.max(6, 180 * Math.min(1, s.killed / Math.round(def.count * DIFF[s.diff].count))), 6, 3);
   c.fillStyle = C.mint;
   c.fill();
   let ix = WALL + 14;

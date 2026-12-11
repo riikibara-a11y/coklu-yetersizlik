@@ -4,6 +4,7 @@
 import { useRef, useState } from "react";
 import { sorular, type Soru } from "@/data/oyunlar/kosu-sorulari";
 import { sfx } from "@/lib/sfx";
+import { ScorePanel } from "./Leaderboard";
 import { BigButton, burst, C, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, useSwipe, type Particle } from "./engine";
 
 /* ---------------- Sabitler ---------------- */
@@ -15,7 +16,9 @@ const F = 7;
 const LANE = 175;
 const UNIT = 100;
 const ZFAR = 70;
-const TARGET = 100_000;
+const TARGET = 150_000;
+/* Yakın kırpma düzlemi: araçlar kameranın yanından geçip ekranın altından tamamen çıkana kadar çizilir */
+const ZNEAR = -4.5;
 const QUESTIONS = Math.min(15, sorular.length);
 const GRAVITY = 27;
 const JUMP_V = 10.2;
@@ -78,8 +81,8 @@ export function SchoolRun() {
   });
 
   const score = () => Math.floor(g.current.dist * 6 + g.current.bonus);
-  // Yanlış cevaplar oyunu kalıcı olarak hızlandırır
-  const speed = () => 14 + Math.min(21, g.current.dist / 240) + g.current.speedBoost;
+  // Koşu zamanla kendiliğinden hızlanır (14 → 42); cevaplar hızı değiştirmez
+  const speed = () => 14 + Math.min(28, g.current.dist / 260) + g.current.speedBoost;
 
   const reset = () => {
     Object.assign(g.current, {
@@ -95,7 +98,7 @@ export function SchoolRun() {
       coins: 0,
       speedBoost: 0,
       nextRow: 12,
-      qTimer: 20 + Math.random() * 10,
+      qTimer: 15 + Math.random() * 5,
       spawnedQ: 0,
       askedQ: 0,
       shield: 0,
@@ -142,7 +145,6 @@ export function SchoolRun() {
       s.shield = 6;
     } else {
       sfx.wrong();
-      s.speedBoost += 1.6;
     }
     setQ({ ...q, secilen: i });
   };
@@ -206,7 +208,8 @@ export function SchoolRun() {
       const l = options[Math.floor(Math.random() * options.length)] ?? 0;
       s.objs.push({ kind: "card", lane: l, z: ZFAR + 4, len: KIND.card.len, y: 0, color: "" });
       s.spawnedQ += 1;
-      s.qTimer = 30 + Math.random() * 30;
+      // Sorular arası 25–35 sn: 15 sorunun hepsi hedef puana ulaşmadan gelir
+      s.qTimer = 25 + Math.random() * 10;
     }
   };
 
@@ -316,7 +319,7 @@ export function SchoolRun() {
         crash();
         break;
       }
-      s.objs = s.objs.filter((o) => o.z + o.len > -3 && !(o.dead && o.kind !== "card" && o.z < -1));
+      s.objs = s.objs.filter((o) => o.z + o.len > ZNEAR - 0.1 && !(o.dead && o.kind !== "card" && o.z < -1));
 
       if (!s.halt && score() >= TARGET) {
         s.halt = true;
@@ -343,8 +346,8 @@ export function SchoolRun() {
         <canvas ref={ref} className="absolute inset-0 size-full touch-none" />
         {phase === "intro" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">Hedef: 100.000 puan · 15 soru</p>
-            <h2 className="text-3xl font-bold sm:text-4xl">Okul Koşusu</h2>
+            <p className="text-sm font-semibold text-blue-300">Hedef: 150.000 puan · 15 soru · koşu gittikçe hızlanır</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">Okul Koşusu</h2>
             <p className="max-w-lg text-blue-100/90">
               Okul yolundaki engellerden kaç: arabaların ve servislerin üstüne zıpla, bariyer ve kutuların üstünden atla, şeritli direklerin altından kay.
               Yolda beliren <b>?</b> kartını topla: oyun durur ve bir soru gelir.
@@ -354,7 +357,7 @@ export function SchoolRun() {
                 Doğru cevap: <b>+1.500 puan ve kalkan</b>
               </p>
               <p className="rounded-xl bg-accent/30 px-3 py-2">
-                Yanlış cevap: puan yok ve <b>oyun kalıcı olarak hızlanır</b>
+                Yanlış cevap: <b>puan yok</b>, soru da tekrar gelmez
               </p>
             </div>
             <p className="text-sm text-blue-100/70">{touch ? "Kaydır ya da alttaki tuşları kullan" : "← → şerit · ↑ / boşluk zıpla · ↓ kay"}</p>
@@ -364,16 +367,16 @@ export function SchoolRun() {
         )}
         {phase === "paused" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Duraklatıldı</h2>
+            <h2 className="text-3xl font-semibold">Duraklatıldı</h2>
             <BigButton onClick={() => setPhase("play")}>Devam et</BigButton>
           </Screen>
         )}
         {phase === "question" && q && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-lavender">
+            <p className="text-sm font-semibold text-lavender">
               Soru {q.no} / {QUESTIONS}
             </p>
-            <h2 className="max-w-2xl text-lg font-bold sm:text-2xl">{q.soru.soru}</h2>
+            <h2 className="max-w-2xl text-lg font-semibold sm:text-2xl">{q.soru.soru}</h2>
             <div className="grid w-full max-w-2xl gap-2 sm:grid-cols-2">
               {q.soru.siklar.map((sk, i) => {
                 const chosen = q.secilen === i;
@@ -385,7 +388,7 @@ export function SchoolRun() {
                     type="button"
                     disabled={done}
                     onClick={() => answer(i)}
-                    className={`rounded-2xl px-4 py-2.5 text-left text-sm font-bold ring-1 transition sm:text-base ${
+                    className={`rounded-2xl px-4 py-2.5 text-left text-sm font-semibold ring-1 transition sm:text-base ${
                       done && isRight ? "bg-success text-white ring-success" : done && chosen ? "bg-accent text-white ring-accent" : "bg-white/10 ring-white/25 hover:bg-white/20"
                     }`}
                   >
@@ -399,7 +402,7 @@ export function SchoolRun() {
               <>
                 <p className="max-w-xl text-blue-100/90">
                   <b className={q.secilen === q.soru.dogru ? "text-mint" : "text-peach"}>
-                    {q.secilen === q.soru.dogru ? "Doğru! +1.500 ve kalkan." : "Yanlış. Koşu artık daha hızlı."}
+                    {q.secilen === q.soru.dogru ? "Doğru! +1.500 ve kalkan." : "Yanlış. Bu sorudan puan alamadın."}
                   </b>{" "}
                   {q.soru.aciklama}
                 </p>
@@ -410,7 +413,7 @@ export function SchoolRun() {
         )}
         {(phase === "over" || phase === "win") && (
           <Screen>
-            <h2 className="text-3xl font-bold">{phase === "win" ? "100.000! Okula vardın" : "Çarptın!"}</h2>
+            <h2 className="text-3xl font-semibold">{phase === "win" ? "150.000! Okula vardın" : "Çarptın!"}</h2>
             <p className="text-lg">
               Puan: <b>{result.score.toLocaleString("tr-TR")}</b> · Rekor: <b>{Math.max(best, result.score).toLocaleString("tr-TR")}</b>
             </p>
@@ -434,6 +437,7 @@ export function SchoolRun() {
                 })}
               </ul>
             )}
+            <ScorePanel game="okul-kosusu" score={result.score} />
             <BigButton onClick={reset}>Tekrar koş</BigButton>
           </Screen>
         )}
@@ -486,8 +490,8 @@ const shade = (hex: string, amt: number) => {
 
 /** Perspektifte bir kutu: yan yüz, üst yüz, arka (bize dönük) yüz. Köşe noktalarını döndürür. */
 function box3d(c: CanvasRenderingContext2D, cx: number, z0: number, z1: number, hw: number, y0: number, y1: number, color: string) {
-  const zN = Math.max(z0, -0.9);
-  const zF = Math.max(z1, -0.85);
+  const zN = Math.max(z0, ZNEAR);
+  const zF = Math.max(z1, ZNEAR + 0.05);
   const pt = (x: number, z: number, y: number) => {
     const p = proj(x, z);
     return { x: p.x, y: p.y - y * UNIT * p.s };
@@ -678,7 +682,7 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.fillText(sc.toLocaleString("tr-TR"), 28, 34);
   c.font = FONT(12, 400);
   c.fillStyle = "rgba(255,255,255,0.75)";
-  c.fillText("Hedef 100.000", 160, 34);
+  c.fillText("Hedef 150.000", 160, 34);
   rr(c, 28, 52, 222, 8, 4);
   c.fillStyle = "rgba(255,255,255,0.18)";
   c.fill();
@@ -850,7 +854,7 @@ function drawTree(c: CanvasRenderingContext2D, x: number, z: number, kind: numbe
 }
 
 function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
-  const z = Math.max(o.z, -0.9);
+  const z = Math.max(o.z, ZNEAR);
   const p = proj(o.lane, z);
   const s = p.s;
   const w = LANE * 0.78 * s;
@@ -901,8 +905,8 @@ function drawObj(c: CanvasRenderingContext2D, o: Obj, t: number) {
     if (Math.abs(o.lane) > 0.01) {
       const sx = o.lane > 0 ? -0.4 : 0.4;
       for (let i = 0; i < 6; i++) {
-        const za = Math.max(o.z + 0.6 + i * 0.95, -0.85);
-        const zb = Math.max(za + 0.65, -0.8);
+        const za = Math.max(o.z + 0.6 + i * 0.95, ZNEAR + 0.05);
+        const zb = Math.max(za + 0.65, ZNEAR + 0.1);
         if (zb <= za) continue;
         const q = (zz: number, yy: number) => {
           const pp = proj(o.lane + sx, zz);

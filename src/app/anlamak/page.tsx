@@ -111,15 +111,15 @@ export default function AnlamakPage() {
             </SectionTitle>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               <Reveal className="card p-6">
-                <p className="font-display text-5xl font-extrabold text-brand">%0,5–1</p>
+                <p className="font-display text-5xl font-semibold text-brand">%0,5–1</p>
                 <p className="mt-3 leading-relaxed">Okul çağındaki çocuklar içinde çoklu yetersizliği olanların tahmini oranı.</p>
               </Reveal>
               <Reveal delay={0.07} className="card p-6">
-                <p className="font-display text-5xl font-extrabold text-brand">≤ %2</p>
+                <p className="font-display text-5xl font-semibold text-brand">≤ %2</p>
                 <p className="mt-3 leading-relaxed">ABD’de IDEA kapsamında hizmet alan 3–21 yaş öğrenciler içindeki pay (2022–23).</p>
               </Reveal>
               <Reveal delay={0.14} className="card border-accent/40 p-6">
-                <p className="font-display text-5xl font-extrabold text-accent">Bilinmiyor</p>
+                <p className="font-display text-5xl font-semibold text-accent">Bilinmiyor</p>
                 <p className="mt-3 leading-relaxed">Türkiye’de çoklu yetersizliği olan bireylerin genel nüfus içindeki sayısı ve oranı.</p>
               </Reveal>
             </div>
@@ -160,10 +160,10 @@ export default function AnlamakPage() {
                 },
               ].map((p, i) => (
                 <Reveal as="li" key={p.t} delay={i * 0.08} className="relative">
-                  <span aria-hidden className="absolute -left-[2.6rem] top-1 grid size-8 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white ring-4 ring-white">
+                  <span aria-hidden className="absolute -left-[2.6rem] top-1 grid size-8 place-items-center rounded-full bg-navy-900 text-sm font-semibold text-white ring-4 ring-white">
                     {i + 1}
                   </span>
-                  <h3 className="text-xl font-extrabold text-heading">{p.t}</h3>
+                  <h3 className="text-xl font-semibold text-heading">{p.t}</h3>
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {p.items.map((x) => (
                       <li key={x} className="chip bg-tint text-heading">
@@ -214,7 +214,7 @@ export default function AnlamakPage() {
                 {["Epilepsi", "Solunum yolu enfeksiyonları", "Beslenme güçlükleri", "Gastroözofageal reflü", "Skolyoz", "Görme yetersizliği"].map(
                   (x, i) => (
                     <li key={x} className="card flex items-center gap-3 p-4">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft font-bold text-accent">{i + 1}</span>
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft font-semibold text-accent">{i + 1}</span>
                       <span className="min-w-0 break-words font-semibold [hyphens:auto]">{x}</span>
                     </li>
                   ),

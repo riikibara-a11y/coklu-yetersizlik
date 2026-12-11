@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { navItems } from "@/data/nav";
 import { SettingsButton } from "./A11yPanel";
 import { Logo } from "./Logo";
+import { SearchButton } from "./SiteSearch";
 
 export function Header() {
   const pathname = usePathname();
@@ -32,12 +33,12 @@ export function Header() {
 
   return (
     <header
-      className={`surface-dark sticky top-0 z-50 transition-shadow ${scrolled ? "shadow-[0_8px_30px_-12px_rgba(6,17,31,0.6)]" : ""}`}
+      className={`surface-dark sticky top-0 z-50 transition-shadow ${scrolled ? "shadow-[0_1px_0_rgba(255,255,255,0.06),0_4px_12px_-6px_rgba(6,17,31,0.5)]" : ""}`}
     >
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 font-display text-white" aria-label="Çoklu Yetersizlik – ana sayfa">
           <Logo className="size-9" />
-          <span className="text-[1.05rem] font-extrabold tracking-tight">Çoklu Yetersizlik</span>
+          <span className="text-[1.05rem] font-semibold tracking-tight">Çoklu Yetersizlik</span>
         </Link>
 
         <nav aria-label="Ana menü" className="hidden xl:block">
@@ -49,15 +50,15 @@ export function Header() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative block rounded-full px-3 py-2 text-sm font-semibold transition ${
+                    className={`relative block rounded-lg px-3 py-2 text-sm font-semibold transition ${
                       active ? "text-white" : "text-blue-100/80 hover:text-white"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-white/12 ring-1 ring-white/20"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-lg bg-white/12 ring-1 ring-white/15"
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       />
                     )}
                     {item.label}
@@ -69,10 +70,11 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <SearchButton />
           <SettingsButton />
           <button
             type="button"
-            className="rounded-full p-2 text-white hover:bg-white/10 xl:hidden"
+            className="rounded-lg p-2 text-white transition-colors hover:bg-white/10 xl:hidden"
             aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
             aria-expanded={open}
             aria-controls="mobil-menu"

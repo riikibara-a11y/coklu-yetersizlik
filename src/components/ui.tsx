@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { HeroArt } from "./HeroArt";
 import { Reveal } from "./Reveal";
@@ -15,12 +16,11 @@ export function PageHero({
 }) {
   return (
     <section className="surface-dark relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-blue-500/20 blur-3xl" />
       <HeroArt />
       <div className="container-page relative py-16 sm:py-20">
         <Reveal>
-          <p className="chip bg-white/10 text-blue-300 ring-1 ring-white/15">{eyebrow}</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">{title}</h1>
+          <p className="braille-mark text-sm font-medium text-blue-300">{eyebrow}</p>
+          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.1] sm:text-5xl">{title}</h1>
           <div className="mt-5 max-w-2xl text-lg leading-relaxed text-blue-100/90">{lead}</div>
           {children}
         </Reveal>
@@ -33,8 +33,8 @@ export function SectionTitle({ id, kicker, title, children }: { id?: string; kic
   return (
     <Reveal>
       <div id={id} className="scroll-mt-24">
-        {kicker && <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand">{kicker}</p>}
-        <h2 className="mt-2 text-3xl font-extrabold text-heading sm:text-4xl">{title}</h2>
+        {kicker && <p className="braille-mark text-sm font-medium text-brand">{kicker}</p>}
+        <h2 className="mt-2 text-3xl font-semibold text-heading sm:text-4xl">{title}</h2>
         {children && <div className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{children}</div>}
       </div>
     </Reveal>
@@ -56,8 +56,8 @@ export function Callout({
     success: "border-success bg-success-soft",
   }[tone];
   return (
-    <aside className={`rounded-2xl border-l-4 p-5 ${styles}`}>
-      <p className="font-bold text-heading">{title}</p>
+    <aside className={`rounded-xl border-l-4 p-5 ${styles}`}>
+      <p className="font-semibold text-heading">{title}</p>
       <div className="mt-1.5 leading-relaxed text-ink">{children}</div>
     </aside>
   );
@@ -66,12 +66,12 @@ export function Callout({
 export function OnThisPage({ items }: { items: { id: string; label: string }[] }) {
   return (
     <nav aria-label="Bu sayfada" className="card sticky top-24 hidden p-5 lg:block">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Bu sayfada</p>
+      <p className="text-sm font-medium text-muted">Bu sayfada</p>
       <ol className="mt-3 space-y-1.5 text-sm">
         {items.map((it, i) => (
           <li key={it.id}>
-            <a href={`#${it.id}`} className="flex gap-2 rounded-lg px-2 py-1 text-heading hover:bg-tint">
-              <span className="font-mono text-blue-500">{String(i + 1).padStart(2, "0")}</span>
+            <a href={`#${it.id}`} className="flex gap-2 rounded-lg px-2 py-1 text-heading transition-colors hover:bg-tint">
+              <span className="font-mono tabular-nums text-blue-500">{String(i + 1).padStart(2, "0")}</span>
               {it.label}
             </a>
           </li>
@@ -86,15 +86,15 @@ export function NextPage({ href, label, desc }: { href: string; label: string; d
     <Reveal>
       <Link
         href={href}
-        className="group card mt-16 flex items-center justify-between gap-6 p-6 transition hover:-translate-y-0.5 hover:border-blue-400"
+        className="group card mt-16 flex items-center justify-between gap-6 p-6"
       >
         <span>
           <span className="text-sm font-semibold text-brand">Sıradaki bölüm</span>
-          <span className="mt-1 block text-2xl font-extrabold text-heading">{label}</span>
+          <span className="mt-1 block text-2xl font-semibold text-heading">{label}</span>
           <span className="mt-1 block text-muted">{desc}</span>
         </span>
-        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-navy-900 text-xl text-white transition group-hover:translate-x-1">
-          →
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-xl bg-navy-900 text-white transition-transform group-hover:translate-x-1">
+          <ArrowRight className="size-5" strokeWidth={1.75} />
         </span>
       </Link>
     </Reveal>

@@ -114,3 +114,134 @@ export const sfx = {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, { type: "triangle", vol: 0.11, delay: i * 0.09 }));
   },
 };
+
+/* ------------------------------------------------------------------ */
+/* Okul ortam sesleri (Onun Yerinde): uğultu, zil, anons               */
+/* ------------------------------------------------------------------ */
+
+/** Sürekli kalabalık uğultusu. level 0–1 arası; stop() ile kapanır. */
+export function schoolAmbience() {
+  const a = enabled() ? audio() : null;
+  if (!a || !master) return { level: (n: number) => void n, stop: () => {} };
+  const out = a.createGain();
+  out.gain.value = 0;
+  out.connect(master);
+  // Kahverengi gürültü: insan sesine yakın, kalın bir uğultu
+  const len = a.sampleRate * 3;
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    d[i] = last * 3.2;
+  }
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  // Konuşma bandı (300–1500 Hz) ve hece ritmi için yavaş genlik dalgası
+  const bp = a.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 650;
+  bp.Q.value = 0.7;
+  const mod = a.createGain();
+  mod.gain.value = 0.7;
+  const lfo = a.createOscillator();
+  lfo.frequency.value = 3.1;
+  const lfoAmt = a.createGain();
+  lfoAmt.gain.value = 0.3;
+  lfo.connect(lfoAmt).connect(mod.gain);
+  src.connect(bp).connect(mod).connect(out);
+  src.start();
+  lfo.start();
+  // Arada bir uzaktan gelen kahkaha ve seslenmeler
+  let alive = true;
+  let lvl = 0;
+  const blip = () => {
+    if (!alive) return;
+    if (lvl > 0.15) {
+      const f = 240 + Math.random() * 260;
+      tone(f, 0.12 + Math.random() * 0.1, { type: "triangle", vol: 0.012 + lvl * 0.03, slideTo: f * (0.8 + Math.random() * 0.5) });
+      if (Math.random() < 0.4) tone(f * 1.2, 0.1, { type: "triangle", vol: 0.01 + lvl * 0.02, delay: 0.13, slideTo: f });
+    }
+    setTimeout(blip, 500 + Math.random() * 1400);
+  };
+  blip();
+  return {
+    level(n: number) {
+      lvl = Math.max(0, Math.min(1, n));
+      out.gain.setTargetAtTime(enabled() ? 0.05 + lvl * 0.5 : 0, a.currentTime, 0.4);
+    },
+    stop() {
+      alive = false;
+      out.gain.setTargetAtTime(0, a.currentTime, 0.2);
+      setTimeout(() => {
+        src.stop();
+        lfo.stop();
+        out.disconnect();
+      }, 600);
+    },
+  };
+}
+
+/** Elektrikli okul zili: iki saniyelik metalik çınlama */
+export function schoolBell(dur = 2.2) {
+  if (!enabled()) return;
+  const a = audio();
+  if (!a || !master) return;
+  const t = a.currentTime;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+  g.gain.setValueAtTime(0.16, t + dur);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.35);
+  // Çekiç titreşimi: 25 Hz'lik açılıp kapanma
+  const trem = a.createGain();
+  trem.gain.value = 0.5;
+  const lfo = a.createOscillator();
+  lfo.type = "square";
+  lfo.frequency.value = 25;
+  const amt = a.createGain();
+  amt.gain.value = 0.5;
+  lfo.connect(amt).connect(trem.gain);
+  for (const [f, v] of [
+    [1320, 1],
+    [2640, 0.45],
+    [3960, 0.2],
+    [1870, 0.3],
+  ]) {
+    const o = a.createOscillator();
+    o.type = "sine";
+    o.frequency.value = f;
+    const og = a.createGain();
+    og.gain.value = v;
+    o.connect(og).connect(trem);
+    o.start(t);
+    o.stop(t + dur + 0.4);
+  }
+  trem.connect(g).connect(master);
+  lfo.start(t);
+  lfo.stop(t + dur + 0.4);
+}
+
+/** Anons: üç tonlu gong ve ardından sesli okunan metin (tarayıcı destekliyorsa) */
+export function announce(text: string) {
+  if (!enabled()) return;
+  [784, 988, 659].forEach((f, i) => tone(f, 0.7, { type: "sine", vol: 0.13, delay: i * 0.42 }));
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  setTimeout(() => {
+    if (!enabled()) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "tr-TR";
+    u.rate = 0.95;
+    u.pitch = 0.95;
+    u.volume = 0.9;
+    const tr = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("tr"));
+    if (tr) u.voice = tr;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }, 1500);
+}
+
+export function stopAnnouncement() {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}

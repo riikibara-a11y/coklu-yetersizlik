@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ogrenciler } from "@/data/oyunlar/destek-yilani";
 import { sfx } from "@/lib/sfx";
+import { ScorePanel } from "./Leaderboard";
 import { BigButton, burst, C, DPad, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useIsTouch, useKeys, useLoop, useSwipe, type Particle } from "./engine";
 
 const N = 22;
@@ -30,6 +31,10 @@ export function SupportSnake() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [hud, setHud] = useState({ student: 0, total: 0, hearts: 3, score: 0 });
   const [best, submitBest] = useBest("destek-yilani");
+  // 5 kez yenilen oyuncuya son kaldığı öğrenciden devam etme seçeneği sunulur
+  const CONTINUE_AFTER = 5;
+  const [deaths, setDeaths] = useState(0);
+  const [continued, setContinued] = useState(false);
 
   const g = useRef({
     snake: [] as P[],
@@ -120,8 +125,9 @@ export function SupportSnake() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = () => {
+  const start = (from = 0) => {
     const s = g.current;
+    setContinued(from > 0);
     s.snake = [
       { x: 6, y: 11 },
       { x: 5, y: 11 },
@@ -139,7 +145,10 @@ export function SupportSnake() {
     s.hearts = 3;
     s.score = 0;
     s.floats = [];
-    beginStudent(0);
+    // Devam ederken önceki öğrencilerin engelleri de sahada olsun
+    for (let i = 0; i < from; i++) addObstacles(i);
+    s.total = from * PER_STUDENT;
+    beginStudent(from);
   };
 
   const go = () => {
@@ -171,6 +180,7 @@ export function SupportSnake() {
     burst(s.particles, s.snake[0].x * CELL + CELL / 2, s.snake[0].y * CELL + CELL / 2, C.coral, 30, 220);
     submitBest(s.score);
     setHud({ student: s.student, total: s.total, hearts: s.hearts, score: s.score });
+    setDeaths((d) => d + 1);
     setPhase("over");
   };
 
@@ -258,24 +268,24 @@ export function SupportSnake() {
         <canvas ref={ref} className="absolute inset-0 size-full touch-none" />
         {phase === "intro" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">5 öğrenci · 25 doğru destek</p>
-            <h2 className="text-3xl font-bold sm:text-4xl">Destek Yılanı</h2>
+            <p className="text-sm font-semibold text-blue-300">5 öğrenci · 25 doğru destek</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">Destek Yılanı</h2>
             <p className="max-w-sm text-blue-100/90">
               Sahada her an iki destek var: biri öğrenciye uyuyor, diğeri uymuyor. Doğruyu topla, yılanın uzasın. 3 yanlış hakkın var; duvara, engele ya da
               kendi kuyruğuna çarparsan oyun biter.
             </p>
             <p className="text-sm text-blue-100/70">Yön tuşları / WASD · telefonda kaydır ya da alttaki tuşları kullan</p>
-            <BigButton onClick={start}>Başla</BigButton>
+            <BigButton onClick={() => start(0)}>Başla</BigButton>
             {best > 0 && <p className="text-sm text-blue-100/70">Rekor: {best}</p>}
           </Screen>
         )}
         {phase === "student" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">
+            <p className="text-sm font-semibold text-blue-300">
               Öğrenci {hud.student + 1} / {ogrenciler.length}
             </p>
-            <div className="grid size-20 place-items-center rounded-full bg-gradient-to-br from-mint to-blue-500 text-4xl font-bold">{st.ad[0]}</div>
-            <h2 className="text-3xl font-bold">{st.ad}</h2>
+            <div className="grid size-20 place-items-center rounded-full bg-gradient-to-br from-mint to-blue-500 text-4xl font-semibold">{st.ad[0]}</div>
+            <h2 className="text-3xl font-semibold">{st.ad}</h2>
             <p className="rounded-full bg-white/10 px-4 py-1.5 text-lg">{st.ihtiyac}</p>
             <p className="max-w-sm text-sm text-blue-100/80">{st.ad} için uygun 5 desteği topla.</p>
             <BigButton onClick={go}>Hadi!</BigButton>
@@ -283,20 +293,35 @@ export function SupportSnake() {
         )}
         {phase === "paused" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Duraklatıldı</h2>
+            <h2 className="text-3xl font-semibold">Duraklatıldı</h2>
             <BigButton onClick={() => setPhase("play")}>Devam et</BigButton>
           </Screen>
         )}
         {(phase === "over" || phase === "win") && (
           <Screen>
-            <h2 className="text-3xl font-bold">{phase === "win" ? "Beş öğrencinin de desteği hazır!" : "Oyun bitti"}</h2>
+            <h2 className="text-3xl font-semibold">{phase === "win" ? "Beş öğrencinin de desteği hazır!" : "Oyun bitti"}</h2>
             <p className="text-lg">
               Doğru destek: <b>{hud.total} / 25</b>
             </p>
             <p className="text-lg">
               Puan: <b>{hud.score}</b> · Rekor: <b>{Math.max(best, hud.score)}</b>
             </p>
-            <BigButton onClick={start}>{phase === "win" ? "Yeniden oyna" : "Tekrar dene"}</BigButton>
+            <ScorePanel
+              game="destek-yilani"
+              score={hud.score}
+              blocked={continued ? "Kaldığın öğrenciden devam ettiğin için bu skor tabloya yazılamaz. Tabloya girmek için baştan başla." : undefined}
+            />
+            <div className="flex flex-wrap justify-center gap-3">
+              <BigButton onClick={() => start(0)}>{phase === "win" ? "Yeniden oyna" : "Baştan başla"}</BigButton>
+              {phase === "over" && hud.student > 0 && deaths >= CONTINUE_AFTER && (
+                <BigButton tone="ghost" onClick={() => start(hud.student)}>
+                  {ogrenciler[hud.student].ad} ile devam et
+                </BigButton>
+              )}
+            </div>
+            {phase === "over" && hud.student > 0 && deaths >= CONTINUE_AFTER && (
+              <p className="max-w-sm text-xs text-blue-100/60">Kaldığın öğrenciden devam edersen skorun tabloya yazılmaz.</p>
+            )}
           </Screen>
         )}
       </GameFrame>

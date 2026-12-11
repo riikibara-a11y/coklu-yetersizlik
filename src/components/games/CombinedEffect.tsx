@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { RotateCcw } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { kartlar, metinler as M, senaryolar, ucluNot, type KartKodu } from "@/data/oyunlar/birlesik-etki";
 
@@ -31,7 +31,7 @@ export function CombinedEffect() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
       <div>
-        <h2 className="text-lg font-bold text-heading">{M.kartBasligi}</h2>
+        <h2 className="text-lg font-semibold text-heading">{M.kartBasligi}</h2>
         <div role="group" aria-label="Yetersizlik kartları" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {(Object.keys(kartlar) as KartKodu[]).map((k) => {
             const c = kartlar[k];
@@ -45,14 +45,14 @@ export function CombinedEffect() {
                 disabled={disabled}
                 onClick={() => toggle(k)}
                 whileTap={{ scale: 0.96 }}
-                className={`relative overflow-hidden rounded-2xl border-2 p-4 text-left transition ${on ? "text-white shadow-lg" : "bg-surface hover:-translate-y-0.5"} ${
+                className={`relative overflow-hidden rounded-2xl border-2 p-4 text-left transition ${on ? "text-white shadow-sm" : "bg-surface"} ${
                   disabled ? "cursor-not-allowed opacity-40" : ""
                 }`}
                 style={{ borderColor: c.renk, background: on ? c.renk : undefined }}
               >
-                <span className="block text-lg font-bold">{c.ad}</span>
+                <span className="block text-lg font-semibold">{c.ad}</span>
                 <span className={`mt-1 block text-xs leading-snug ${on ? "text-white/90" : "text-muted"}`}>{c.tekBasina}</span>
-                {on && <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-white/25 text-sm">✓</span>}
+                {on && <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-white/25 text-sm"><Check className="size-4" strokeWidth={2} aria-label="Seçili" /></span>}
               </motion.button>
             );
           })}
@@ -104,7 +104,7 @@ export function CombinedEffect() {
       </div>
 
       <div aria-live="polite">
-        <h2 className="text-lg font-bold text-heading">{M.sahneBasligi}</h2>
+        <h2 className="text-lg font-semibold text-heading">{M.sahneBasligi}</h2>
         {selected.length < 2 ? (
           <div className="mt-4 rounded-2xl bg-tint p-6">
             <p className="leading-relaxed">
@@ -130,14 +130,14 @@ export function CombinedEffect() {
                   >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-tint px-5 py-3">
                       <span
-                        className="grid size-9 place-items-center rounded-full text-base font-bold text-white"
+                        className="grid size-9 place-items-center rounded-full text-base font-semibold text-white"
                         style={{ background: `linear-gradient(135deg, ${kartlar[a].renk}, ${kartlar[b].renk})` }}
                         aria-hidden
                       >
                         {s.cocuk[0]}
                       </span>
                       <div>
-                        <p className="font-bold text-heading">{s.cocuk}</p>
+                        <p className="font-semibold text-heading">{s.cocuk}</p>
                         <p className="text-xs text-muted">
                           {kartlar[a].ad} + {kartlar[b].ad} · {s.an}
                         </p>
@@ -147,11 +147,11 @@ export function CombinedEffect() {
                       <p className="leading-relaxed">{s.sahne}</p>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-xl bg-accent/10 p-3">
-                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-accent">{M.nedenBasligi}</p>
+                          <p className="text-xs font-semibold text-accent">{M.nedenBasligi}</p>
                           <p className="mt-1 text-sm leading-relaxed">{s.neden}</p>
                         </div>
                         <div className="rounded-xl bg-success/10 p-3">
-                          <p className="text-xs font-bold uppercase tracking-[0.12em] text-success">{M.cozumBasligi}</p>
+                          <p className="text-xs font-semibold text-success">{M.cozumBasligi}</p>
                           <p className="mt-1 text-sm leading-relaxed">{s.cozum}</p>
                         </div>
                       </div>
@@ -168,7 +168,7 @@ export function CombinedEffect() {
             <button
               type="button"
               onClick={() => setSelected([])}
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-bold text-heading hover:bg-tint"
+              className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-heading hover:bg-tint"
             >
               <RotateCcw className="size-4" aria-hidden /> {M.bastanBasla}
             </button>

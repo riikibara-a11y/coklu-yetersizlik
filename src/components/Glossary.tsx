@@ -39,7 +39,7 @@ export function Glossary() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Terim ara: AAC, BEP, RAM…"
-            className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-ink shadow-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            className="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-4 text-ink shadow-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
           />
         </label>
         <div role="group" aria-label="Kategori filtresi" className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ export function Glossary() {
               className="card p-5"
             >
               <dt>
-                <span className="text-lg font-extrabold text-heading">{t.term}</span>
+                <span className="text-lg font-semibold text-heading">{t.term}</span>
                 {t.aka && <span className="ml-2 text-sm text-muted">({t.aka})</span>}
                 <span className="chip ml-0 mt-2 block w-fit bg-tint text-brand md:ml-2 md:mt-0 md:inline-flex">{t.category}</span>
               </dt>

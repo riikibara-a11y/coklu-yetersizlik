@@ -34,7 +34,7 @@ export function YouTube({ id, title }: { id: string; title: string }) {
             className="absolute inset-0 size-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
           />
           <span className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/10 to-transparent" />
-          <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-white shadow-xl ring-4 ring-white/30 transition group-hover:scale-110">
+          <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-white shadow-md ring-4 ring-white/30 transition group-hover:scale-110">
             <Play className="ml-1 size-7 fill-current" aria-hidden />
           </span>
         </button>

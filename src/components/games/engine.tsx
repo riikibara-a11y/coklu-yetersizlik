@@ -280,7 +280,7 @@ export function GameFrame({
   return (
     <div
       ref={box}
-      className={`relative mx-auto w-full select-none overflow-hidden rounded-3xl bg-navy-950 shadow-2xl ring-1 ring-navy-800 ${full ? "flex items-center justify-center rounded-none" : ""}`}
+      className={`relative mx-auto w-full select-none overflow-hidden rounded-3xl bg-navy-950 shadow-md ring-1 ring-navy-800 ${full ? "flex items-center justify-center rounded-none" : ""}`}
       style={{ touchAction: "none" }}
     >
       <div className="relative w-full" style={{ aspectRatio: aspect, maxHeight: full ? "100vh" : undefined, maxWidth: full ? `calc(100vh * (${aspect.replace("/", "/")}))` : undefined }}>
@@ -307,7 +307,7 @@ export function GameFrame({
 export function Screen({ children, tone = "dark" }: { children: React.ReactNode; tone?: "dark" | "clear" }) {
   return (
     <div
-      className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 overflow-y-auto p-5 text-center text-white ${
+      className={`absolute inset-0 z-10 flex flex-col items-center justify-center-safe gap-4 overflow-y-auto p-5 text-center text-white ${
         tone === "dark" ? "bg-navy-950/80 backdrop-blur-sm" : ""
       }`}
     >
@@ -321,8 +321,8 @@ export function BigButton({ children, onClick, tone = "accent" }: { children: Re
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full px-7 py-3 text-lg font-bold transition hover:scale-105 active:scale-95 ${
-        tone === "accent" ? "bg-accent text-white shadow-lg shadow-accent/30" : "bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20"
+      className={`rounded-xl px-7 py-3 text-lg font-semibold transition active:scale-[0.98] ${
+        tone === "accent" ? "bg-accent text-white shadow-sm shadow-accent/30" : "bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20"
       }`}
     >
       {children}
@@ -372,7 +372,7 @@ export function Joystick({ out, side, label }: { out: React.RefObject<{ x: numbe
       onPointerCancel={end}
     >
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 size-12 rounded-full bg-white/70 shadow-lg"
+        className="pointer-events-none absolute left-1/2 top-1/2 size-12 rounded-full bg-white/70 shadow-sm"
         style={{ transform: `translate(calc(-50% + ${knob.x * 34}px), calc(-50% + ${knob.y * 34}px))` }}
       />
     </div>

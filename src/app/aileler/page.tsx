@@ -1,8 +1,8 @@
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
-import { sourceById } from "@/data/sources";
+import { beklentiler, tepkiler } from "@/data/aile-tepkileri";
 
 export const metadata: Metadata = { title: "Aileler" };
 
@@ -10,7 +10,7 @@ const toc = [
   { id: "deneyim", label: "Ailelerin deneyimi" },
   { id: "isbirligi", label: "Okul-aile iş birliği" },
   { id: "evde", label: "Evde yapılabilecekler" },
-  { id: "rehberler", label: "MEB aile rehberleri" },
+  { id: "tepkiler", label: "Ailelerin tepkileri" },
 ];
 
 const challenges = [
@@ -30,8 +30,6 @@ const homeTips = [
   "Nöbet, beslenme ve ilaç bilgilerini yazılı bir sağlık planında toplayın.",
   "Kendinize de zaman ayırın; aile danışmanlığı ve aile eğitimi programlarından yararlanın.",
 ];
-
-const guides = ["meb2025a", "meb2025c", "meb2025e"];
 
 export default function AilelerPage() {
   return (
@@ -53,7 +51,7 @@ export default function AilelerPage() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {challenges.map((c, i) => (
                 <Reveal key={c.t} delay={(i % 3) * 0.07} className="card p-6">
-                  <p className="text-lg font-extrabold text-heading">{c.t}</p>
+                  <p className="text-lg font-semibold text-heading">{c.t}</p>
                   <p className="mt-2 leading-relaxed text-muted">{c.d}</p>
                 </Reveal>
               ))}
@@ -82,7 +80,7 @@ export default function AilelerPage() {
                 ].map((x, i) => (
                   <li key={x.t} className={`p-6 ${i % 2 ? "bg-tint" : "bg-surface"}`}>
                     <p className="font-mono text-sm text-blue-500">0{i + 1}</p>
-                    <p className="mt-1 text-lg font-extrabold text-heading">{x.t}</p>
+                    <p className="mt-1 text-lg font-semibold text-heading">{x.t}</p>
                     <p className="mt-1 text-sm leading-relaxed">{x.d}</p>
                   </li>
                 ))}
@@ -98,7 +96,7 @@ export default function AilelerPage() {
             <ul className="mt-8 grid gap-3 md:grid-cols-2">
               {homeTips.map((t, i) => (
                 <Reveal as="li" key={t} delay={(i % 2) * 0.06} className="flex gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success-soft font-bold text-success">✓</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success-soft font-semibold text-success"><Check className="size-5" strokeWidth={1.75} aria-hidden /></span>
                   <span className="leading-relaxed">{t}</span>
                 </Reveal>
               ))}
@@ -106,35 +104,44 @@ export default function AilelerPage() {
           </section>
 
           <section>
-            <SectionTitle id="rehberler" kicker="İndirilebilir" title="MEB aile rehber kitapçıkları">
-              MEB Özel Eğitim ve Rehberlik Hizmetleri Genel Müdürlüğü’nün ailelere yönelik ücretsiz kitapçıklarından çoklu yetersizlikle en
-              ilgili olanlar:
+            <SectionTitle id="tepkiler" kicker="Annelerin anlattıkları" title="Ailelerin tepkileri">
+              Çoklu yetersizliği olan çocukların anneleriyle yapılan görüşmelerde anneler tanıyı öğrendikleri günden bugüne neler
+              yaşadıklarını kendi sözleriyle anlattı. Aşağıdaki kartlar bu anlatımlardan derlendi.
             </SectionTitle>
-            <ul className="mt-8 grid gap-4 md:grid-cols-3">
-              {guides.map((id, i) => {
-                const s = sourceById[id];
-                return (
-                  <Reveal as="li" key={id} delay={i * 0.07}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group card flex h-full flex-col p-6 transition hover:-translate-y-1 hover:border-blue-400"
-                    >
-                      <span className="chip w-fit bg-tint text-brand">PDF · MEB</span>
-                      <span className="mt-3 flex-1 font-extrabold leading-snug text-heading">{s.italic}</span>
-                      <span className="mt-3 text-sm text-muted">{s.note}</span>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand">
-                        Kitapçığı aç <ExternalLink className="size-4" aria-hidden />
-                        <span className="sr-only">(yeni sekmede açılır)</span>
-                      </span>
-                    </a>
-                  </Reveal>
-                );
-              })}
+            <ul className="mt-8 grid gap-4 md:grid-cols-2">
+              {tepkiler.map((x, i) => (
+                <Reveal as="li" key={x.tema} delay={(i % 2) * 0.06} className="card flex flex-col p-6">
+                  <p className="text-sm font-semibold text-brand">{x.tema}</p>
+                  <blockquote className="mt-3 font-display text-xl leading-snug text-heading">“{x.soz}”</blockquote>
+                  <p className="mt-3 leading-relaxed text-muted">{x.ozet}</p>
+                </Reveal>
+              ))}
             </ul>
+            <Reveal className="mt-6 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl bg-tint p-6">
+                <p className="font-semibold text-heading">Çevreden beklediklerimiz</p>
+                <ul className="mt-3 space-y-2">
+                  {beklentiler.cevre.map((b) => (
+                    <li key={b} className="flex gap-3 leading-relaxed">
+                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-2xl bg-tint p-6">
+                <p className="font-semibold text-heading">Devletten beklediklerimiz</p>
+                <ul className="mt-3 space-y-2">
+                  {beklentiler.devlet.map((b) => (
+                    <li key={b} className="flex gap-3 leading-relaxed">
+                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
           </section>
-
           <NextPage href="/turkiye" label="Türkiye’de Durum" desc="Mevzuat, hizmetler ve Türkçe araştırmalar." />
         </div>
         <aside>

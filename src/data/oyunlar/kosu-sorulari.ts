@@ -9,7 +9,8 @@
  *   dogru    : doğru seçeneğin sırası — 0 = A, 1 = B, 2 = C, 3 = D
  *   aciklama : cevaptan sonra gösterilen kısa açıklama
  *
- * Doğru cevap: +1.500 puan ve kalkan. Yanlış cevap: puan yok, koşu kalıcı olarak hızlanır.
+ * Doğru cevap: +1.500 puan ve kalkan. Yanlış cevap: puan yok; soru tekrar gelmez.
+ * Koşu, cevaplardan bağımsız olarak zamanla hızlanır. Hedef: 150.000 puan.
  */
 
 export type Soru = { soru: string; siklar: string[]; dogru: number; aciklama: string };

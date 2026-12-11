@@ -25,7 +25,7 @@ export default function MedyaPage() {
                       {f.year} · {f.country}
                       {f.original ? ` · ${f.original}` : ""}
                     </p>
-                    <h3 className="mt-1 text-3xl font-extrabold text-heading">{f.title}</h3>
+                    <h3 className="mt-1 text-3xl font-semibold text-heading">{f.title}</h3>
                     <p className="mt-3 leading-relaxed">{f.summary}</p>
                   </div>
                 </article>
@@ -46,7 +46,7 @@ export default function MedyaPage() {
               <Reveal as="li" key={v.youtubeId} delay={(i % 3) * 0.06} className="card overflow-hidden p-3">
                 <YouTube id={v.youtubeId} title={v.title} />
                 <div className="p-3">
-                  <p className="font-extrabold leading-snug text-heading">{v.title}</p>
+                  <p className="font-semibold leading-snug text-heading">{v.title}</p>
                   <p className="text-xs font-semibold text-brand">{v.channel}</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{v.summary}</p>
                 </div>

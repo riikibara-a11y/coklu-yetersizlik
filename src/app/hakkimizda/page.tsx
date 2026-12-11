@@ -20,13 +20,13 @@ export default function HakkimizdaPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((n, i) => (
               <Reveal as="li" key={n} delay={i * 0.06} className="card flex items-center gap-4 p-5">
-                <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-navy-800 font-display text-lg font-extrabold text-white">
+                <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-navy-800 font-display text-lg font-semibold text-white">
                   {n
                     .split(" ")
                     .map((p) => p[0])
                     .join("")}
                 </span>
-                <span className="font-bold text-heading">{n}</span>
+                <span className="font-semibold text-heading">{n}</span>
               </Reveal>
             ))}
           </ul>

@@ -3,42 +3,45 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { engeller, genel, iletisimPanosu, ogrenciler, type OgrenciKodu } from "@/data/oyunlar/empati";
-import { sfx } from "@/lib/sfx";
+import { Check, Hand, Volume2, VolumeX } from "lucide-react";
+import { announce, schoolAmbience, schoolBell, sfx, stopAnnouncement } from "@/lib/sfx";
+import { VENUES } from "./empathyVenues";
 import { BigButton, GameFrame, Joystick, Screen, useIsTouch, useKeys } from "./engine";
 
-/*
- * Harita (her karakter 2 m × 2 m'lik bir kare):
- *  # duvar  . zemin  S başlangıç  G sınıf  M müzik odası  A görevli
- *  D dar kapı  T merdiven  R rampa  K kabartmalı yol  N yemekhane (gürültü)
- *  b yemek masası  B bisiklet / koli  Q sessiz köşe  P resimli pano
- */
-const MAP = [
-  "######################",
-  "#.....#..TTT.#...GK..#",
-  "#.S...D..TTT.....AK..#",
-  "#.K...#..TTT.#....K..#",
-  "#.KP..#..TTT.#....K..#",
-  "#.K...############R###",
-  "#.K.....NNNNN.....K..#",
-  "#.K..B..NbNbN.....K..#",
-  "#.K.....NNNNN.....K.Q#",
-  "#.KKKKKKKKKKKKKKKKK..#",
-  "#...B.....B.....B....#",
-  "#..................M.#",
-  "######################",
-];
+/* Haritalar ve mekân ayarları: ./empathyVenues.ts (her öğrencinin kendi mekânı var) */
 const TILE = 2;
-const COLS = MAP[0].length;
-const ROWS = MAP.length;
-const cell = (tx: number, ty: number) => (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS ? "#" : MAP[ty][tx]);
+const WALL_CH = "#LW";
+const SOLID_CH = "#LWBbchtpfP";
+const cellOf = (map: string[], tx: number, ty: number) => (ty < 0 || ty >= map.length || tx < 0 || tx >= map[0].length ? "#" : map[ty][tx]);
 const toTile = (v: number) => Math.floor(v / TILE);
 const center = (t: number) => (t + 0.5) * TILE;
-const find = (ch: string) => {
-  for (let y = 0; y < ROWS; y++) {
-    const x = MAP[y].indexOf(ch);
+const findOf = (map: string[], ch: string) => {
+  for (let y = 0; y < map.length; y++) {
+    const x = map[y].indexOf(ch);
     if (x >= 0) return { x, y };
   }
-  return { x: 1, y: 1 };
+  return null;
+};
+/* Başlangıçta en uzun boş koridora bakan yön (heading: 0 = güney, PI/2 = doğu) */
+const openHeading = (map: string[], x: number, y: number) => {
+  let best = Math.PI / 2;
+  let len = -1;
+  for (const [dx, dy, h] of [
+    [1, 0, Math.PI / 2],
+    [0, 1, 0],
+    [-1, 0, -Math.PI / 2],
+    [0, -1, Math.PI],
+  ]) {
+    let n = 0;
+    while (!SOLID_CH.includes(cellOf(map, x + dx * (n + 1), y + dy * (n + 1))) && n < 30) n++;
+    if (n > len) [len, best] = [n, h];
+  }
+  return best;
+};
+/* Küçük, tekrarlanabilir rastgele sayı (her açılışta aynı dekor) */
+const rand = (a: number, b = 0) => {
+  const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return v - Math.floor(v);
 };
 const WHEELCHAIR: OgrenciKodu[] = ["ali", "mert"];
 const BARRIER_NAMES: Record<string, string> = {
@@ -53,7 +56,7 @@ const BARRIER_NAMES: Record<string, string> = {
 };
 
 type Phase = "menu" | "brief" | "play" | "paused" | "aac" | "done";
-type Npc = { mesh: THREE.Group; a: THREE.Vector2; b: THREE.Vector2; t: number; speed: number; still?: boolean };
+type Npc = { mesh: THREE.Group; a: THREE.Vector2; b: THREE.Vector2; t: number; speed: number; still?: boolean; phase: number };
 
 /* ------------------------------------------------------------------ */
 /* Yardımcılar                                                         */
@@ -132,54 +135,167 @@ function tactileTexture() {
   return t;
 }
 
-function makePerson(color: string, wheelchair: boolean) {
+const HAIR = ["#3b2a20", "#1f1a17", "#7a4a26", "#c58f4e", "#2c2c3a"];
+const SKIN = ["#f2c7a5", "#e0ae8a", "#c68e6a", "#f5d3b8", "#a8724f"];
+
+/* Öğrenci modeli: gövde, kollar, bacaklar, ayakkabı, saç, gözler ve sırt çantası.
+   Kollar ve bacaklar "armL/armR/legL/legR" adlarıyla yürürken sallanır. */
+function makePerson(color: string, wheelchair: boolean, seed = 0) {
   const g = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: "#f2c7a5", roughness: 0.8 });
+  const skin = new THREE.MeshStandardMaterial({ color: SKIN[seed % SKIN.length], roughness: 0.75 });
   const cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+  const pants = new THREE.MeshStandardMaterial({ color: seed % 2 ? "#2f3a66" : "#3c4a7a", roughness: 0.8 });
   const dark = new THREE.MeshStandardMaterial({ color: "#232a4d", roughness: 0.6 });
+  const shoe = new THREE.MeshStandardMaterial({ color: seed % 3 ? "#f7f7fb" : "#e0566a", roughness: 0.5 });
+  const hair = new THREE.MeshStandardMaterial({ color: HAIR[seed % HAIR.length], roughness: 0.9 });
+  const metal = new THREE.MeshStandardMaterial({ color: "#aab3d6", metalness: 0.55, roughness: 0.35 });
+  const pivot = (name: string, x: number, y: number, z: number, mesh: THREE.Mesh, dy: number) => {
+    const p = new THREE.Group();
+    p.name = name;
+    p.position.set(x, y, z);
+    mesh.position.y = dy;
+    p.add(mesh);
+    g.add(p);
+    return p;
+  };
+  let headY: number;
+  let bodyZ = 0;
   if (wheelchair) {
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.6), dark);
-    seat.position.y = 0.5;
+    // Tekerlekli sandalye: oturak, sırtlık, kolçaklar, iki büyük teker (jant telli), iki küçük döner teker
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.07, 0.52), dark);
+    seat.position.set(0, 0.5, 0.05);
     g.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.6, 0.08), dark);
-    back.position.set(0, 0.8, 0.3);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.55, 0.05), dark);
+    back.position.set(0, 0.8, 0.32);
+    back.rotation.x = -0.12;
     g.add(back);
+    for (const sx of [-0.3, 0.3]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.42), metal);
+      arm.position.set(sx, 0.72, 0.08);
+      g.add(arm);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.5, 6), metal);
+      post.position.set(sx, 0.48, -0.15);
+      g.add(post);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 6), dark);
+      handle.rotation.x = Math.PI / 2;
+      handle.position.set(sx * 0.9, 1.07, 0.42);
+      g.add(handle);
+    }
     for (const sx of [-0.36, 0.36]) {
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.045, 10, 24), new THREE.MeshStandardMaterial({ color: "#9aa3c7", metalness: 0.4, roughness: 0.4 }));
+      const wheel = new THREE.Group();
+      wheel.name = "wheel";
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 10, 28), dark);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.012, 6, 28), metal);
+      wheel.add(tire, rim);
+      for (let i = 0; i < 6; i++) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.5, 0.008), metal);
+        spoke.rotation.z = (i / 6) * Math.PI;
+        wheel.add(spoke);
+      }
       wheel.rotation.y = Math.PI / 2;
-      wheel.position.set(sx, 0.32, 0.08);
+      wheel.position.set(sx, 0.32, 0.1);
       g.add(wheel);
     }
-    for (const sx of [-0.25, 0.25]) {
-      const small = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), dark);
-      small.position.set(sx, 0.07, -0.3);
-      g.add(small);
+    for (const sx of [-0.24, 0.24]) {
+      const caster = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12), dark);
+      caster.rotation.z = Math.PI / 2;
+      caster.position.set(sx, 0.06, -0.3);
+      g.add(caster);
     }
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.6, 14), cloth);
-    body.position.set(0, 0.85, 0.08);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.16), metal);
+    foot.position.set(0, 0.14, -0.36);
+    g.add(foot);
+    const thighs = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.42), pants);
+    thighs.position.set(0, 0.6, -0.1);
+    g.add(thighs);
+    const shins = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.4, 0.12), pants);
+    shins.position.set(0, 0.38, -0.32);
+    g.add(shins);
+    for (const sx of [-0.1, 0.1]) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.22), shoe);
+      sh.position.set(sx, 0.2, -0.38);
+      g.add(sh);
+    }
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.36, 4, 12), cloth);
+    body.position.set(0, 0.92, 0.12);
     g.add(body);
-    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.45), dark);
-    legs.position.set(0, 0.6, -0.2);
-    g.add(legs);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), skin);
-    head.position.set(0, 1.32, 0.08);
-    g.add(head);
-  } else {
-    for (const sx of [-0.11, 0.11]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.6, 10), dark);
-      leg.position.set(sx, 0.3, 0);
-      leg.name = "leg";
-      g.add(leg);
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.3, 4, 8), cloth);
+      const p = pivot(sx < 0 ? "armL" : "armR", sx * 0.27, 1.06, 0.12, arm, -0.18);
+      p.rotation.x = -0.5;
     }
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.65, 14), cloth);
+    headY = 1.38;
+    bodyZ = 0.12;
+  } else {
+    for (const sx of [-1, 1]) {
+      const legGroup = new THREE.Group();
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.42, 4, 8), pants);
+      leg.position.y = -0.27;
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.26), shoe);
+      sh.position.set(0, -0.54, -0.05);
+      legGroup.add(leg, sh);
+      legGroup.name = sx < 0 ? "legL" : "legR";
+      legGroup.position.set(sx * 0.11, 0.6, 0);
+      g.add(legGroup);
+    }
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.38, 4, 12), cloth);
     body.position.y = 0.92;
     g.add(body);
-    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.4, 0.16), new THREE.MeshStandardMaterial({ color: "#e0566a" }));
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 6, 16), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 }));
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.2;
+    g.add(collar);
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.36, 4, 8), cloth);
+      const p = pivot(sx < 0 ? "armL" : "armR", sx * 0.29, 1.12, 0, arm, -0.22);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skin);
+      hand.position.y = -0.46;
+      p.add(hand);
+    }
+    // Sırt çantası ve askıları
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.16), new THREE.MeshStandardMaterial({ color: ["#e0566a", "#f4d985", "#93d3be", "#6d84e3"][seed % 4], roughness: 0.7 }));
     bag.position.set(0, 0.95, 0.27);
     g.add(bag);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), skin);
-    head.position.y = 1.43;
-    g.add(head);
+    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.05), dark);
+    pocket.position.set(0, 0.84, 0.37);
+    g.add(pocket);
+    for (const sx of [-0.12, 0.12]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.4, 0.03), dark);
+      strap.position.set(sx, 1.0, -0.2);
+      g.add(strap);
+    }
+    headY = 1.45;
+  }
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 8), skin);
+  neck.position.set(0, headY - 0.18, bodyZ);
+  g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 16), skin);
+  head.position.set(0, headY, bodyZ);
+  g.add(head);
+  // Saç: başın üstünü ve arkasını saran yarım küre
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.205, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hair);
+  hairCap.position.set(0, headY + 0.01, bodyZ + 0.015);
+  hairCap.rotation.x = 0.35;
+  g.add(hairCap);
+  if (seed % 2) {
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), hair);
+    tail.scale.set(0.8, 1.4, 0.8);
+    tail.position.set(0, headY - 0.08, bodyZ + 0.2);
+    g.add(tail);
+  }
+  // Yüz -z yönüne bakar (oyuncu ve NPC'ler +PI döndürülür)
+  for (const sx of [-0.065, 0.065]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), dark);
+    eye.position.set(sx, headY + 0.02, bodyZ - 0.175);
+    g.add(eye);
+  }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), skin);
+  nose.position.set(0, headY - 0.03, bodyZ - 0.19);
+  g.add(nose);
+  for (const sx of [-0.19, 0.19]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), skin);
+    ear.position.set(sx, headY, bodyZ);
+    g.add(ear);
   }
   g.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) o.castShadow = true;
@@ -187,13 +303,34 @@ function makePerson(color: string, wheelchair: boolean) {
   return g;
 }
 
-/* Merdiven tepesi: T karelerinde batıdan doğuya çıkıp inen yükseklik */
-function stairHeight(x: number) {
-  const tx = x / TILE;
-  if (tx < 9 || tx >= 12) return 0;
-  if (tx < 10) return (tx - 9) * 0.7;
-  if (tx < 11) return 0.7;
-  return (12 - tx) * 0.7;
+/* Yürüme animasyonu: kollar ve bacaklar zıt yönde sallanır; tekerlekler döner */
+function animatePerson(p: THREE.Group, phase: number, amount: number, roll?: number) {
+  const sw = Math.sin(phase) * 0.6 * amount;
+  const push = -0.5 + Math.sin(phase) * 0.25 * amount;
+  for (const c of p.children) {
+    if (c.name === "legL") c.rotation.x = sw;
+    else if (c.name === "legR") c.rotation.x = -sw;
+    else if (c.name === "armL") c.rotation.x = roll === undefined ? -sw * 0.8 : push;
+    else if (c.name === "armR") c.rotation.x = roll === undefined ? sw * 0.8 : push;
+    else if (c.name === "wheel" && roll !== undefined) c.rotation.z = roll;
+  }
+}
+/* Merdiven: 3 karelik T dizisinde batıdan doğuya çıkıp inen yükseklik */
+function stairRun(map: string[], tx: number, ty: number) {
+  const row = map[ty] ?? "";
+  let a = tx;
+  while (row[a - 1] === "T") a--;
+  let b = tx;
+  while (row[b + 1] === "T") b++;
+  return { a, n: b - a + 1 };
+}
+function stairHeight(map: string[], x: number, z: number) {
+  const tx = toTile(x);
+  const ty = toTile(z);
+  if (cellOf(map, tx, ty) !== "T") return 0;
+  const { a, n } = stairRun(map, tx, ty);
+  const u = x / TILE - a;
+  return Math.max(0, Math.min(u, n - u, 1)) * 0.7;
 }
 
 /* ------------------------------------------------------------------ */
@@ -263,12 +400,12 @@ export function EmpathySim() {
 
   const startRun = () => {
     const s = st.current;
-    const start = find("S");
+    const start = findOf(VENUES[who].map, "S") ?? { x: 1, y: 1 };
     Object.assign(s, {
       x: center(start.x),
       z: center(start.y),
       y: 0,
-      heading: Math.PI / 2, // doğuya bak
+      heading: openHeading(VENUES[who].map, start.x, start.y), // en açık yöne bak
       time: 0,
       stress: 0,
       lock: 0,
@@ -337,18 +474,27 @@ export function EmpathySim() {
     renderer.domElement.style.display = "block";
     if (who === "ali") renderer.domElement.style.filter = "blur(2.6px) saturate(0.85)";
 
+    const V = VENUES[who];
+    const MAP = V.map;
+    const COLS = MAP[0].length;
+    const ROWS = MAP.length;
+    const cell = (tx: number, ty: number) => cellOf(MAP, tx, ty);
+    const isWall = (ch: string) => WALL_CH.includes(ch);
+
     const scene = new THREE.Scene();
-    const bg = dark ? "#05060c" : "#dfe6fb";
+    const bg = dark ? "#05060c" : V.sky;
     scene.background = new THREE.Color(bg);
-    scene.fog = dark ? new THREE.Fog(bg, 1.6, 5.6) : who === "ali" ? new THREE.Fog(bg, 3, 13) : new THREE.Fog(bg, 18, 46);
+    scene.fog = dark ? new THREE.Fog(bg, 1.6, 5.6) : who === "ali" ? new THREE.Fog(bg, 3, 13) : new THREE.Fog(bg, 22, 54);
 
     const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 120);
-    scene.add(new THREE.HemisphereLight("#ffffff", "#b8c2e8", dark ? 0.25 : 1.1));
-    const sun = new THREE.DirectionalLight("#ffffff", dark ? 0.2 : 1.4);
-    sun.position.set(20, 30, 10);
+    scene.add(new THREE.HemisphereLight(V.outdoor ? "#fff6e5" : "#ffffff", V.outdoor ? "#8fb27a" : "#b8c2e8", dark ? 0.25 : V.outdoor ? 1.0 : 1.1));
+    const sun = new THREE.DirectionalLight(V.outdoor ? "#fff1d6" : "#ffffff", dark ? 0.2 : V.outdoor ? 1.7 : 1.25);
+    sun.position.set(COLS + 16, 30, ROWS - 12);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
+    sun.shadow.bias = -0.0005;
+    const span = Math.max(COLS, ROWS) + 6;
+    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
     sun.target.position.set(COLS, 0, ROWS);
     scene.add(sun, sun.target);
 
@@ -368,127 +514,388 @@ export function EmpathySim() {
       return m;
     };
 
-    // Zemin ve duvarlar
-    const tileGeo = geo(new THREE.PlaneGeometry(TILE, TILE));
-    const floorMats: Record<string, THREE.Material> = {
-      ".": mat("#eef1fb"),
-      N: mat("#f8d9c8"),
-      Q: mat("#cfdcff"),
-      R: mat("#c9d3f5"),
-      T: mat("#e4e9fc"),
-      tile2: mat("#e6eafa"),
+    /* Aynı parçalar tek bir InstancedMesh ile çizilir: çok detay, az çizim çağrısı */
+    type Batch = { g: THREE.BufferGeometry; m: THREE.Material; list: THREE.Matrix4[]; colors: (THREE.Color | null)[]; cast: boolean };
+    const batches = new Map<string, Batch>();
+    const dummy = new THREE.Object3D();
+    const white = new THREE.Color("#ffffff");
+    type PutOpts = { rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number; color?: string; cast?: boolean };
+    const put = (key: string, g: () => THREE.BufferGeometry, m: () => THREE.Material, x: number, y: number, z: number, o: PutOpts = {}) => {
+      let b = batches.get(key);
+      if (!b) {
+        b = { g: geo(g()), m: m(), list: [], colors: [], cast: o.cast ?? true };
+        batches.set(key, b);
+      }
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0);
+      dummy.scale.set(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1);
+      dummy.updateMatrix();
+      b.list.push(dummy.matrix.clone());
+      b.colors.push(o.color ? new THREE.Color(o.color) : null);
     };
+    const box = (w: number, h: number, d: number) => () => new THREE.BoxGeometry(w, h, d);
+    const cyl = (rt: number, rb: number, h: number, seg = 10) => () => new THREE.CylinderGeometry(rt, rb, h, seg);
+    const tint = (extra: THREE.MeshStandardMaterialParameters = {}) => () => mat("#ffffff", extra);
+    const solid = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => () => mat(color, extra);
+    /* Yerel eksenlere göre yerleştirme: (lx sağ, lz ileri) → dünya */
+    const local = (cx: number, cz: number, ry: number) => (lx: number, lz: number) => [cx + Math.cos(ry) * lx + Math.sin(ry) * lz, cz - Math.sin(ry) * lx + Math.cos(ry) * lz] as const;
+
+    const WOOD = "#c99a6b";
+    const METAL = "#9aa3c7";
+    const PALETTE = ["#e0566a", "#f4d985", "#93d3be", "#6d84e3", "#c3b4ef", "#f6b89c", "#2b8a6c", "#8b74d6"];
+
+    /* ---------------- Zemin ---------------- */
     const tTex = tactileTexture();
     disposables.push(tTex);
     const tactileMat = mat("#ffffff", { map: tTex, emissive: new THREE.Color(dark ? "#6b5a1c" : "#000000") });
-    const wallGeo = geo(new THREE.BoxGeometry(TILE, 2.4, TILE));
-    const wallMat = mat("#c3cbea");
-    const wallTopMat = mat("#a9b4e0");
+    const floorKind = (x: number, y: number) => {
+      const ch = cell(x, y);
+      if ("g.oNQTRK".includes(ch)) return ch;
+      // Eşya karelerinin altı: komşulardaki en yaygın zemin
+      const n = [cell(x - 1, y), cell(x + 1, y), cell(x, y - 1), cell(x, y + 1)].filter((c) => "g.oNQ".includes(c));
+      return n.sort((a, b) => n.filter((c) => c === b).length - n.filter((c) => c === a).length)[0] ?? (V.outdoor ? "g" : ".");
+    };
+    const floorColor = (k: string, x: number, y: number) => {
+      const odd = (x + y) % 2 === 1;
+      if (k === "g") return ["#8cc56f", "#84bd68", "#93ca77"][Math.floor(rand(x, y) * 3)];
+      if (k === "o") return odd ? V.floorA : V.floorB;
+      if (k === "N") return odd ? "#f8d9c8" : "#f3cfbc";
+      if (k === "Q") return "#cfdcff";
+      if (k === "T") return "#e4e9fc";
+      return odd ? V.floorA : V.floorB;
+    };
+    const floorGeo = () => new THREE.PlaneGeometry(TILE, TILE);
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++) {
+        const ch = cell(x, y);
+        if (isWall(ch)) continue;
+        const cx = center(x);
+        const cz = center(y);
+        if (ch === "K") {
+          const f = new THREE.Mesh(geo(floorGeo()), tactileMat);
+          f.rotation.x = -Math.PI / 2;
+          f.receiveShadow = true;
+          add(f, cx, 0.005, cz);
+          continue;
+        }
+        const k = floorKind(x, y);
+        put("floor", floorGeo, tint({ roughness: 0.92 }), cx, 0, cz, { rx: -Math.PI / 2, color: floorColor(k, x, y), cast: false });
+        if (k === "g" && !dark) {
+          // Çim tutamları ve küçük çiçekler
+          for (let i = 0; i < 7; i++) {
+            const gx = cx + (rand(x * 7 + i, y) - 0.5) * 1.8;
+            const gz = cz + (rand(x, y * 7 + i) - 0.5) * 1.8;
+            put("tuft", () => new THREE.ConeGeometry(0.05, 0.2, 4), tint({ roughness: 1 }), gx, 0.1, gz, { ry: rand(i, x), color: i % 2 ? "#6fae55" : "#7dbb5f", cast: false });
+          }
+          if (rand(x, y + 3) < 0.35)
+            for (let i = 0; i < 3; i++)
+              put("flower", () => new THREE.SphereGeometry(0.045, 6, 5), tint({ roughness: 0.6 }), cx + (rand(i, x + y) - 0.5) * 1.6, 0.12, cz + (rand(x + y, i) - 0.5) * 1.6, {
+                color: ["#ffffff", "#f4d985", "#f7a1bf", "#c3b4ef"][Math.floor(rand(x + i, y) * 4)],
+                cast: false,
+              });
+        }
+        if (k === "o" && !dark) {
+          // Taş döşeme derzleri
+          for (const off of [-0.5, 0.5]) {
+            put("joint", box(TILE, 0.004, 0.03), solid("#b9b2a2"), cx, 0.003, cz + off, { cast: false });
+            put("joint", box(TILE, 0.004, 0.03), solid("#b9b2a2"), cx + off, 0.003, cz, { ry: Math.PI / 2, cast: false });
+          }
+        }
+      }
+
+    /* ---------------- Duvarlar ---------------- */
+    const wallMat = mat(V.wall);
+    const wallTopMat = mat(V.wallTop);
     let wallCount = 0;
-    for (const row of MAP) for (const ch of row) if (ch === "#") wallCount++;
-    const walls = new THREE.InstancedMesh(wallGeo, [wallMat, wallMat, wallTopMat, wallMat, wallMat, wallMat], wallCount);
+    for (const row of MAP) for (const ch of row) if (isWall(ch)) wallCount++;
+    const walls = new THREE.InstancedMesh(geo(new THREE.BoxGeometry(TILE, 2.4, TILE)), [wallMat, wallMat, wallTopMat, wallMat, wallMat, wallMat], wallCount);
     walls.castShadow = true;
     walls.receiveShadow = true;
     let wi = 0;
     const m4 = new THREE.Matrix4();
+    const DIRS: [number, number][] = [
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+      [1, 0],
+    ];
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++) {
+        const ch = cell(x, y);
+        if (!isWall(ch)) continue;
+        const cx = center(x);
+        const cz = center(y);
+        m4.makeTranslation(cx, 1.2, cz);
+        walls.setMatrixAt(wi++, m4);
+        // Odaya bakan her yüze süsleme
+        for (const [dx, dz] of DIRS) {
+          const nb = cell(x + dx, y + dz);
+          if (isWall(nb) || x + dx < 0 || y + dz < 0 || x + dx >= COLS || y + dz >= ROWS) continue;
+          const ry = Math.atan2(dx, dz);
+          const fx = cx + (dx * TILE) / 2;
+          const fz = cz + (dz * TILE) / 2;
+          const at = local(fx, fz, ry);
+          const outside = V.outdoor && "goKTR".includes(floorKind(x + dx, y + dz));
+          if (outside) {
+            const [px, pz] = at(0, 0.03);
+            put("plinth", box(TILE, 0.45, 0.06), solid("#b9775a", { roughness: 1 }), px, 0.22, pz, { ry });
+          } else {
+            const [wx, wz] = at(0, 0.012);
+            put("wains", box(TILE, 1.0, 0.02), tint(), wx, 0.5, wz, { ry, color: V.trim, cast: false });
+            const [bx, bz] = at(0, 0.03);
+            put("base", box(TILE, 0.12, 0.04), solid("#3a4270"), bx, 0.06, bz, { ry, cast: false });
+            put("rail", box(TILE, 0.05, 0.04), solid("#ffffff"), bx, 1.02, bz, { ry, cast: false });
+          }
+          if (ch === "L") {
+            for (let i = 0; i < 3; i++) {
+              const lx = (i - 1) * 0.62;
+              const col = V.locker[(x + y + i) % V.locker.length];
+              const [px, pz] = at(lx, 0.08);
+              put("locker", box(0.58, 1.8, 0.14), tint({ roughness: 0.45, metalness: 0.25 }), px, 0.92, pz, { ry, color: col });
+              for (let v = 0; v < 3; v++) {
+                const [vx, vz] = at(lx, 0.155);
+                put("vent", box(0.3, 0.022, 0.012), solid("#232a4d"), vx, 1.62 - v * 0.06, vz, { ry, cast: false });
+              }
+              const [hx, hz] = at(lx + 0.2, 0.165);
+              put("lhandle", box(0.035, 0.16, 0.03), solid(METAL, { metalness: 0.7, roughness: 0.3 }), hx, 1.0, hz, { ry, cast: false });
+              const [nx2, nz2] = at(lx, 0.155);
+              put("lplate", box(0.12, 0.06, 0.01), solid("#ffffff"), nx2, 1.74, nz2, { ry, cast: false });
+            }
+          } else if (ch === "W") {
+            const [px, pz] = at(0, 0.03);
+            put("wframe", box(1.5, 1.25, 0.08), solid("#ffffff", { roughness: 0.5 }), px, 1.5, pz, { ry });
+            const [gx, gz] = at(0, 0.075);
+            put("glass", box(1.36, 1.1, 0.02), solid("#cfe6ff", { emissive: new THREE.Color(dark ? "#000000" : "#8fb9e8"), emissiveIntensity: 0.45, roughness: 0.08, metalness: 0.2 }), gx, 1.5, gz, {
+              ry,
+              cast: false,
+            });
+            const [mx, mz] = at(0, 0.09);
+            put("mull", box(0.05, 1.1, 0.03), solid("#ffffff"), mx, 1.5, mz, { ry, cast: false });
+            put("mull", box(0.05, 1.36, 0.03), solid("#ffffff"), mx, 1.5, mz, { ry, rz: Math.PI / 2, cast: false });
+            const [sx2, sz2] = at(0, 0.12);
+            put("sill", box(1.7, 0.06, 0.2), solid("#f4f1ea"), sx2, 0.86, sz2, { ry });
+            if (!outside) {
+              // Perde kenarları
+              for (const side of [-0.82, 0.82]) {
+                const [cx2, cz2] = at(side, 0.1);
+                put("curtain", box(0.2, 1.5, 0.05), tint({ roughness: 1 }), cx2, 1.45, cz2, { ry, color: V.trim });
+              }
+            }
+          } else if (!outside && rand(x * 3 + dx, y * 5 + dz) < 0.22) {
+            // Afiş ya da çocuk resmi
+            const [px, pz] = at((rand(x, y) - 0.5) * 0.6, 0.02);
+            put("posterF", box(0.78, 0.58, 0.02), solid("#ffffff"), px, 1.6, pz, { ry, cast: false });
+            const [qx, qz] = at((rand(x, y) - 0.5) * 0.6, 0.035);
+            put("poster", box(0.66, 0.46, 0.01), tint({ roughness: 0.9 }), qx, 1.6, qz, { ry, color: PALETTE[Math.floor(rand(y, x) * PALETTE.length)], cast: false });
+          } else if (!outside && rand(x * 11 + dx, y * 13 + dz) < 0.06) {
+            const [px, pz] = at(0, 0.04);
+            put("clock", cyl(0.2, 0.2, 0.05, 20), solid("#ffffff"), px, 1.95, pz, { ry, rx: Math.PI / 2 });
+            const [kx, kz] = at(0, 0.07);
+            put("hand", box(0.02, 0.16, 0.01), solid("#232a4d"), kx, 1.99, kz, { ry, cast: false });
+            put("hand", box(0.02, 0.11, 0.01), solid("#232a4d"), kx, 1.95, kz, { ry, rz: 1.9, cast: false });
+          }
+        }
+      }
+    walls.instanceMatrix.needsUpdate = true;
+    scene.add(walls);
+
+    /* ---------------- Eşyalar ---------------- */
     for (let y = 0; y < ROWS; y++)
       for (let x = 0; x < COLS; x++) {
         const ch = cell(x, y);
         const cx = center(x);
         const cz = center(y);
-        if (ch === "#") {
-          m4.makeTranslation(cx, 1.2, cz);
-          walls.setMatrixAt(wi++, m4);
-          continue;
-        }
-        const fm = ch === "K" ? tactileMat : floorMats[ch] ?? ((x + y) % 2 ? floorMats["."] : floorMats.tile2);
-        const f = new THREE.Mesh(tileGeo, fm);
-        f.rotation.x = -Math.PI / 2;
-        f.receiveShadow = true;
-        add(f, cx, 0, cz);
-
         if (ch === "T") {
-          // Basamaklar
-          const h = x === 10 ? 0.7 : 0.05;
-          const step = new THREE.Mesh(geo(new THREE.BoxGeometry(TILE, Math.max(0.05, h), TILE)), mat("#d5dbf3"));
-          step.castShadow = step.receiveShadow = true;
-          add(step, cx, Math.max(0.05, h) / 2, cz);
-          for (let i = 0; i < 4; i++) {
-            const sx = x === 9 ? cx - TILE / 2 + (i + 0.5) * (TILE / 4) : x === 11 ? cx + TILE / 2 - (i + 0.5) * (TILE / 4) : -1;
-            if (sx < 0) continue;
-            const sh = (i + 1) * 0.175;
-            const s = new THREE.Mesh(geo(new THREE.BoxGeometry(TILE / 4, sh, TILE)), mat(i % 2 ? "#cdd4f0" : "#dde2f6"));
-            s.castShadow = s.receiveShadow = true;
-            add(s, sx, sh / 2, cz);
+          const { a, n } = stairRun(MAP, x, y);
+          const i = x - a;
+          if (i === 0 || i === n - 1) {
+            for (let k = 0; k < 4; k++) {
+              const sx = i === 0 ? cx - TILE / 2 + (k + 0.5) * (TILE / 4) : cx + TILE / 2 - (k + 0.5) * (TILE / 4);
+              const sh = (k + 1) * 0.175;
+              put("step", box(TILE / 4, 1, TILE), tint(), sx, sh / 2, cz, { sy: sh, color: k % 2 ? "#cdd4f0" : "#dde2f6" });
+              put("nosing", box(0.06, 0.02, TILE), solid("#f4d985"), sx + (i === 0 ? -TILE / 8 : TILE / 8) + (i === 0 ? 0.03 : -0.03), sh + 0.01, cz, { cast: false });
+            }
+          } else put("step", box(TILE, 1, TILE), tint(), cx, 0.35, cz, { sy: 0.7, color: "#d5dbf3" });
+          // Korkuluk: merdivenin kuzey ve güney kenarında
+          for (const side of [-1, 1]) {
+            if (cell(x, y + side) === "T") continue;
+            const ez = cz + side * (TILE / 2 - 0.08);
+            const hy = stairHeight(MAP, cx, cz) + 0.95;
+            put("hrail", box(TILE, 0.05, 0.05), solid("#4c63c9", { metalness: 0.4, roughness: 0.4 }), cx, hy, ez);
+            put("hpost", cyl(0.025, 0.025, 1, 6), solid("#4c63c9", { metalness: 0.4, roughness: 0.4 }), cx, hy / 2, ez, { sy: hy });
           }
         }
         if (ch === "D") {
           // Dar kapı: iki kalın kanat arasında 70 cm boşluk
-          for (const sz of [-0.62, 0.62]) {
-            const post = new THREE.Mesh(geo(new THREE.BoxGeometry(TILE * 0.9, 2.4, 0.6)), wallMat);
-            post.castShadow = true;
-            add(post, cx, 1.2, cz + sz);
+          const horiz = isWall(cell(x, y - 1)) && isWall(cell(x, y + 1));
+          for (const s2 of [-0.62, 0.62]) {
+            put("dpost", box(TILE * 0.9, 2.4, 0.6), () => wallMat, horiz ? cx : cx + s2, 1.2, horiz ? cz + s2 : cz, { ry: horiz ? 0 : Math.PI / 2 });
+            put("dframe", box(TILE * 0.92, 2.1, 0.06), solid("#8b74d6"), horiz ? cx : cx + s2 * 0.48, 1.05, horiz ? cz + s2 * 0.48 : cz, { ry: horiz ? 0 : Math.PI / 2, cast: false });
           }
-          const lintel = new THREE.Mesh(geo(new THREE.BoxGeometry(TILE * 0.9, 0.3, 2)), wallTopMat);
-          add(lintel, cx, 2.25, cz);
+          put("lintel", box(TILE * 0.9, 0.3, 2), () => wallTopMat, cx, 2.25, cz, { ry: horiz ? 0 : Math.PI / 2 });
         }
         if (ch === "R") {
-          const ramp = new THREE.Mesh(geo(new THREE.BoxGeometry(TILE * 0.95, 0.08, TILE)), mat("#b6c3f2"));
-          ramp.rotation.x = 0.08;
-          add(ramp, cx, 0.06, cz);
+          const horiz = cell(x - 1, y) === "R" || cell(x + 1, y) === "R";
+          const ry = horiz ? Math.PI / 2 : 0;
+          const at = local(cx, cz, ry);
+          put("ramp", box(TILE * 0.95, 0.08, TILE), solid("#b6c3f2"), cx, 0.04, cz, { ry, cast: false });
           for (const sx of [-0.85, 0.85]) {
-            const rail = new THREE.Mesh(geo(new THREE.BoxGeometry(0.06, 0.06, TILE)), mat("#4c63c9"));
-            add(rail, cx + sx, 0.9, cz);
-            for (const pz of [-0.8, 0.8]) add(new THREE.Mesh(geo(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8)), mat("#4c63c9")), cx + sx, 0.45, cz + pz);
+            const [ex, ez] = at(sx, 0);
+            const [tx2, tz2] = at(sx * 0.95, 0);
+            put("stripe", box(0.08, 0.01, TILE), solid("#f4d985"), tx2, 0.085, tz2, { ry, cast: false });
+            put("rrail", box(0.06, 0.06, TILE), solid("#4c63c9", { metalness: 0.4, roughness: 0.4 }), ex, 0.9, ez, { ry });
+            for (const pz of [-0.8, 0.8]) {
+              const [qx, qz] = at(sx, pz);
+              put("rpost", cyl(0.03, 0.03, 0.9, 8), solid("#4c63c9", { metalness: 0.4, roughness: 0.4 }), qx, 0.45, qz);
+            }
           }
-          const sign = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.2, 0.45)), mat("#ffffff", { map: labelTexture("♿ RAMPA", "#4c63c9", "#ffffff") }));
-          add(sign, cx, 2.1, cz + 1.02).rotation.y = Math.PI;
+          const first = horiz ? cell(x - 1, y) !== "R" : cell(x, y - 1) !== "R";
+          if (first) {
+            const sign = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.1, 0.42)), mat("#ffffff", { map: labelTexture("♿ RAMPA", "#4c63c9", "#ffffff"), side: THREE.DoubleSide }));
+            const [px, pz] = at(-1.05, -0.6);
+            add(sign, px, 1.6, pz).rotation.y = ry + Math.PI / 2;
+            put("spost", cyl(0.03, 0.03, 1.4, 8), solid("#4c63c9"), px, 0.7, pz);
+          }
         }
-        if (ch === "B") {
-          // Koli yığını ya da bisiklet
-          if ((x + y) % 2) {
-            for (const [ox, oy, oz] of [
-              [-0.4, 0.35, 0],
-              [0.35, 0.35, 0.2],
-              [0, 1.0, 0.05],
-            ]) {
-              const bx = new THREE.Mesh(geo(new THREE.BoxGeometry(0.7, 0.7, 0.7)), mat("#d9a77c"));
-              bx.castShadow = true;
-              bx.rotation.y = ox;
-              add(bx, cx + ox, oy, cz + oz);
+        if (ch === "c") {
+          // Sıra ve sandalye
+          put("dtop", box(1.2, 0.05, 0.65), solid(WOOD, { roughness: 0.6 }), cx, 0.74, cz - 0.2);
+          for (const [lx, lz] of [
+            [-0.55, -0.48],
+            [0.55, -0.48],
+            [-0.55, 0.08],
+            [0.55, 0.08],
+          ])
+            put("dleg", cyl(0.025, 0.025, 0.72, 6), solid(METAL, { metalness: 0.5, roughness: 0.4 }), cx + lx, 0.36, cz + lz);
+          put("book", box(0.3, 0.05, 0.22), tint(), cx - 0.25, 0.79, cz - 0.25, { color: PALETTE[(x + y) % PALETTE.length], ry: 0.2 });
+          put("pencil", cyl(0.01, 0.01, 0.18, 5), solid("#f4d985"), cx + 0.2, 0.775, cz - 0.2, { rz: Math.PI / 2, ry: 0.6, cast: false });
+          const chairCol = PALETTE[(x * 3 + y) % PALETTE.length];
+          put("cseat", box(0.45, 0.05, 0.42), tint({ roughness: 0.6 }), cx, 0.45, cz + 0.45, { color: chairCol });
+          put("cback", box(0.45, 0.36, 0.04), tint({ roughness: 0.6 }), cx, 0.7, cz + 0.68, { color: chairCol });
+          for (const [lx, lz] of [
+            [-0.19, 0.27],
+            [0.19, 0.27],
+            [-0.19, 0.63],
+            [0.19, 0.63],
+          ])
+            put("cleg", cyl(0.018, 0.018, 0.45, 5), solid(METAL, { metalness: 0.5 }), cx + lx, 0.22, cz + lz);
+        }
+        if (ch === "h") {
+          // Çift yüzlü kitaplık, raflar dolu
+          const woodM = solid("#a8744f", { roughness: 0.7 });
+          for (const sx of [-0.87, 0.87]) put("hside", box(0.05, 1.9, 0.5), woodM, cx + sx, 0.95, cz);
+          for (const sy of [0.04, 0.5, 0.96, 1.42, 1.88]) put("hshelf", box(1.74, 0.04, 0.5), woodM, cx, sy, cz);
+          put("hback", box(1.7, 1.86, 0.02), solid("#8a5d3e"), cx, 0.95, cz, { cast: false });
+          for (const [si, sy] of [0.06, 0.52, 0.98, 1.44].entries())
+            for (const side of [-1, 1]) {
+              let bx = -0.8;
+              let k = 0;
+              while (bx < 0.78) {
+                const w = 0.05 + rand(x * 31 + k, y * 17 + si + side) * 0.05;
+                const h = 0.24 + rand(k, x + y * 3 + si) * 0.14;
+                if (rand(k * 5 + side, si + x) > 0.08) {
+                  const lean = rand(k, si * 3 + side) > 0.93 ? 0.25 : 0;
+                  put("hbook", box(1, 1, 0.17), tint({ roughness: 0.8 }), cx + bx + w / 2, sy + h / 2, cz + side * 0.12, {
+                    sx: w,
+                    sy: h,
+                    rz: lean,
+                    color: PALETTE[Math.floor(rand(x + k * 7, y + si * 11 + side) * PALETTE.length)],
+                    cast: false,
+                  });
+                }
+                bx += w + 0.006;
+                k++;
+              }
             }
-          } else {
-            const frame = new THREE.Group();
-            for (const sx of [-0.55, 0.55]) {
-              const wh = new THREE.Mesh(geo(new THREE.TorusGeometry(0.35, 0.05, 8, 20)), mat("#232a4d"));
-              wh.position.set(sx, 0.38, 0);
-              frame.add(wh);
-            }
-            const bar = new THREE.Mesh(geo(new THREE.BoxGeometry(1.2, 0.06, 0.06)), mat("#e0566a"));
-            bar.position.y = 0.65;
-            frame.add(bar);
-            frame.rotation.y = 0.5;
-            add(frame, cx, 0, cz);
+        }
+        if (ch === "t") {
+          // Ağaç: gövde, toprak halkası ve üç katlı yaprak kümesi
+          const s3 = 0.85 + rand(x, y) * 0.35;
+          put("soil", cyl(0.6, 0.65, 0.06, 16), solid("#7a5a3c"), cx, 0.03, cz, { cast: false });
+          put("trunk", cyl(0.12, 0.2, 1.8, 8), solid("#7a4f33", { roughness: 1 }), cx, 0.9 * s3, cz, { sy: s3 });
+          put("branch", cyl(0.04, 0.07, 0.8, 6), solid("#7a4f33", { roughness: 1 }), cx + 0.2, 1.5 * s3, cz, { rz: -0.8 });
+          const greens = ["#4f9a5a", "#5fae64", "#3f8a55", "#6dbb6a"];
+          for (const [ox, oy, oz, r] of [
+            [0, 2.1, 0, 0.95],
+            [0.45, 1.75, 0.2, 0.7],
+            [-0.4, 1.8, -0.25, 0.72],
+            [0.05, 2.65, 0.1, 0.6],
+          ])
+            put("leaf", () => new THREE.IcosahedronGeometry(1, 1), tint({ roughness: 0.9, flatShading: true }), cx + ox * s3, oy * s3, cz + oz * s3, {
+              sx: r * s3,
+              sy: r * s3 * 0.9,
+              sz: r * s3,
+              ry: rand(x + ox, y),
+              color: greens[Math.floor(rand(x * 3 + oy, y) * greens.length)],
+            });
+        }
+        if (ch === "p") {
+          put("pot", cyl(0.26, 0.19, 0.48, 14), solid("#c96f4a", { roughness: 0.8 }), cx, 0.24, cz);
+          put("potrim", cyl(0.28, 0.28, 0.06, 14), solid("#b25f3d"), cx, 0.48, cz);
+          for (let i = 0; i < 6; i++) {
+            const a2 = (i / 6) * Math.PI * 2 + rand(x, y);
+            put("pleaf", () => new THREE.SphereGeometry(1, 8, 6), tint({ roughness: 0.8 }), cx + Math.cos(a2) * 0.18, 0.75 + (i % 2) * 0.15, cz + Math.sin(a2) * 0.18, {
+              sx: 0.09,
+              sy: 0.32,
+              sz: 0.16,
+              ry: -a2,
+              rz: Math.cos(a2) * 0.5,
+              rx: Math.sin(a2) * 0.5,
+              color: i % 2 ? "#3f8a55" : "#5fae64",
+            });
+          }
+        }
+        if (ch === "f") {
+          // Bank: üç tahta oturak, iki sırt tahtası, metal ayaklar
+          const ry = V.outdoor ? rand(x, y) * 0.6 - 0.3 : isWall(cell(x, y - 1)) ? 0 : isWall(cell(x, y + 1)) ? Math.PI : 0;
+          const at = local(cx, cz, ry);
+          for (const lz of [-0.16, 0, 0.16]) {
+            const [px, pz] = at(0, lz);
+            put("slat", box(1.5, 0.05, 0.13), solid(WOOD, { roughness: 0.7 }), px, 0.45, pz, { ry });
+          }
+          for (const hy of [0.65, 0.82]) {
+            const [px, pz] = at(0, -0.27);
+            put("slat", box(1.5, 0.05, 0.13), solid(WOOD, { roughness: 0.7 }), px, hy, pz, { ry, rx: 1.35 });
+          }
+          for (const lx of [-0.62, 0.62]) {
+            const [px, pz] = at(lx, 0);
+            put("bleg", box(0.06, 0.45, 0.45), solid("#3a4270", { metalness: 0.4 }), px, 0.22, pz, { ry });
           }
         }
         if (ch === "b") {
-          const table = new THREE.Mesh(geo(new THREE.BoxGeometry(1.6, 0.08, 1.2)), mat("#f0a35e"));
-          table.castShadow = true;
-          add(table, cx, 0.75, cz);
+          // Kantin masası: tepsiler, tabaklar, bardaklar
+          put("btop", box(1.6, 0.06, 1.0), solid("#f0a35e", { roughness: 0.5 }), cx, 0.75, cz);
           for (const [lx, lz] of [
-            [-0.7, -0.5],
-            [0.7, -0.5],
-            [-0.7, 0.5],
-            [0.7, 0.5],
+            [-0.7, -0.4],
+            [0.7, -0.4],
+            [-0.7, 0.4],
+            [0.7, 0.4],
           ])
-            add(new THREE.Mesh(geo(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6)), mat("#232a4d")), cx + lx, 0.37, cz + lz);
+            put("bleg2", cyl(0.04, 0.04, 0.75, 6), solid("#232a4d"), cx + lx, 0.37, cz + lz);
+          for (const [lx, lz] of [
+            [-0.4, -0.22],
+            [0.4, 0.22],
+            [0.35, -0.25],
+          ]) {
+            put("tray", box(0.42, 0.02, 0.3), tint({ roughness: 0.4 }), cx + lx, 0.79, cz + lz, { color: PALETTE[Math.floor(rand(x + lx, y + lz) * PALETTE.length)] });
+            put("plate", cyl(0.1, 0.08, 0.02, 14), solid("#ffffff", { roughness: 0.3 }), cx + lx - 0.06, 0.81, cz + lz);
+            put("food", () => new THREE.SphereGeometry(0.06, 8, 6), tint(), cx + lx - 0.06, 0.83, cz + lz, { sy: 0.5, color: ["#f4d985", "#e0566a", "#93d3be"][Math.floor(rand(lx, x) * 3)], cast: false });
+            put("cup", cyl(0.035, 0.03, 0.1, 10), solid("#dfe6fb", { roughness: 0.2 }), cx + lx + 0.13, 0.85, cz + lz + 0.05);
+          }
         }
         if (ch === "Q") {
+          // Sessiz köşe: halı, minder, bitki ve sıcak ışıklı lambader
+          put("rug", cyl(0.9, 0.9, 0.02, 28), solid("#b9c6ee", { roughness: 1 }), cx, 0.01, cz, { cast: false });
           const bean = new THREE.Mesh(geo(new THREE.SphereGeometry(0.55, 18, 14)), mat("#97a9ef"));
           bean.scale.y = 0.6;
+          bean.castShadow = true;
           add(bean, cx + 0.3, 0.3, cz + 0.3);
-          const plant = new THREE.Mesh(geo(new THREE.ConeGeometry(0.3, 0.9, 10)), mat("#2b8a6c"));
-          add(plant, cx + 0.6, 0.45, cz - 0.6);
+          put("pot", cyl(0.26, 0.19, 0.48, 14), solid("#c96f4a", { roughness: 0.8 }), cx + 0.65, 0.24, cz - 0.65);
+          put("pleaf", () => new THREE.SphereGeometry(1, 8, 6), tint({ roughness: 0.8 }), cx + 0.65, 0.72, cz - 0.65, { sx: 0.25, sy: 0.35, sz: 0.25, color: "#5fae64" });
+          put("lpole", cyl(0.02, 0.02, 1.5, 6), solid("#232a4d"), cx - 0.7, 0.75, cz - 0.7);
+          put("lshade", cyl(0.12, 0.22, 0.25, 14), solid("#fff3c4", { emissive: new THREE.Color("#ffd98a"), emissiveIntensity: 0.8 }), cx - 0.7, 1.55, cz - 0.7, { cast: false });
+          add(new THREE.PointLight("#ffd98a", dark ? 0.4 : 1.6, 4), cx - 0.6, 1.4, cz - 0.6);
+          put("phone", box(0.24, 0.12, 0.08), solid("#232a4d"), cx + 0.3, 0.68, cz + 0.3, { rx: -0.4 });
         }
         if (ch === "P") {
           const tex = boardTexture();
@@ -496,19 +903,25 @@ export function EmpathySim() {
           const board = new THREE.Mesh(geo(new THREE.BoxGeometry(1.7, 1.25, 0.08)), [mat("#232a4d"), mat("#232a4d"), mat("#232a4d"), mat("#232a4d"), mat("#ffffff", { map: tex }), mat("#232a4d")]);
           board.castShadow = true;
           add(board, cx, 1.35, cz);
-          for (const sx of [-0.7, 0.7]) add(new THREE.Mesh(geo(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8)), mat("#232a4d")), cx + sx, 0.4, cz);
+          for (const sx of [-0.7, 0.7]) put("ppost", cyl(0.04, 0.04, 0.8, 8), solid("#232a4d"), cx + sx, 0.4, cz);
+          put("pfeet", box(0.5, 0.04, 0.3), solid("#232a4d"), cx - 0.7, 0.02, cz);
+          put("pfeet", box(0.5, 0.04, 0.3), solid("#232a4d"), cx + 0.7, 0.02, cz);
         }
         if (ch === "G" || ch === "M") {
-          // Kapı: arka duvarda, tabelalı ve ışıklı
+          // Kapı: kasa, kol, cam ve numara levhası; ışıklı halka hedefi gösterir
           const isG = ch === "G";
           const dz = isG ? cz - TILE / 2 + 0.06 : cz + TILE / 2 - 0.06;
-          const door = new THREE.Mesh(geo(new THREE.BoxGeometry(1.1, 2.0, 0.1)), mat(isG ? "#2b8a6c" : "#8b74d6"));
-          add(door, cx, 1.0, dz);
+          const out = isG ? 1 : -1;
+          const doorCol = isG ? "#2b8a6c" : "#8b74d6";
+          put("dkasa", box(1.32, 2.18, 0.08), solid("#ffffff"), cx, 1.09, dz, { cast: false });
+          put("door", box(1.1, 2.0, 0.1), solid(doorCol, { roughness: 0.5 }), cx, 1.0, dz + out * 0.04);
+          put("dglass", box(0.3, 0.6, 0.02), solid("#cfe6ff", { emissive: new THREE.Color("#8fb9e8"), emissiveIntensity: 0.4, roughness: 0.1 }), cx + 0.25, 1.4, dz + out * 0.1, { cast: false });
+          put("dknob", () => new THREE.SphereGeometry(0.05, 10, 8), solid("#f4d985", { metalness: 0.7, roughness: 0.3 }), cx - 0.4, 1.0, dz + out * 0.12, { cast: false });
           const sign = new THREE.Mesh(
             geo(new THREE.PlaneGeometry(1.3, 0.45)),
-            mat("#ffffff", { map: labelTexture(isG ? "SINIF 4-A" : "♪ MÜZİK", isG ? "#2b8a6c" : "#8b74d6", "#ffffff"), emissive: new THREE.Color("#222222") }),
+            mat("#ffffff", { map: labelTexture(isG ? "SINIF 4-A" : "♪ MÜZİK", doorCol, "#ffffff"), emissive: new THREE.Color("#222222") }),
           );
-          const sg = add(sign, cx, 2.25, dz + (isG ? 0.08 : -0.08));
+          const sg = add(sign, cx, 2.3, dz + out * 0.1);
           if (!isG) sg.rotation.y = Math.PI;
           const glow = new THREE.PointLight(isG ? "#93d3be" : "#c3b4ef", dark ? 0.6 : 2.2, 6);
           add(glow, cx, 1.6, cz);
@@ -517,51 +930,89 @@ export function EmpathySim() {
           pad.name = "pad";
           add(pad, cx, 0.02, cz);
         }
+        if (ch === "A") {
+          // Danışma masası
+          put("desk", box(1.5, 0.95, 0.55), solid(WOOD, { roughness: 0.6 }), cx + 0.2, 0.47, cz + 0.45);
+          put("desktop", box(1.6, 0.05, 0.65), solid("#8a5d3e"), cx + 0.2, 0.97, cz + 0.45);
+          put("monitor", box(0.45, 0.3, 0.03), solid("#232a4d"), cx + 0.5, 1.2, cz + 0.4, { ry: Math.PI });
+          put("bell", () => new THREE.SphereGeometry(0.06, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), solid("#f4d985", { metalness: 0.7, roughness: 0.3 }), cx - 0.2, 1.0, cz + 0.35);
+        }
         if (ch === "S") {
-          const mat2 = mat("#ffffff", { map: labelTexture("GİRİŞ", "#4c63c9", "#ffffff") });
-          const sign = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.2, 0.45)), mat2);
-          add(sign, cx - TILE / 2 + 0.05, 2.1, cz).rotation.y = Math.PI / 2;
+          // Giriş: paspas ve (iç mekânlarda) en yakın duvarda tabela
+          put("mat", box(1.2, 0.02, 0.8), solid("#4c63c9", { roughness: 1 }), cx, 0.01, cz, { cast: false });
+          if (!V.outdoor) {
+            const wdir = (
+              [
+                ["w", -1, 0, Math.PI / 2],
+                ["n", 0, -1, 0],
+                ["s", 0, 1, Math.PI],
+                ["e", 1, 0, -Math.PI / 2],
+              ] as const
+            ).find(([, dx, dz]) => isWall(cell(x + dx, y + dz)));
+            if (wdir) {
+              const [, dx, dz, ry] = wdir;
+              const sign = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.2, 0.45)), mat("#ffffff", { map: labelTexture("GİRİŞ", "#4c63c9", "#ffffff") }));
+              add(sign, cx + dx * (TILE / 2 - 0.03), 2.05, cz + dz * (TILE / 2 - 0.03)).rotation.y = ry;
+            }
+          }
         }
       }
-    walls.instanceMatrix.needsUpdate = true;
-    scene.add(walls);
 
-    // Yemekhane tabelası
-    const cafe = new THREE.Mesh(geo(new THREE.PlaneGeometry(2.4, 0.6)), mat("#ffffff", { map: labelTexture("YEMEKHANE", "#f0a35e", "#ffffff", 320, 80, 40) }));
-    add(cafe, center(10), 2.3, center(5) + 1.02);
+    // Mekân tabelaları
+    for (const sg of V.signs) {
+      const d = { n: [0, -1, 0], s: [0, 1, Math.PI], w: [-1, 0, Math.PI / 2], e: [1, 0, -Math.PI / 2] }[sg.side];
+      const onLocker = cell(sg.x + d[0], sg.y + d[1]) === "L";
+      const off = TILE / 2 - (onLocker ? 0.18 : 0.03);
+      const sign = new THREE.Mesh(geo(new THREE.PlaneGeometry(1.5, 0.45)), mat("#ffffff", { map: labelTexture(sg.text, sg.bg, "#ffffff", 320, 96, 40) }));
+      add(sign, center(sg.x) + d[0] * off, onLocker ? 2.15 : 2.05, center(sg.y) + d[1] * off).rotation.y = d[2];
+    }
 
     // Oyuncu
-    const player = makePerson(prof.renk, chair);
+    const player = makePerson(prof.renk, chair, 2);
     scene.add(player);
     const s = st.current;
 
     // Kalabalık: yürüyen ve oturan öğrenciler
     const npcs: Npc[] = [];
-    const npcColors = ["#f6b89c", "#93d3be", "#c3b4ef", "#97a9ef", "#f4d985"];
-    const addNpc = (ax: number, ay: number, bx: number, by: number, speed: number, still = false) => {
-      const m = makePerson(npcColors[npcs.length % npcColors.length], false);
+    const npcColors = ["#f6b89c", "#93d3be", "#c3b4ef", "#97a9ef", "#f4d985", "#e0566a", "#6d84e3"];
+    V.walkers.forEach(([ax, ay, bx, by, speed], i) => {
+      const m = makePerson(npcColors[i % npcColors.length], false, i + 3);
       scene.add(m);
-      npcs.push({ mesh: m, a: new THREE.Vector2(center(ax), center(ay)), b: new THREE.Vector2(center(bx), center(by)), t: Math.random(), speed, still });
-    };
-    addNpc(4, 1, 4, 4, 0.12);
-    addNpc(2, 11, 17, 11, 0.05);
-    addNpc(14, 10, 14, 6, 0.09);
-    addNpc(15, 1, 15, 4, 0.1);
-    addNpc(7, 8, 7, 6, 0.1);
-    for (const [ax, ay] of [
-      [9, 6],
-      [11, 6],
-      [9, 8],
-      [11, 8],
-      [12, 7],
-    ])
-      addNpc(ax, ay, ax, ay, 0, true);
+      npcs.push({ mesh: m, a: new THREE.Vector2(center(ax), center(ay)), b: new THREE.Vector2(center(bx), center(by)), t: rand(i, ax), speed, still: false, phase: 0 });
+    });
+    V.seated.forEach(([sx, sy], i) => {
+      const m = makePerson(npcColors[(i + 2) % npcColors.length], false, i + 11);
+      // Oturan duruş: gövde aşağıda, bacaklar öne
+      m.position.y = -0.17;
+      for (const c of m.children) if (c.name === "legL" || c.name === "legR") c.rotation.x = 1.45;
+      scene.add(m);
+      // En yakın masaya ya da sıraya dön
+      let fx = 0;
+      let fz = -1;
+      for (const [dx, dz] of DIRS) if ("bc".includes(cell(sx + dx, sy + dz))) [fx, fz] = [dx, dz];
+      m.rotation.y = Math.atan2(-fx, -fz);
+      put("stool", cyl(0.2, 0.2, 0.42, 12), solid("#3a4270"), center(sx), 0.21, center(sy));
+      npcs.push({ mesh: m, a: new THREE.Vector2(center(sx), center(sy)), b: new THREE.Vector2(center(sx), center(sy)), t: 0, speed: 0, still: true, phase: rand(i, 9) * 6 });
+    });
+    // Toplu parçaları sahneye ekle
+    for (const b of batches.values()) {
+      const im = new THREE.InstancedMesh(b.g, b.m, b.list.length);
+      b.list.forEach((mm, i) => im.setMatrixAt(i, mm));
+      if (b.colors.some(Boolean)) b.list.forEach((_, i) => im.setColorAt(i, b.colors[i] ?? white));
+      im.castShadow = b.cast;
+      im.receiveShadow = true;
+      scene.add(im);
+    }
 
-    // Görevli (A)
-    const aPos = find("A");
-    const guard = makePerson("#232a4d", false);
-    guard.position.set(center(aPos.x) - 0.7, 0, center(aPos.y) - 0.5);
-    scene.add(guard);
+    // Görevli (A) yalnızca Mert'in mekânında
+    const aPos = findOf(MAP, "A");
+    if (aPos) {
+      const guard = makePerson("#232a4d", false, 4);
+      guard.position.set(center(aPos.x) + 0.2, 0, center(aPos.y) - 0.15);
+      guard.rotation.y = Math.PI;
+      scene.add(guard);
+    }
+    const pPos = findOf(MAP, "P");
 
     /* ---------------- Mini harita ---------------- */
     const drawMini = () => {
@@ -573,8 +1024,25 @@ export function EmpathySim() {
       for (let y = 0; y < ROWS; y++)
         for (let x = 0; x < COLS; x++) {
           const ch = cell(x, y);
-          c.fillStyle =
-            ch === "#" ? "#232a4d" : ch === "N" || ch === "b" ? "#f6b89c" : ch === "K" ? "#f4d985" : ch === "T" ? "#9aa3c7" : ch === "Q" ? "#97a9ef" : ch === "B" ? "#d9a77c" : "#eef1fb";
+          c.fillStyle = isWall(ch)
+            ? "#232a4d"
+            : ch === "N" || ch === "b"
+              ? "#f6b89c"
+              : ch === "K"
+                ? "#f4d985"
+                : ch === "T"
+                  ? "#9aa3c7"
+                  : ch === "Q"
+                    ? "#97a9ef"
+                    : ch === "R"
+                      ? "#b6c3f2"
+                      : ch === "g"
+                        ? "#a9d68f"
+                        : ch === "t"
+                          ? "#4f9a5a"
+                          : "chfpB".includes(ch)
+                            ? "#c9b08f"
+                            : "#eef1fb";
           if ((ch === "G" && who !== "elif") || (ch === "M" && who === "elif" && s.boardSeen)) c.fillStyle = "#2b8a6c";
           if (ch === "P") c.fillStyle = "#e0566a";
           c.fillRect(x * k, y * k, k, k);
@@ -590,6 +1058,11 @@ export function EmpathySim() {
       c.fill();
       c.restore();
     };
+
+    /* ---------------- Sesler (yalnızca işiten öğrencilerde) ---------------- */
+    const hearing = who !== "elif" && who !== "zeynep";
+    const amb = hearing ? schoolAmbience() : null;
+    let announceTimer = 0;
 
     /* ---------------- Boyut ---------------- */
     const resize = () => {
@@ -614,7 +1087,7 @@ export function EmpathySim() {
         [R, R],
       ]) {
         const ch = cell(toTile(px + ox), toTile(pz + oz));
-        if (ch === "#" || ch === "B" || ch === "b" || ch === "P") return ch;
+        if (SOLID_CH.includes(ch)) return ch;
         if (chair && (ch === "T" || ch === "D")) return ch;
       }
       return null;
@@ -625,6 +1098,9 @@ export function EmpathySim() {
     let raf = 0;
     let last = performance.now();
     let bob = 0;
+    let walk = 0;
+    let roll = 0;
+    let ambT = 0;
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -644,8 +1120,11 @@ export function EmpathySim() {
           } else if (who === "zeynep") {
             s.met.add(BARRIER_NAMES.anons);
           } else {
+            // İşiten öğrenci: önce zil, ardından hoparlörden anons
+            schoolBell();
+            announceTimer = window.setTimeout(() => announce(engeller.anonsSesli), 2400);
             s.msg = engeller.anonsHerkes;
-            s.msgT = 3;
+            s.msgT = 6;
           }
         }
 
@@ -691,10 +1170,13 @@ export function EmpathySim() {
             nz = s.z;
           }
         }
+        const moved = Math.hypot(nx - s.x, nz - s.z);
         s.x = nx;
         s.z = nz;
-        s.y = !chair && cell(toTile(s.x), toTile(s.z)) === "T" ? stairHeight(s.x) : 0;
-        if (move) bob += dt * 10;
+        s.y = !chair && cell(toTile(s.x), toTile(s.z)) === "T" ? stairHeight(MAP, s.x, s.z) : 0;
+        bob += moved * 3.2;
+        roll -= (moved / 0.3) * Math.sign(move || 1);
+        walk += ((moved > 0.001 ? 1 : 0) - walk) * Math.min(1, dt * 10);
 
         const cur = cell(toTile(s.x), toTile(s.z));
 
@@ -725,12 +1207,13 @@ export function EmpathySim() {
           s.vibT -= dt;
           if (s.tactile && s.vibT <= 0) {
             s.vibT = 0.7;
-            navigator.vibrate?.(35);
+            if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(35);
           }
           if (!s.tactile && move) s.met.add(BARRIER_NAMES.karanlik);
         }
-        if (who === "elif" && !s.boardSeen) {
-          const p = find("P");
+        if (who === "elif" && !s.boardSeen && cur === "G") say("sinifBos");
+        if (who === "elif" && !s.boardSeen && pPos) {
+          const p = pPos;
           if (Math.hypot(s.x - center(p.x), s.z - center(p.y)) < 2.4) {
             s.boardSeen = true;
             s.msg = engeller.pano;
@@ -738,7 +1221,7 @@ export function EmpathySim() {
             sfx.power();
           }
         }
-        const nearGuard = Math.hypot(s.x - center(aPos.x), s.z - center(aPos.y)) < 2.6;
+        const nearGuard = !!aPos && Math.hypot(s.x - center(aPos.x), s.z - center(aPos.y)) < 2.6;
         if (who === "mert" && !s.aacOk && (nearGuard || cur === "G")) {
           s.msg = engeller.gorevliSoru;
           s.msgT = 999;
@@ -753,28 +1236,54 @@ export function EmpathySim() {
         }
       }
 
-      // NPC hareketi
+      // NPC hareketi: yürüyenler kol ve bacak sallar, oturanlar hafifçe kıpırdar
       for (const n of npcs) {
         if (n.still) {
-          n.mesh.position.set(n.a.x, 0, n.a.y);
-          n.mesh.rotation.y = Math.atan2(center(10) - n.a.x, center(7) - n.a.y);
+          n.phase += dt;
+          n.mesh.position.set(n.a.x, -0.17 + Math.sin(n.phase * 1.3) * 0.01, n.a.y);
+          for (const c of n.mesh.children) if (c.name === "armL" || c.name === "armR") c.rotation.x = -0.9 + Math.sin(n.phase * 2 + (c.name === "armL" ? 0 : 1.5)) * 0.15;
           continue;
         }
+        const px = n.mesh.position.x;
+        const pz = n.mesh.position.z;
         if (playing) n.t += dt * n.speed;
         const p = (Math.sin(n.t * Math.PI * 2) + 1) / 2;
         const x = n.a.x + (n.b.x - n.a.x) * p;
         const z = n.a.y + (n.b.y - n.a.y) * p;
-        const dir = Math.cos(n.t * Math.PI * 2) >= 0 ? 1 : -1;
-        n.mesh.rotation.y = Math.atan2((n.b.x - n.a.x) * dir, (n.b.y - n.a.y) * dir);
-        n.mesh.position.set(x, Math.abs(Math.sin(n.t * 40)) * 0.04, z);
+        const step = Math.hypot(x - px, z - pz);
+        if (step > 0.0005) n.mesh.rotation.y = Math.atan2(-(x - px), -(z - pz));
+        n.phase += step * 3.2;
+        n.mesh.position.set(x, Math.abs(Math.sin(n.phase)) * 0.035, z);
+        animatePerson(n.mesh, n.phase, Math.min(1, step / (dt * 0.8 + 1e-4)));
+      }
+
+      // Okul uğultusu: kalabalığa ve kantine yaklaştıkça artar
+      ambT -= dt;
+      if (amb && ambT <= 0) {
+        ambT = 0.2;
+        if (!playing) amb.level(0);
+        else {
+          let crowd = 0;
+          for (const n of npcs) if (Math.hypot(s.x - n.mesh.position.x, s.z - n.mesh.position.z) < 6) crowd++;
+          const here = cell(toTile(s.x), toTile(s.z));
+          amb.level((V.outdoor ? 0.12 : 0.22) + Math.min(0.5, crowd * 0.07) + (here === "N" ? 0.35 : 0) - (here === "Q" ? 0.25 : 0) + (who === "can" ? s.stress / 300 : 0));
+        }
       }
 
       // Oyuncu ve kamera
-      player.position.set(s.x, s.y + (chair ? 0 : Math.abs(Math.sin(bob)) * 0.05), s.z);
+      animatePerson(player, bob, walk, chair ? roll : undefined);
+      player.position.set(s.x, s.y + (chair ? 0 : Math.abs(Math.sin(bob)) * 0.05 * walk), s.z);
       player.rotation.y = s.heading + Math.PI;
       fwd.set(Math.sin(s.heading), 0, Math.cos(s.heading));
-      const back = dark ? 2.2 : 3.4;
-      const target = new THREE.Vector3(s.x - fwd.x * back, s.y + (dark ? 2.2 : 3.3), s.z - fwd.z * back);
+      // Kamera duvarın içine ya da arkasına geçmesin: arkadaki ilk duvarda dur
+      let back = dark ? 2.2 : 3.4;
+      for (let d = 0.3; d <= back; d += 0.15)
+        if (isWall(cell(toTile(s.x - fwd.x * d), toTile(s.z - fwd.z * d)))) {
+          back = Math.max(0.8, d - 0.25);
+          break;
+        }
+      const lift = Math.max(0, 2 - back) * 0.6;
+      const target = new THREE.Vector3(s.x - fwd.x * back, s.y + (dark ? 2.2 : 3.3) + lift, s.z - fwd.z * back);
       camPos.lerp(target, Math.min(1, dt * 6));
       camera.position.copy(camPos);
       camera.lookAt(s.x + fwd.x * 2, s.y + 0.9, s.z + fwd.z * 2);
@@ -803,6 +1312,9 @@ export function EmpathySim() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      clearTimeout(announceTimer);
+      amb?.stop();
+      stopAnnouncement();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {
@@ -831,14 +1343,14 @@ export function EmpathySim() {
           <>
             {/* Üst bilgi */}
             <div className="pointer-events-none absolute left-2 top-2 z-10 max-w-[60%] space-y-1.5 sm:left-3 sm:top-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-navy-950/70 px-3 py-1 text-xs font-bold text-white sm:text-sm">
+              <div className="inline-flex items-center gap-2 rounded-full bg-navy-950/70 px-3 py-1 text-xs font-semibold text-white sm:text-sm">
                 <span className="size-2.5 rounded-full" style={{ background: prof.renk }} />
                 {prof.ad} · {fmt(hud.time)}
               </div>
               <p className="rounded-xl bg-navy-950/70 px-3 py-1.5 text-xs text-white sm:text-sm">{hud.objective}</p>
               {who === "can" && (
                 <div className="w-40 rounded-xl bg-navy-950/70 px-3 py-1.5 sm:w-52">
-                  <p className="text-[11px] font-bold text-white">Kaygı</p>
+                  <p className="text-[11px] font-semibold text-white">Kaygı</p>
                   <div className="mt-1 h-2 rounded-full bg-white/20">
                     <div
                       className="h-2 rounded-full transition-[width]"
@@ -847,23 +1359,30 @@ export function EmpathySim() {
                   </div>
                 </div>
               )}
+              {(who === "elif" || who === "zeynep") && (
+                <p className="inline-flex items-center gap-1.5 rounded-xl bg-navy-950/70 px-3 py-1.5 text-xs text-white/80 sm:text-sm">
+                  <VolumeX className="size-4" strokeWidth={1.75} aria-hidden />
+                  {engeller.duyamiyorsun}
+                </p>
+              )}
               {who === "zeynep" && (
-                <p className={`rounded-xl px-3 py-1.5 text-xs font-bold sm:text-sm ${hud.tactile ? "bg-butter text-navy-900" : "bg-navy-950/70 text-white/60"}`}>
-                  {hud.tactile ? `✋ ${engeller.kabartma}` : "✋ …"}
+                <p className={`rounded-xl px-3 py-1.5 text-xs font-semibold sm:text-sm ${hud.tactile ? "bg-butter text-navy-900" : "bg-navy-950/70 text-white/60"}`}>
+                  <Hand className="mr-1.5 inline size-4 align-[-3px]" strokeWidth={1.75} aria-hidden />
+                  {hud.tactile ? engeller.kabartma : "…"}
                 </p>
               )}
             </div>
             {who !== "zeynep" && (
               <canvas
                 ref={mini}
-                width={COLS * 6}
-                height={ROWS * 6}
+                width={VENUES[who].map[0].length * 6}
+                height={VENUES[who].map.length * 6}
                 className="pointer-events-none absolute right-3 top-16 z-10 w-24 rounded-lg opacity-90 ring-2 ring-white/40 sm:w-36"
                 style={{ filter: who === "ali" ? "blur(1.2px)" : undefined }}
               />
             )}
             {hud.msg && (
-              <p className="pointer-events-none absolute inset-x-0 bottom-[34%] z-10 mx-auto w-fit max-w-[90%] rounded-2xl bg-navy-950/80 px-4 py-2 text-center text-sm font-bold text-white sm:text-base">
+              <p className="pointer-events-none absolute inset-x-0 bottom-[34%] z-10 mx-auto w-fit max-w-[90%] rounded-2xl bg-navy-950/80 px-4 py-2 text-center text-sm font-semibold text-white sm:text-base">
                 {hud.msg}
               </p>
             )}
@@ -872,8 +1391,8 @@ export function EmpathySim() {
         )}
         {phase === "menu" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">{genel.altBaslik}</p>
-            <h2 className="text-3xl font-bold sm:text-4xl">{genel.baslik}</h2>
+            <p className="text-sm font-semibold text-blue-300">{genel.altBaslik}</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">{genel.baslik}</h2>
             <p className="max-w-lg text-blue-100/90">{genel.aciklama}</p>
             <div className="grid w-full max-w-3xl grid-cols-2 gap-2 sm:grid-cols-5">
               {(Object.keys(ogrenciler) as OgrenciKodu[]).map((k) => (
@@ -881,15 +1400,16 @@ export function EmpathySim() {
                   key={k}
                   type="button"
                   onClick={() => begin(k)}
-                  className="rounded-2xl bg-white/10 p-3 text-left ring-1 ring-white/20 transition hover:-translate-y-0.5 hover:bg-white/20"
+                  className="rounded-2xl bg-white/10 p-3 text-left ring-1 ring-white/20 transition hover:bg-white/20"
                 >
-                  <span className="grid size-9 place-items-center rounded-full text-lg font-bold" style={{ background: ogrenciler[k].renk }}>
+                  <span className="grid size-9 place-items-center rounded-full text-lg font-semibold" style={{ background: ogrenciler[k].renk }}>
                     {ogrenciler[k].ad[0]}
                   </span>
-                  <span className="mt-2 block font-bold">
-                    {ogrenciler[k].ad} {completed[k] !== undefined && <span className="text-mint">✓</span>}
+                  <span className="mt-2 block font-semibold">
+                    {ogrenciler[k].ad} {completed[k] !== undefined && <Check className="inline size-4 text-mint" strokeWidth={2} aria-label="Tamamlandı" />}
                   </span>
                   <span className="block text-xs text-blue-100/80">{ogrenciler[k].durum}</span>
+                  <span className="mt-1 block text-xs text-blue-100/60">{ogrenciler[k].mekan}</span>
                 </button>
               ))}
             </div>
@@ -897,11 +1417,13 @@ export function EmpathySim() {
         )}
         {phase === "brief" && (
           <Screen>
-            <span className="grid size-16 place-items-center rounded-full text-3xl font-bold" style={{ background: prof.renk }}>
+            <span className="grid size-16 place-items-center rounded-full text-3xl font-semibold" style={{ background: prof.renk }}>
               {prof.ad[0]}
             </span>
-            <h2 className="text-3xl font-bold">{prof.ad}</h2>
-            <p className="text-blue-200">{prof.durum}</p>
+            <h2 className="text-3xl font-semibold">{prof.ad}</h2>
+            <p className="text-blue-200">
+              {prof.durum} · {prof.mekan}
+            </p>
             <p className="max-w-lg text-blue-100/90">{prof.tanitim}</p>
             <ul className="grid max-w-xl gap-1.5 text-left text-sm">
               {prof.kurallar.map((r) => (
@@ -910,6 +1432,10 @@ export function EmpathySim() {
                 </li>
               ))}
             </ul>
+            <p className="inline-flex items-center gap-2 text-sm text-blue-100/80">
+              {who === "elif" || who === "zeynep" ? <VolumeX className="size-4" strokeWidth={1.75} aria-hidden /> : <Volume2 className="size-4" strokeWidth={1.75} aria-hidden />}
+              {who === "elif" || who === "zeynep" ? genel.sessiz : genel.sesIpucu}
+            </p>
             <p className="text-sm text-blue-100/70">{touch ? genel.kontrolMobil : genel.kontrolPc}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <BigButton onClick={startRun}>Başla</BigButton>
@@ -921,7 +1447,7 @@ export function EmpathySim() {
         )}
         {phase === "paused" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Duraklatıldı</h2>
+            <h2 className="text-3xl font-semibold">Duraklatıldı</h2>
             <div className="flex gap-3">
               <BigButton onClick={() => setPhase("play")}>Devam et</BigButton>
               <BigButton tone="ghost" onClick={() => setPhase("menu")}>
@@ -932,15 +1458,15 @@ export function EmpathySim() {
         )}
         {phase === "aac" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">İletişim panon</p>
-            <h2 className="text-2xl font-bold">{engeller.gorevliSoru}</h2>
+            <p className="text-sm font-semibold text-blue-300">İletişim panon</p>
+            <h2 className="text-2xl font-semibold">{engeller.gorevliSoru}</h2>
             <p className="text-blue-100/80">Konuşamıyorsun. Panodan bir sembole dokun.</p>
-            {hud.msg === engeller.gorevliAnlamadi && <p className="font-bold text-peach">{engeller.gorevliAnlamadi}</p>}
+            {hud.msg === engeller.gorevliAnlamadi && <p className="font-semibold text-peach">{engeller.gorevliAnlamadi}</p>}
             <div className="grid grid-cols-3 gap-2">
               {iletisimPanosu.map((p) => (
-                <button key={p.ad} type="button" onClick={() => chooseAac(p.dogru)} className="rounded-2xl bg-white px-3 py-2 text-navy-900 transition hover:scale-105">
+                <button key={p.ad} type="button" onClick={() => chooseAac(p.dogru)} className="rounded-2xl bg-white px-3 py-2 text-navy-900 transition">
                   <span className="block text-3xl">{p.simge}</span>
-                  <span className="text-sm font-bold">{p.ad}</span>
+                  <span className="text-sm font-semibold">{p.ad}</span>
                 </button>
               ))}
             </div>
@@ -948,13 +1474,13 @@ export function EmpathySim() {
         )}
         {phase === "done" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-mint">{genel.bitti}</p>
-            <h2 className="text-3xl font-bold">
+            <p className="text-sm font-semibold text-mint">{genel.bitti}</p>
+            <h2 className="text-3xl font-semibold">
               {prof.ad} · {genel.sure} {fmt(result.time)}
             </h2>
             <div className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
               <div className="rounded-2xl bg-accent/25 p-3">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-peach">{genel.karsilasilan}</p>
+                <p className="text-xs font-semibold text-peach">{genel.karsilasilan}</p>
                 {result.met.length ? (
                   <ul className="mt-1 list-inside list-disc text-sm">
                     {result.met.map((m) => (
@@ -966,7 +1492,7 @@ export function EmpathySim() {
                 )}
               </div>
               <div className="rounded-2xl bg-success/25 p-3">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-mint">{genel.neKaldirir}</p>
+                <p className="text-xs font-semibold text-mint">{genel.neKaldirir}</p>
                 <ul className="mt-1 list-inside list-disc text-sm">
                   {prof.cozumler.map((c) => (
                     <li key={c}>{c}</li>

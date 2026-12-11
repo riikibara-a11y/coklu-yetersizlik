@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bolumler, type Engel } from "@/data/oyunlar/engeli-kir";
 import { sfx } from "@/lib/sfx";
+import { ScorePanel } from "./Leaderboard";
 import { BigButton, burst, C, FONT, GameFrame, rr, Screen, stepParticles, useBest, useCanvas, useKeys, useLoop, type Particle } from "./engine";
 
 const W = 800;
@@ -77,6 +78,9 @@ export function BreakBarriers() {
   const [hud, setHud] = useState({ level: 0, score: 0, lives: 3 });
   const [best, submitBest] = useBest("engeli-kir");
   const [cleared, setCleared] = useState<Engel[]>([]);
+  // Aynı seviyede 3 kez yenilen oyuncuya o seviyeden devam etme seçeneği sunulur
+  const [fails, setFails] = useState<number[]>([0, 0, 0]);
+  const [continued, setContinued] = useState(false);
 
   const g = useRef({
     level: 0,
@@ -100,8 +104,9 @@ export function BreakBarriers() {
 
   const newBall = (): Ball => ({ x: g.current.paddle.x, y: PADDLE_Y - BALL_R - 2, vx: 0, vy: 0, stuck: true, trail: [] });
 
-  const startLevel = useCallback((level: number, fresh: boolean) => {
+  const startLevel = useCallback((level: number, fresh: boolean, cont = false) => {
     const s = g.current;
+    if (fresh) setContinued(cont);
     s.level = level;
     if (fresh) {
       s.lives = 3;
@@ -200,11 +205,14 @@ export function BreakBarriers() {
       s.floats.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, text: `✓ ${br.barrier.cozum}`, life: 0, color: C.mint });
       // 1. bölümde yavaş top yok; 2 ve 3. bölümde hepsi var
       const kinds: DropKind[] = s.level === 0 ? ["wide", "multi", "multi", "pierce"] : ["wide", "multi", "slow", "pierce"];
-      const kind: DropKind = Math.random() < 0.12 ? "life" : kinds[Math.floor(Math.random() * kinds.length)];
+      // Can: 1. bölümde %15, 2 ve 3. bölümde %30 ihtimal
+      const kind: DropKind = Math.random() < (s.level === 0 ? 0.15 : 0.3) ? "life" : kinds[Math.floor(Math.random() * kinds.length)];
       s.drops.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, kind });
     } else {
       sfx.hit();
       s.score += 10 * br.max;
+      // Sağlam taşlardan da arada bir can düşer (2 ve 3. bölüm)
+      if (s.level > 0 && br.max > 1 && Math.random() < 0.05) s.drops.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, kind: "life" });
     }
   };
 
@@ -309,6 +317,7 @@ export function BreakBarriers() {
           s.halt = true;
           submitBest(s.score);
           setHud({ level: s.level, score: s.score, lives: 0 });
+          setFails((f) => f.map((v, i) => (i === s.level ? v + 1 : v)));
           setPhase("over");
         } else {
           s.balls = [newBall()];
@@ -347,8 +356,8 @@ export function BreakBarriers() {
         <canvas ref={ref} className="absolute inset-0 size-full cursor-none touch-none" />
         {phase === "intro" && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-300">3 bölüm · 15 engel</p>
-            <h2 className="text-3xl font-bold sm:text-4xl">Engeli Kır</h2>
+            <p className="text-sm font-semibold text-blue-300">3 bölüm · 15 engel</p>
+            <h2 className="text-3xl font-semibold sm:text-4xl">Engeli Kır</h2>
             <p className="max-w-md text-blue-100/90">
               Engel kişide değil, ortamda. Kırmızı taşlar ortamdaki engeller; onları kırınca çözüm ortaya çıkar ve bir güçlendirme düşer.
             </p>
@@ -359,25 +368,28 @@ export function BreakBarriers() {
         )}
         {phase === "paused" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Duraklatıldı</h2>
+            <h2 className="text-3xl font-semibold">Duraklatıldı</h2>
             <BigButton onClick={() => setPhase("play")}>Devam et</BigButton>
           </Screen>
         )}
         {(phase === "levelDone" || phase === "win") && (
           <Screen>
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-mint">{bolumler[hud.level].ad} tamamlandı</p>
-            <h2 className="text-3xl font-bold">{phase === "win" ? "Tüm engeller kalktı!" : "Ortam değişti"}</h2>
+            <p className="text-sm font-semibold text-mint">{bolumler[hud.level].ad} tamamlandı</p>
+            <h2 className="text-3xl font-semibold">{phase === "win" ? "Tüm engeller kalktı!" : "Ortam değişti"}</h2>
             <ul className="grid max-w-lg gap-1.5 text-left sm:grid-cols-2">
               {cleared.map((e) => (
                 <li key={e.engel} className="rounded-xl bg-white/10 px-3 py-2 text-sm">
                   <span className="text-blue-100/60 line-through">{e.engel}</span>
-                  <span className="block font-bold text-mint">✓ {e.cozum}</span>
+                  <span className="block font-semibold text-mint">✓ {e.cozum}</span>
                 </li>
               ))}
             </ul>
             <p className="text-lg">
               Puan: <b>{hud.score}</b>
             </p>
+            {phase === "win" && (
+              <ScorePanel game="engeli-kir" score={hud.score} blocked={continued ? "Kaldığın seviyeden devam ettiğin için bu skor tabloya yazılamaz. Tabloya girmek için baştan başla." : undefined} />
+            )}
             {phase === "win" ? (
               <BigButton onClick={() => startLevel(0, true)}>Yeniden oyna</BigButton>
             ) : (
@@ -387,18 +399,29 @@ export function BreakBarriers() {
         )}
         {phase === "over" && (
           <Screen>
-            <h2 className="text-3xl font-bold">Oyun bitti</h2>
+            <h2 className="text-3xl font-semibold">Oyun bitti</h2>
             <p className="text-lg">
               Puan: <b>{hud.score}</b> · Rekor: <b>{best}</b>
             </p>
-            <BigButton onClick={() => startLevel(0, true)}>Tekrar dene</BigButton>
+            <ScorePanel game="engeli-kir" score={hud.score} blocked={continued ? "Kaldığın seviyeden devam ettiğin için bu skor tabloya yazılamaz. Tabloya girmek için baştan başla." : undefined} />
+            <div className="flex flex-wrap justify-center gap-3">
+              <BigButton onClick={() => startLevel(0, true)}>Baştan başla</BigButton>
+              {hud.level > 0 && fails[hud.level] >= 3 && (
+                <BigButton tone="ghost" onClick={() => startLevel(hud.level, true, true)}>
+                  {hud.level + 1}. seviyeden devam et
+                </BigButton>
+              )}
+            </div>
+            {hud.level > 0 && fails[hud.level] >= 3 && (
+              <p className="max-w-sm text-xs text-blue-100/60">Kaldığın seviyeden devam edersen skorun tabloya yazılmaz.</p>
+            )}
           </Screen>
         )}
       </GameFrame>
       <div className="flex flex-wrap gap-2 text-sm">
         {(Object.keys(DROP_STYLE) as DropKind[]).map((k) => (
           <span key={k} className="chip bg-tint text-heading">
-            <span className="grid size-5 place-items-center rounded-full text-xs font-bold text-navy-900" style={{ background: DROP_STYLE[k].color }}>
+            <span className="grid size-5 place-items-center rounded-full text-xs font-semibold text-navy-900" style={{ background: DROP_STYLE[k].color }}>
               {DROP_STYLE[k].icon}
             </span>
             {DROP_STYLE[k].name}

@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { Callout, NextPage, OnThisPage, PageHero, SectionTitle } from "@/components/ui";
 
@@ -51,8 +49,8 @@ export default function EgitimPage() {
             <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {steps.map((s, i) => (
                 <Reveal as="li" key={s.t} delay={i * 0.05} className="card relative p-5">
-                  <span className="font-mono text-sm font-bold text-blue-500">Adım {i + 1}</span>
-                  <p className="mt-1 text-lg font-extrabold text-heading">{s.t}</p>
+                  <span className="font-mono text-sm font-semibold text-blue-500">Adım {i + 1}</span>
+                  <p className="mt-1 text-lg font-semibold text-heading">{s.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted">{s.d}</p>
                 </Reveal>
               ))}
@@ -74,7 +72,7 @@ export default function EgitimPage() {
               </Reveal>
             </div>
             <Reveal className="card mt-6 p-6">
-              <p className="font-extrabold text-heading">Sınıfta en sık kullanılan değerlendirme yöntemleri</p>
+              <p className="font-semibold text-heading">Sınıfta en sık kullanılan değerlendirme yöntemleri</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {["Aile görüşmesi", "Öğrenci gözlemi", "Kaba değerlendirme araçları", "Önceki kurumdan bilgi", "Portfolyo"].map((x) => (
                   <li key={x} className="chip bg-tint text-heading">
@@ -113,7 +111,7 @@ export default function EgitimPage() {
               ].map((x, i) => (
                 <Reveal key={x.t} delay={i * 0.07} className="card flex flex-col p-6">
                   <p className="chip w-fit bg-navy-900 text-white">{x.c}</p>
-                  <p className="mt-3 text-lg font-extrabold text-heading">{x.t}</p>
+                  <p className="mt-3 text-lg font-semibold text-heading">{x.t}</p>
                   <p className="mt-2 flex-1 text-sm leading-relaxed">{x.d}</p>
                 </Reveal>
               ))}
@@ -126,7 +124,7 @@ export default function EgitimPage() {
                   { v: "%39", l: "alternatif belgeyle mezun olanlar (tüm gruplar içinde en yüksek)" },
                 ].map((x) => (
                   <div key={x.v} className="border-line p-6 md:border-r last:border-r-0">
-                    <p className="font-display text-4xl font-extrabold text-brand">{x.v}</p>
+                    <p className="font-display text-4xl font-semibold text-brand">{x.v}</p>
                     <p className="mt-2 text-sm leading-relaxed">{x.l}</p>
                   </div>
                 ))}
@@ -148,8 +146,8 @@ export default function EgitimPage() {
             </SectionTitle>
             <Reveal className="mt-6">
               <div className="surface-dark rounded-3xl p-8">
-                <p className="text-sm font-bold uppercase tracking-[0.14em] text-blue-300">MEB destek eğitim programından bir kural</p>
-                <p className="mt-3 font-display text-xl font-bold leading-relaxed">
+                <p className="text-sm font-semibold text-blue-300">MEB destek eğitim programından bir kural</p>
+                <p className="mt-3 font-display text-xl font-semibold leading-relaxed">
                   Bedensel yetersizliği olan bireyin zihinsel, görme, işitme gibi başka bir yetersizliği de varsa, o ek yetersizlik alanının
                   programındaki modüllerden uygun hedefler seçilerek bireyin eğitim programına eklenmelidir.
                 </p>
@@ -160,11 +158,6 @@ export default function EgitimPage() {
               hazırlanmış programlardan hedefler birleştirilerek, ekip çalışmasıyla oluşturulur. BEP işlevsel becerileri, iletişimi, öz
               bakımı, hareketi ve sağlık gereksinimlerini birlikte ele almalıdır.
             </p>
-            <Reveal className="mt-6">
-              <Link href="/oyunlar/bep-ustasi" className="inline-flex items-center gap-2 font-bold text-brand hover:underline">
-                BEP Ustası oyununda bir BEP hazırla <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </Reveal>
           </section>
 
           {/* YÖNTEMLER */}
@@ -194,7 +187,7 @@ export default function EgitimPage() {
                 },
               ].map((x, i) => (
                 <Reveal key={x.t} delay={(i % 2) * 0.07} className="card p-6">
-                  <p className="text-lg font-extrabold text-heading">{x.t}</p>
+                  <p className="text-lg font-semibold text-heading">{x.t}</p>
                   <p className="mt-2 leading-relaxed">
                     {x.d}
                   </p>
@@ -225,7 +218,7 @@ export default function EgitimPage() {
                     style={{ background: ["#f2f4fe", "#e4e9fc", "#bcc8f6", "#4c63c9"][i], color: i === 3 ? "#fff" : undefined }}
                   >
                     <p className="font-mono text-sm opacity-70">0{i + 1}</p>
-                    <p className="mt-1 text-lg font-extrabold">{l.t}</p>
+                    <p className="mt-1 text-lg font-semibold">{l.t}</p>
                     <p className="mt-2 text-sm leading-relaxed">{l.ex}</p>
                   </div>
                 ))}
@@ -235,15 +228,12 @@ export default function EgitimPage() {
               </p>
             </Reveal>
             <Reveal className="card mt-6 p-6">
-              <p className="text-lg font-extrabold text-heading">Araştırmadan bir örnek</p>
+              <p className="text-lg font-semibold text-heading">Araştırmadan bir örnek</p>
               <p className="mt-2 leading-relaxed">
                 Ağır ve çoklu öğrenme yetersizliği olan altı yaşındaki iki çocukla yapılan bir çalışmada nesne referansları, jestler ve
                 işaretlerden oluşan bir AAC planı uygulandı ve her iki çocuğun iletişim becerileri gelişti. Başarının anahtarları: çocuğun
                 alıcı dil düzeyini anlamak ve ekip üyelerinin uzlaştığı tutarlı bir yaklaşım.
               </p>
-              <Link href="/oyunlar/denizin-sesi" className="mt-4 inline-flex items-center gap-2 font-bold text-brand hover:underline">
-                Deniz’in Sesi oyununda AAC’yi dene <ArrowRight className="size-4" aria-hidden />
-              </Link>
             </Reveal>
           </section>
 
@@ -255,21 +245,21 @@ export default function EgitimPage() {
             </SectionTitle>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               <Reveal className="card p-6">
-                <p className="font-extrabold text-heading">Uzaktan eğitim</p>
+                <p className="font-semibold text-heading">Uzaktan eğitim</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   Görme ve çoklu yetersizliği olan öğrencilerle çalışan öğretmenler; yetersizlik düzeyi, internete erişim ve teknoloji
                   kullanımında olumsuz deneyimler bildirdi, aile desteğiyle uyarlamalar yaptı.
                 </p>
               </Reveal>
               <Reveal delay={0.07} className="card p-6">
-                <p className="font-extrabold text-heading">Öğretmen adayları</p>
+                <p className="font-semibold text-heading">Öğretmen adayları</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   Bu öğrencilerle yapılan öğretmenlik uygulaması adayların algılarını olumlu yönde değiştirdi; adaylar kuramsal derslerin
                   uygulamayla desteklenmesi gerektiğini belirtti.
                 </p>
               </Reveal>
               <Reveal delay={0.14} className="card p-6">
-                <p className="font-extrabold text-heading">Öğretmen algıları</p>
+                <p className="font-semibold text-heading">Öğretmen algıları</p>
                 <p className="mt-2 text-sm leading-relaxed">
                   218 özel eğitim öğretmeninin metaforları “yoğun ilgi ve destek gereksinimi”, “bireysel farklılık” ve “eşsiz ve biriciklik”
                   gibi kategorilerde toplandı.

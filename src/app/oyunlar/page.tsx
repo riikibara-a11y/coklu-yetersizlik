@@ -16,13 +16,13 @@ export default function OyunlarPage() {
             <Reveal as="li" key={g.slug} delay={(i % 2) * 0.08}>
               <Link
                 href={`/oyunlar/${g.slug}`}
-                className="group card flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-blue-400"
+                className="group card flex h-full flex-col overflow-hidden transition hover:border-blue-400"
               >
-                <div className={`relative h-36 bg-gradient-to-br ${g.color} p-6 text-white`}>
-                  <span className="text-sm font-bold text-white/75">
+                <div className={`relative h-36 ${g.color} p-6 text-white`}>
+                  <span className="text-sm font-semibold text-white/75">
                     Oyun 0{i + 1} · {g.genre}
                   </span>
-                  <p className="mt-2 font-display text-2xl font-extrabold">{g.title}</p>
+                  <p className="mt-2 font-display text-2xl font-semibold">{g.title}</p>
                   <span
                     aria-hidden
                     className="absolute bottom-4 right-5 grid size-12 place-items-center rounded-full bg-white/15 text-xl transition group-hover:translate-x-1 group-hover:bg-white/25"

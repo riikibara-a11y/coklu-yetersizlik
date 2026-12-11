@@ -45,7 +45,7 @@ export default function TanimlarPage() {
             <Reveal>
               <figure className="card mt-6 overflow-hidden">
                 <div className="bg-navy-900 p-6 text-white">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-300">İngilizce tanım</p>
+                  <p className="text-xs font-semibold text-blue-300">İngilizce tanım</p>
                   <blockquote className="mt-2 text-lg leading-relaxed">
                     “Multiple disabilities means concomitant impairments (such as intellectual disability-blindness or intellectual
                     disability-orthopedic impairment), the combination of which causes such severe educational needs that they cannot be
@@ -54,7 +54,7 @@ export default function TanimlarPage() {
                   </blockquote>
                 </div>
                 <div className="p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Türkçe açıklama</p>
+                  <p className="text-xs font-semibold text-brand">Türkçe açıklama</p>
                   <p className="mt-2 text-lg leading-relaxed">
                     Çoklu yetersizlik; zihinsel yetersizlik–körlük ya da zihinsel yetersizlik–ortopedik yetersizlik gibi{" "}
                     <strong>eş zamanlı görülen yetersizliklerin, birleşik etkileri nedeniyle</strong> yalnızca bu yetersizliklerden birine
@@ -71,7 +71,7 @@ export default function TanimlarPage() {
                 { t: "Bir istisna", d: "İşitme-görme yetersizliği IDEA’da ayrı bir kategori olarak tanımlanır." },
               ].map((x, i) => (
                 <Reveal key={x.t} delay={i * 0.07} className="rounded-2xl bg-tint p-5">
-                  <p className="font-extrabold text-heading">{x.t}</p>
+                  <p className="font-semibold text-heading">{x.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-ink">{x.d}</p>
                 </Reveal>
               ))}
@@ -96,7 +96,7 @@ export default function TanimlarPage() {
                   hizmetlerinden yararlanamayan</strong> ve kendilerine özel hazırlanmış programlara ve uyarlamalara ihtiyaç duyan
                   bireylerdir. Her birey, etkilendiği yetersizlik türü ve derecesi bakımından biriciktir.
                 </p>
-                <p className="mt-5 text-sm font-bold uppercase tracking-[0.14em] text-brand">Örnek kombinasyonlar</p>
+                <p className="mt-5 text-sm font-semibold text-brand">Örnek kombinasyonlar</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {combos.map((c) => (
                     <li key={c} className="chip bg-navy-900 text-white">
@@ -119,7 +119,7 @@ export default function TanimlarPage() {
             <div className="mt-6 grid gap-5 md:grid-cols-2">
               <Reveal className="card p-6">
                 <p className="chip bg-tint text-brand">2006 · Resmî Gazete 26184</p>
-                <p className="mt-4 font-display text-lg font-bold leading-snug text-heading">
+                <p className="mt-4 font-display text-lg font-semibold leading-snug text-heading">
                   “Birden fazla yetersizliği olan birey: Birden fazla alanda görülen yetersizlik nedeniyle özel eğitim ve destek eğitim
                   hizmetine ihtiyacı olan bireyi”
                 </p>
@@ -141,7 +141,7 @@ export default function TanimlarPage() {
             </Reveal>
             <Reveal className="mt-5">
               <div className="rounded-2xl bg-tint p-5">
-                <p className="font-bold text-heading">MEB yayınlarında en yakın tanım</p>
+                <p className="font-semibold text-heading">MEB yayınlarında en yakın tanım</p>
                 <p className="mt-1 leading-relaxed">
                   MEB’in ortaöğretim kaynaştırma rehberinde <em>çok ağır düzeyde zihinsel yetersizliği olan birey</em>, zihinsel
                   yetersizliğin yanı sıra diğer yetersizlikleri de taşıyan; öz bakım, günlük yaşam ve temel akademik becerileri
@@ -159,11 +159,11 @@ export default function TanimlarPage() {
             </SectionTitle>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <Reveal className="card p-6">
-                <p className="font-display text-3xl font-extrabold text-brand">IQ / GB &lt; 35</p>
+                <p className="font-display text-3xl font-semibold text-brand">IQ / GB &lt; 35</p>
                 <p className="mt-2 text-sm">ya da gelişim yaşı 24 ayın altında: ağır veya ileri düzey zihinsel yetersizlik</p>
               </Reveal>
               <Reveal delay={0.08} className="card p-6">
-                <p className="font-display text-3xl font-extrabold text-brand">GMFCS IV–V</p>
+                <p className="font-display text-3xl font-semibold text-brand">GMFCS IV–V</p>
                 <p className="mt-2 text-sm">desteksiz yürüyememe: ileri düzey motor yetersizlik</p>
               </Reveal>
             </div>
@@ -183,10 +183,10 @@ export default function TanimlarPage() {
                   { n: "3", t: "Bireyselleştirme", d: "Tek yetersizliğe göre hazırlanmış hizmet yetmez; programlar kişiye özel olmalıdır." },
                 ].map((x) => (
                   <li key={x.n} className="card relative overflow-hidden p-6">
-                    <span aria-hidden className="absolute -right-2 -top-6 font-display text-8xl font-extrabold text-blue-50">
+                    <span aria-hidden className="absolute -right-2 -top-6 font-display text-8xl font-semibold text-blue-50">
                       {x.n}
                     </span>
-                    <p className="relative text-lg font-extrabold text-heading">{x.t}</p>
+                    <p className="relative text-lg font-semibold text-heading">{x.t}</p>
                     <p className="relative mt-1 text-muted">{x.d}</p>
                   </li>
                 ))}

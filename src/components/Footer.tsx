@@ -32,7 +32,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2.5">
             <Logo className="size-10" />
-            <p className="font-display text-lg font-extrabold">Çoklu Yetersizlik</p>
+            <p className="font-display text-lg font-semibold">Çoklu Yetersizlik</p>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-blue-100/85">
             Bu site Özel Eğitim ve Kaynaştırma dersi kapsamında yapılmıştır. Siteye dair herhangi bir hatayı tespit ederseniz aşağıdaki
@@ -40,7 +40,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Alt menü">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-blue-300">Bölümler</p>
+          <p className="text-sm font-semibold text-blue-300">Bölümler</p>
           <ul className="mt-3 grid grid-cols-2 gap-1.5 text-sm md:grid-cols-1">
             {navItems.map((n) => (
               <li key={n.href}>
