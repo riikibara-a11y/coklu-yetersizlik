@@ -33,10 +33,11 @@ const TURBO_GUARD = 3;
 
 /* Zorluk: koşu başlangıç hızından tavan hıza yumuşakça yaklaşır (eskiden doğrusal artıp 42'ye çıkıyordu) */
 type Diff = "kolay" | "orta" | "zor";
-const DIFF: Record<Diff, { ad: string; v0: number; vmax: number; aciklama: string }> = {
-  kolay: { ad: "Kolay", v0: 12, vmax: 22, aciklama: "Yavaş başlar, az hızlanır" },
-  orta: { ad: "Orta", v0: 14, vmax: 28, aciklama: "Dengeli hızlanma" },
-  zor: { ad: "Zor", v0: 16, vmax: 35, aciklama: "Hızlı başlar, çok hızlanır" },
+/* engel: zorluk ölçeğindeki (RATE_STEPS) engel/sn değerinin çarpanı */
+const DIFF: Record<Diff, { ad: string; v0: number; vmax: number; engel: number; aciklama: string }> = {
+  kolay: { ad: "Kolay", v0: 12, vmax: 22, engel: 0.8, aciklama: "Yavaş, daha az engel" },
+  orta: { ad: "Orta", v0: 14, vmax: 28, engel: 1, aciklama: "Dengeli hız ve engel" },
+  zor: { ad: "Zor", v0: 16, vmax: 35, engel: 1.2, aciklama: "Hızlı, daha çok engel" },
 };
 /** Bu kadar yol koşulunca (≈42.000 puan) başlangıç ile tavan arasındaki farkın %63'ü kapanır */
 const RAMP = 7000;
@@ -90,7 +91,8 @@ const density = (score: number) => Math.min(1, score / TARGET) ** 0.7;
 /** Bir sıradaki ortalama engel: 3'lü %15d, tekli %(65−40d), kalanı 2'li */
 const rowMean = (d: number) => 2 + 0.15 * d - (0.65 - 0.4 * d);
 /** Hedef engel/sn tutsun diye iki sıra arasındaki süre (sn); en az 0,45 sn */
-const rowGapSec = (score: number) => Math.max(0.45, rowMean(density(score)) / obstacleRate(score));
+const rowGapSec = (score: number, diff: Diff) =>
+  Math.max(0.45, rowMean(density(score)) / (obstacleRate(score) * DIFF[diff].engel));
 
 /** Her koşuda soruların sırası karışır (Fisher–Yates): kaybedip yeniden başlayan farklı sorular görür */
 function shuffledOrder() {
@@ -410,7 +412,7 @@ export function SchoolRun() {
         spawnRow();
         // Aralık hıza göre ölçeklenir: koşu hızlandıkça sıralar seyrekleşir, tepki süresi korunur
         // Ortalama aralık hedefi tutar: ±1,5 birimlik rastgelelik ortalamayı değiştirmez
-        s.nextRow = Math.max(8, v * rowGapSec(score()) - 1.5) + rnd() * 3;
+        s.nextRow = Math.max(8, v * rowGapSec(score(), s.diff) - 1.5) + rnd() * 3;
       }
 
       for (const o of s.objs) {
