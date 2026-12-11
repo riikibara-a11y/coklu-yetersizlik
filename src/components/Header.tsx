@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { navItems } from "@/data/nav";
 import { SettingsButton } from "./A11yPanel";
 import { Logo } from "./Logo";
-import { SearchButton } from "./SiteSearch";
 
 export function Header() {
   const pathname = usePathname();
@@ -70,7 +69,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <SearchButton />
           <SettingsButton />
           <button
             type="button"
