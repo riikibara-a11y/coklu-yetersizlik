@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Book } from "@/data/media";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const cover = (b: Book) => `${BASE}/kitaplar/${b.kapak}`;
+const cover = (b: Book) =>
+  b.kapak.startsWith("http://") || b.kapak.startsWith("https://") || b.kapak.startsWith("data:")
+    ? b.kapak
+    : `${BASE}/kitaplar/${b.kapak}`;
 
 export function BookShelf({ books }: { books: Book[] }) {
   const [open, setOpen] = useState<Book | null>(null);

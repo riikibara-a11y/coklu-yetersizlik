@@ -18,7 +18,7 @@ export function PageHero({
     <section className="surface-dark relative overflow-hidden">
       <div className="container-page relative z-10 pb-5 pt-12 sm:pt-20 md:pb-20">
         <Reveal>
-          <p className="braille-mark text-sm font-medium text-blue-300">{eyebrow}</p>
+          <p className="text-sm font-medium text-blue-300">{eyebrow}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-[1.1] sm:text-5xl">{title}</h1>
           <div className="mt-5 max-w-2xl text-lg leading-relaxed text-blue-100/90">{lead}</div>
           {children}
@@ -34,7 +34,7 @@ export function SectionTitle({ id, kicker, title, children }: { id?: string; kic
   return (
     <Reveal>
       <div id={id} className="scroll-mt-24">
-        {kicker && <p className="braille-mark text-sm font-medium text-brand">{kicker}</p>}
+        {kicker && <p className="text-sm font-medium text-brand">{kicker}</p>}
         <h2 className="mt-2 text-3xl font-semibold text-heading sm:text-4xl">{title}</h2>
         {children && <div className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">{children}</div>}
       </div>

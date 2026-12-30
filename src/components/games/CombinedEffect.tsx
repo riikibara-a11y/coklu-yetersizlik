@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Check, RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { kartlar, metinler as M, senaryolar, ucluNot, type KartKodu } from "@/data/oyunlar/birlesik-etki";
+import { useSiteContent } from "@/components/ContentProvider";
+import type { KartKodu } from "@/data/oyunlar/birlesik-etki";
 
 const keyOf = (a: KartKodu, b: KartKodu) => [a, b].sort().join("+");
 
@@ -21,6 +22,8 @@ const positions = {
 } as const;
 
 export function CombinedEffect() {
+  const { content } = useSiteContent();
+  const { kartlar, senaryolar, metinler: M, ucluNot } = content.oyunVerileri.birlesikEtki;
   const [selected, setSelected] = useState<KartKodu[]>([]);
 
   const toggle = (k: KartKodu) => setSelected((s) => (s.includes(k) ? s.filter((x) => x !== k) : s.length >= 3 ? s : [...s, k]));

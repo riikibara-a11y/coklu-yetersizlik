@@ -1,9 +1,38 @@
 rules_version = '2';
 
-// Skor tablosu kuralları: herkes okuyabilir, yalnızca geçerli yeni skor eklenebilir;
-// var olan skor değiştirilemez ve silinemez (silme yalnızca Firebase konsolundan).
+// Skor tablosu ve Site İçerik Yönetimi (CMS) kuralları:
+// 1. Skor tablosu: herkes okuyabilir, yalnızca geçerli yeni skor eklenebilir.
+// 2. Site içerikleri (/cms/siteContent): tüm ziyaretçiler okuyabilir; yalnızca
+//    yönetici şifresiyle (/cms_auth/verify üzerinden atomik batch ile) güncellenebilir.
+//    /cms_auth/verify okuma izni kapalı olduğundan şifre asla dışarıya okunamaz.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function validAdminKey(pw) {
+      return pw is string
+        && pw.size() >= 4
+        && pw.size() <= 128
+        && hashing.sha256(pw.toUtf8()).toHexString().lower()
+           == 'c1e7aff5f2111d208e530892038cad998bf982a523dc9411b6d5d5fc5f542933';
+    }
+
+    match /cms_auth/verify {
+      allow read: if false;
+      allow write: if request.resource.data.keys().hasOnly(['key', 'nonce'])
+        && request.resource.data.nonce is int
+        && validAdminKey(request.resource.data.key);
+    }
+
+    match /cms/siteContent {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['payload', 'nonce', 'updatedAt'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000
+        && request.resource.data.nonce is int
+        && (resource == null || request.resource.data.nonce > resource.data.nonce)
+        && getAfter(/databases/$(database)/documents/cms_auth/verify).data.nonce == request.resource.data.nonce
+        && validAdminKey(getAfter(/databases/$(database)/documents/cms_auth/verify).data.key);
+    }
+
     match /leaderboards/{game}/scores/{id} {
       function validGame() {
         return game in ['engeli-kir', 'mit-avcisi', 'okul-kosusu', 'destek-yilani'];

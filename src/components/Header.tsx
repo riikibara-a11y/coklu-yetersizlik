@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { navItems } from "@/data/nav";
 import { SettingsButton } from "./A11yPanel";
+import { useSiteContent } from "./ContentProvider";
 import { Logo } from "./Logo";
 
 export function Header() {
+  const { content } = useSiteContent();
+  const navItems = content.genel.nav;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -35,9 +37,9 @@ export function Header() {
       className={`surface-dark sticky top-0 z-50 transition-shadow ${scrolled ? "shadow-[0_1px_0_rgba(255,255,255,0.06),0_4px_12px_-6px_rgba(6,17,31,0.5)]" : ""}`}
     >
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 font-display text-white" aria-label="Çoklu Yetersizlik – ana sayfa">
+        <Link href="/" className="flex items-center gap-2.5 font-display text-white" aria-label={`${content.genel.siteAdi} – ana sayfa`}>
           <Logo className="size-9" />
-          <span className="text-[1.05rem] font-semibold tracking-tight">Çoklu Yetersizlik</span>
+          <span className="text-[1.05rem] font-semibold tracking-tight">{content.genel.siteAdi}</span>
         </Link>
 
         <nav aria-label="Ana menü" className="hidden xl:block">

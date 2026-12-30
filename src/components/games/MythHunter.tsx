@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/immutability -- oyun durumu ref'lerde tutulur ve her karede değiştirilir */
 
 import { useEffect, useRef, useState } from "react";
+import { useSiteContent } from "@/components/ContentProvider";
 import { gercekler, mitler, type Ifade } from "@/data/oyunlar/mitler";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
@@ -77,6 +78,7 @@ const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 const ghostSolid = (e: Enemy) => e.t !== "ghost" || (e.wob / 6) % 3 < 1.9;
 
 export function MythHunter() {
+  useSiteContent();
   const { ref, ctx } = useCanvas(W, H);
   const touch = useIsTouch();
   const [phase, setPhase] = useState<Phase>("intro");

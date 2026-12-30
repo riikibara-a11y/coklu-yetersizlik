@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useSiteContent } from "@/components/ContentProvider";
 import { engeller, genel, iletisimPanosu, ogrenciler, type OgrenciKodu } from "@/data/oyunlar/empati";
 import { Check, Hand, Volume2, VolumeX } from "lucide-react";
 import { announce, schoolAmbience, schoolBell, sfx, stopAnnouncement } from "@/lib/sfx";
@@ -368,6 +369,7 @@ function stairHeight(map: string[], x: number, z: number) {
 
 /* ------------------------------------------------------------------ */
 export function EmpathySim() {
+  useSiteContent();
   const touch = useIsTouch();
   const [phase, setPhaseState] = useState<Phase>("menu");
   const [who, setWho] = useState<OgrenciKodu>("ali");

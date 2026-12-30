@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getFirestore, type Firestore } from "firebase/firestore/lite";
+import { getFirestore, setLogLevel, type Firestore } from "firebase/firestore/lite";
 
 /*
  * Firebase web yapılandırması. Bu değerler gizli değildir (tarayıcıya zaten gider);
@@ -20,6 +20,7 @@ let db: Firestore | null = null;
 export function getDb(): Firestore | null {
   if (!firebaseEnabled) return null;
   if (!db) {
+    setLogLevel("silent");
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     db = getFirestore(app);
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSiteContent } from "@/components/ContentProvider";
 import { ogrenciler } from "@/data/oyunlar/destek-yilani";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
@@ -30,6 +31,7 @@ const CTRL_KEY = "destek-yilani-kontrol";
 const STICK_DEAD = 0.45;
 
 export function SupportSnake() {
+  useSiteContent();
   const { ref, ctx } = useCanvas(W, H);
   const frame = useRef<HTMLDivElement>(null);
   const touch = useIsTouch();

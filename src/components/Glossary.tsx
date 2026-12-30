@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { glossary, type GlossaryTerm } from "@/data/glossary";
+import type { GlossaryTerm } from "@/data/glossary";
+import { useSiteContent } from "./ContentProvider";
 
 const categories: ("Tümü" | GlossaryTerm["category"])[] = [
   "Tümü",
@@ -17,16 +18,18 @@ const categories: ("Tümü" | GlossaryTerm["category"])[] = [
 const norm = (s: string) => s.toLocaleLowerCase("tr-TR");
 
 export function Glossary() {
+  const { content } = useSiteContent();
+  const glossary = content.sozluk;
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof categories)[number]>("Tümü");
 
   const list = useMemo(() => {
     const nq = norm(q.trim());
-    return glossary
+    return [...glossary]
       .filter((t) => cat === "Tümü" || t.category === cat)
       .filter((t) => !nq || norm(`${t.term} ${t.aka ?? ""} ${t.definition}`).includes(nq))
       .sort((a, b) => a.term.localeCompare(b.term, "tr"));
-  }, [q, cat]);
+  }, [q, cat, glossary]);
 
   return (
     <div>

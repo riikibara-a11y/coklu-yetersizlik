@@ -1,12 +1,27 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowLeft } from "lucide-react";
-import { games } from "@/data/nav";
+import Link from "next/link";
+import { useSiteContent } from "@/components/ContentProvider";
+import { games as defaultGames } from "@/data/nav";
 
 /** Tüm oyun sayfaları için ortak başlık ve gezinme. */
-export function GameShell({ slug, children, howTo }: { slug: (typeof games)[number]["slug"]; children: React.ReactNode; howTo: React.ReactNode }) {
-  const idx = games.findIndex((g) => g.slug === slug);
-  const g = games[idx];
-  const next = games[(idx + 1) % games.length];
+export function GameShell({
+  slug,
+  children,
+  howTo,
+}: {
+  slug: (typeof defaultGames)[number]["slug"];
+  children: React.ReactNode;
+  howTo: React.ReactNode;
+}) {
+  const { content } = useSiteContent();
+  const games = content.oyunListesi.length ? content.oyunListesi : defaultGames;
+  const idx = Math.max(0, games.findIndex((g) => g.slug === slug));
+  const g = games[idx] ?? defaultGames[0];
+  const next = games[(idx + 1) % games.length] ?? defaultGames[0];
+  const resolvedHowTo = slug === "birlesik-etki" ? content.oyunVerileri.birlesikEtki.metinler.sayfaAciklamasi : howTo;
+
   return (
     <>
       <section className={`${g.color} text-white`}>
@@ -18,7 +33,7 @@ export function GameShell({ slug, children, howTo }: { slug: (typeof games)[numb
             Oyun {idx + 1} / {games.length} · {g.genre}
           </p>
           <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{g.title}</h1>
-          {howTo && <div className="mt-2 max-w-2xl text-white/90">{howTo}</div>}
+          {resolvedHowTo && <div className="mt-2 max-w-2xl text-white/90">{resolvedHowTo}</div>}
         </div>
       </section>
       <div className="container-page mt-8">{children}</div>

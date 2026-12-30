@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/immutability -- oyun durumu ref'lerde tutulur ve her karede değiştirilir */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSiteContent } from "@/components/ContentProvider";
 import { bolumler, type Engel } from "@/data/oyunlar/engeli-kir";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
@@ -75,6 +76,7 @@ function buildLevel(level: number): Brick[] {
 type Phase = "intro" | "play" | "paused" | "levelDone" | "over" | "win";
 
 export function BreakBarriers() {
+  useSiteContent();
   const { ref, ctx } = useCanvas(W, H);
   const [phase, setPhase] = useState<Phase>("intro");
   const [hud, setHud] = useState({ level: 0, score: 0, lives: 3 });

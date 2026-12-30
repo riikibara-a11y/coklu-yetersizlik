@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/immutability -- oyun durumu ref'lerde tutulur ve her karede değiştirilir */
 
 import { useEffect, useRef, useState } from "react";
+import { useSiteContent } from "@/components/ContentProvider";
 import { sorular, type Soru } from "@/data/oyunlar/kosu-sorulari";
 import { sfx } from "@/lib/sfx";
 import { ScorePanel } from "./Leaderboard";
@@ -19,7 +20,7 @@ const ZFAR = 70;
 const TARGET = 150_000;
 /* Yakın kırpma düzlemi: araçlar kameranın yanından geçip ekranın altından tamamen çıkana kadar çizilir */
 const ZNEAR = -4.5;
-const QUESTIONS = Math.min(15, sorular.length);
+const getQuestionGoal = () => Math.min(15, Math.max(1, sorular.length));
 const GRAVITY = 27;
 /* Soru ekranındaki altınla alınan araçlar */
 const TOOLS = {
@@ -135,6 +136,8 @@ function proj(x: number, z: number) {
 }
 
 export function SchoolRun() {
+  useSiteContent();
+  const QUESTIONS = getQuestionGoal();
   const { ref, ctx } = useCanvas(W, H);
   const frame = useRef<HTMLDivElement>(null);
   const touch = useIsTouch();
@@ -841,7 +844,7 @@ function AdminPanel({
           ["Puan", score().toLocaleString("tr-TR")],
           ["Engel/sn", (obstacleRate(score()) * DIFF[s.diff].engel).toFixed(1)],
           ["Hız", speed().toFixed(1)],
-          ["Soru", `${s.askedQ} / ${QUESTIONS}`],
+          ["Soru", `${s.askedQ} / ${getQuestionGoal()}`],
           ["Sonraki soru", s.spawnedQ > s.askedQ ? "yolda" : `${Math.max(0, s.qTimer).toFixed(0)} sn`],
           ["Altın", `★ ${s.coins}`],
         ].map(([k, v]) => (
@@ -862,7 +865,7 @@ function AdminPanel({
         <button
           type="button"
           className={btn}
-          disabled={!playing || s.askedQ >= QUESTIONS || s.spawnedQ > s.askedQ}
+          disabled={!playing || s.askedQ >= getQuestionGoal() || s.spawnedQ > s.askedQ}
           onClick={cheat((s) => {
             s.objs.push({ kind: "card", lane: s.lane, z: 6, len: KIND.card.len, y: 0, color: "" });
             s.spawnedQ += 1;
@@ -1182,7 +1185,7 @@ function draw(c: CanvasRenderingContext2D, s: S, dt: number, sc: number, v: numb
   c.fillStyle = C.white;
   c.font = FONT(15);
   c.textAlign = "center";
-  c.fillText(`? ${s.askedQ}/${QUESTIONS}   ★ ${s.coins}`, W / 2, 30);
+  c.fillText(`? ${s.askedQ}/${getQuestionGoal()}   ★ ${s.coins}`, W / 2, 30);
   const status = [
     s.turbo > 0 ? `2× hız ${Math.ceil(s.turbo)} sn` : "",
     s.guard > 0 ? `Koruma ${Math.ceil(s.guard)} sn` : "",
