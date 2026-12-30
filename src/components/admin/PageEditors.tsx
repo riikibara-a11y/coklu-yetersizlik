@@ -1431,6 +1431,25 @@ export function OyunlarVeHakkimizdaEditor({ data, update }: { data: SiteContent;
           addLabel="Kişi ekle"
           onChange={(ekip) => update((p) => ({ ...p, hakkimizda: { ...p.hakkimizda, ekip } }))}
         />
+        <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+          {data.hakkimizda.ekip.map((member, idx) => (
+            <Field
+              key={`${member}-${idx}`}
+              label={`${member || `Üye ${idx + 1}`} · Profil Görseli / GIF (İsteğe bağlı)`}
+              value={data.hakkimizda.ekipGorselleri?.[member] ?? ""}
+              placeholder="Resim veya GIF linki (https://...)"
+              onChange={(url) =>
+                update((p) => ({
+                  ...p,
+                  hakkimizda: {
+                    ...p.hakkimizda,
+                    ekipGorselleri: { ...(p.hakkimizda.ekipGorselleri ?? {}), [member]: url },
+                  },
+                }))
+              }
+            />
+          ))}
+        </div>
       </PanelCard>
     </div>
   );

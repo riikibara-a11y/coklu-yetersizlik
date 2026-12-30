@@ -311,6 +311,17 @@ export function OyunlarView() {
   );
 }
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+function resolveMemberAvatar(name: string, map?: Record<string, string>): string | null {
+  const raw = map?.[name]?.trim() || (/semih\s+bayo[ğg]lu/i.test(name) ? "semih.gif" : "");
+  if (!raw) return null;
+  if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("data:")) {
+    return raw.replace(/\.gifv(\?.*)?$/i, ".gif$1");
+  }
+  return `${BASE}/ekip/${raw}`;
+}
+
 export function HakkimizdaView() {
   const { content } = useSiteContent();
   const c = content.hakkimizda;
@@ -322,19 +333,32 @@ export function HakkimizdaView() {
         <section>
           <SectionTitle kicker={c.ekipKicker} title={c.ekipBaslik} />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {c.ekip.map((n, i) => (
-              <Reveal as="li" key={`${n}-${i}`} delay={i * 0.06} className="card flex items-center gap-4 p-5">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-navy-800 font-display text-lg font-semibold text-white">
-                  {n
-                    .trim()
-                    .split(/\s+/)
-                    .filter(Boolean)
-                    .map((p) => p[0])
-                    .join("")}
-                </span>
-                <span className="font-semibold text-heading">{n}</span>
-              </Reveal>
-            ))}
+            {c.ekip.map((n, i) => {
+              const avatar = resolveMemberAvatar(n, c.ekipGorselleri);
+              return (
+                <Reveal as="li" key={`${n}-${i}`} delay={i * 0.06} className="card flex items-center gap-4 p-5">
+                  {avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda harici ve yerel GIF doğrudan gösterilir
+                    <img
+                      src={avatar}
+                      alt={n}
+                      referrerPolicy="no-referrer"
+                      className="size-14 shrink-0 rounded-full object-cover object-center ring-2 ring-blue-400/40"
+                    />
+                  ) : (
+                    <span className="grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-navy-800 font-display text-lg font-semibold text-white">
+                      {n
+                        .trim()
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .map((p) => p[0])
+                        .join("")}
+                    </span>
+                  )}
+                  <span className="font-semibold text-heading">{n}</span>
+                </Reveal>
+              );
+            })}
           </ul>
         </section>
       </div>

@@ -889,62 +889,62 @@
       "lead": "Çoklu yetersizliği olan çocukların anneleriyle yapılan görüşmelerde anneler tanıyı öğrendikleri günden bugüne neler yaşadıklarını kendi sözleriyle anlattı. Aşağıdaki kartlar bu anlatımlardan derlendi.",
       "tepkiler": [
         {
-          "tema": "İlk Şok",
+          "tema": "",
           "soz": "Sanki dünyam başıma yıkıldı.",
           "ozet": "Tanıyı öğrendiği gün bu sorunu yaşayan dünyadaki tek insanmış gibi hissettiğini anlatıyor."
         },
         {
-          "tema": "Neden Biz?",
+          "tema": "",
           "soz": "Niye biz dedi niye bizde.",
           "ozet": "Eşi uzun süre “neden biz” diye sordu; anne bu soruların bir anlamı olmadığını, daha kötüsünün de olabileceğini söyleyerek onu yatıştırmaya çalıştı."
         },
         {
-          "tema": "Kabullenmenin Uzun Yolu",
+          "tema": "",
           "soz": "Hayat bizim için durdu.",
           "ozet": "Tedavisi olmadığını öğrendiklerinde bütün kapıların kapandığını hissettiler; iki yıl sonra bile tam kabullendiklerini söyleyemiyorlar."
         },
         {
-          "tema": "Evdeki Sessizlik",
+          "tema": "",
           "soz": "Evimizin içinde hep bi sessizlik vardı.",
           "ozet": "Eşler konuyu uzun süre hiç konuşmadı, birbirinden gizli ağladı ve aile büyüklerine nasıl söyleyeceklerini kara kara düşündü."
         },
         {
-          "tema": "İçine Kapanma",
+          "tema": "",
           "soz": "Kendimi eve kapatmıştım.",
           "ozet": "İlk yıl neredeyse kimseyle görüşmediğini, bütün gün evde kaldığını ve stresten sağlığının bozulduğunu anlatıyor."
         },
         {
-          "tema": "Suçlanmak",
+          "tema": "",
           "soz": "Bu derdi bu sıkıntıyı sen getirdin.",
           "ozet": "Eşinin ailesi “bizim ailemizde böyle bir şey yok” diyerek anneyi suçladı; anne kendini dışlanmış hissetti."
         },
         {
-          "tema": "Acıma Değil, Yardım",
+          "tema": "",
           "soz": "Bana oturduğun yerden acıma.",
           "ozet": "“Ah vah” denmesini istemiyor; ona göre gerçek iyilik, birkaç saat çocuğa bakıp annenin bir nefes almasını sağlamak."
         },
         {
-          "tema": "Destek Bulan Aileler",
+          "tema": "",
           "soz": "Hepsi bana çok destek olarak yanaştılar.",
           "ozet": "Bazı anneler ise ailelerinden destek gördü; yakınları çocukla nasıl iletişim kurulacağını birlikte araştırdı."
         },
         {
-          "tema": "Yetmeyen Eğitim",
+          "tema": "",
           "soz": "Haftada iki gün eğitim asla yeterli değil.",
           "ozet": "Haftada iki gün 40 dakikalık bireysel ders ve fizik tedavinin çocuğunun ihtiyacını karşılamadığını söylüyor."
         },
         {
-          "tema": "Bedenin Yorgunluğu",
+          "tema": "",
           "soz": "Bi yarım günüm gidiyo.",
           "ozet": "Kasılmaları olan çocuğunu kucağında yıkamak, giydirmek ve taramak saatler sürüyor; anne bel fıtığıyla bu yükü taşımaya çalışıyor."
         },
         {
-          "tema": "Gelecek Kaygısı",
+          "tema": "",
           "soz": "Ben öldükten sonra benim gibi bakabilirler mi?",
           "ozet": "En büyük endişesi kendisi olmadığında çocuğuna kimin, nasıl bakacağı."
         }
       ],
-      "cevreBaslik": "Çevreden Beklediklerimiz",
+      "cevreBaslik": "Çevreden Bekledikleri",
       "cevreMaddeler": [
         "Rahatsız edici şekilde bakmamaları",
         "Yadırgamamaları",
@@ -952,7 +952,7 @@
         "Anlayış göstermeleri",
         "Acımamaları"
       ],
-      "devletBaslik": "Devletten Beklediklerimiz",
+      "devletBaslik": "Devletten Bekledikleri",
       "devletMaddeler": [
         "Çoklu yetersizliğe özgü okullar açılması",
         "Maddi ve manevi destek",
@@ -969,7 +969,7 @@
     "hero": {
       "eyebrow": "",
       "title": "Türkiye’de Çoklu Yetersizlik",
-      "lead": "Mevzuatta tanımın kaybolmasından MEB’in son yıllardaki yayınlarına, Türkiye’de çoklu yetersizliğin nerede durduğuna bakıyoruz."
+      "lead": ""
     },
     "zaman": {
       "kicker": "",
@@ -1355,7 +1355,10 @@
       "Semih Bayoğlu",
       "Zelluh Ölgün",
       "Fahrettin Serin"
-    ]
+    ],
+    "ekipGorselleri": {
+      "Semih Bayoğlu": "semih.gif"
+    }
   },
   "oyunVerileri": {
     "okulKosusu": {

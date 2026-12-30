@@ -608,13 +608,16 @@ const rawDefaultContent = {
 
   hakkimizda: {
     hero: {
-      eyebrow: "Hakkımızda",
-      title: "Bu siteyi kim, neden hazırladı?",
+      eyebrow: "",
+      title: "Hakkımızda",
       lead: "Necmettin Erbakan Üniversitesi, Özel Eğitim ve Kaynaştırma dersi kapsamında, 4. sınıf A şubesi 8. Grup olarak “Çoklu Yetersizlik” konusunu çalıştık.",
     },
-    ekipKicker: "Grup 8",
-    ekipBaslik: "Ekip",
+    ekipKicker: "",
+    ekipBaslik: "Grup 8",
     ekip: ["Berat Mercan", "Semih Bayoğlu", "Zelluh Ölgün", "Fahrettin Serin"],
+    ekipGorselleri: {
+      "Semih Bayoğlu": "semih.gif",
+    } as Record<string, string>,
   },
 
   oyunVerileri: {
