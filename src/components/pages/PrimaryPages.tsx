@@ -162,8 +162,8 @@ export function HomeView() {
         <div className="surface-dark">
           <div className="container-page py-16">
             <Reveal>
-              <p className="text-sm font-semibold text-blue-300">{c.oyunlarUst}</p>
-              <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{c.oyunlarBaslik}</h2>
+              {c.oyunlarUst.trim() && <p className="text-sm font-semibold text-blue-300">{c.oyunlarUst}</p>}
+              <h2 className={`${c.oyunlarUst.trim() ? "mt-2" : ""} text-3xl font-semibold sm:text-4xl`}>{c.oyunlarBaslik}</h2>
             </Reveal>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {games.map((g, i) => (
@@ -187,15 +187,17 @@ export function HomeView() {
       </section>
 
       {/* ALINTI */}
-      <section className="container-page mt-24">
-        <Reveal>
-          <figure className="mx-auto max-w-3xl text-center">
-            <blockquote className="font-display text-2xl font-semibold leading-snug text-heading sm:text-3xl">
-              “{c.alinti}”
-            </blockquote>
-          </figure>
-        </Reveal>
-      </section>
+      {c.alinti.trim() && (
+        <section className="container-page mt-24">
+          <Reveal>
+            <figure className="mx-auto max-w-3xl text-center">
+              <blockquote className="font-display text-2xl font-semibold leading-snug text-heading sm:text-3xl">
+                “{c.alinti}”
+              </blockquote>
+            </figure>
+          </Reveal>
+        </section>
+      )}
     </>
   );
 }
@@ -258,15 +260,15 @@ export function TanimlarView() {
                 <p className="leading-relaxed">
                   {renderHighlight(c.meb.kartMetin, "tek bir yetersizlikten etkilenen bireylere sunulan özel eğitim hizmetlerinden yararlanamayan", "")}
                 </p>
-                <p className="mt-5 text-sm font-semibold text-brand">{c.meb.ornekBaslik}</p>
+                {c.meb.ornekBaslik.trim() && <p className="mt-5 text-sm font-semibold text-brand">{c.meb.ornekBaslik}</p>}
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {c.meb.kombinasyonlar.map((k, i) => (
+                  {c.meb.kombinasyonlar.filter((k) => k.trim()).map((k, i) => (
                     <li key={`${k}-${i}`} className="chip bg-navy-900 text-white">
                       {k}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-sm text-muted">{c.meb.altNot}</p>
+                {c.meb.altNot.trim() && <p className="mt-4 text-sm text-muted">{c.meb.altNot}</p>}
               </div>
             </Reveal>
           </section>
@@ -291,12 +293,14 @@ export function TanimlarView() {
                 {c.mevzuat.calloutBody}
               </Callout>
             </Reveal>
-            <Reveal className="mt-5">
-              <div className="rounded-2xl bg-tint p-5">
-                <p className="font-semibold text-heading">{c.mevzuat.yakinTanimBaslik}</p>
-                <p className="mt-1 leading-relaxed">{c.mevzuat.yakinTanimMetin}</p>
-              </div>
-            </Reveal>
+            {(c.mevzuat.yakinTanimBaslik.trim() || c.mevzuat.yakinTanimMetin.trim()) && (
+              <Reveal className="mt-5">
+                <div className="rounded-2xl bg-tint p-5">
+                  {c.mevzuat.yakinTanimBaslik.trim() && <p className="font-semibold text-heading">{c.mevzuat.yakinTanimBaslik}</p>}
+                  {c.mevzuat.yakinTanimMetin.trim() && <p className="mt-1 leading-relaxed">{c.mevzuat.yakinTanimMetin}</p>}
+                </div>
+              </Reveal>
+            )}
           </section>
 
           {/* AÇY */}
@@ -312,7 +316,7 @@ export function TanimlarView() {
                 </Reveal>
               ))}
             </div>
-            <p className="mt-4 leading-relaxed">{c.acy.altNot}</p>
+            {c.acy.altNot.trim() && <p className="mt-4 leading-relaxed">{c.acy.altNot}</p>}
           </section>
 
           {/* ORTAK */}
@@ -326,7 +330,7 @@ export function TanimlarView() {
                       {idx + 1}
                     </span>
                     <p className="relative text-lg font-semibold text-heading">{x.t}</p>
-                    <p className="relative mt-1 text-muted">{x.d}</p>
+                    {x.d.trim() && <p className="relative mt-1 text-muted">{x.d}</p>}
                   </li>
                 ))}
               </ol>
@@ -558,16 +562,20 @@ export function EgitimView() {
                 </Reveal>
               ))}
             </div>
-            <Reveal className="card mt-6 overflow-hidden">
-              <div className="grid md:grid-cols-3">
-                {c.ortamlar.istatistikler.map((x, i) => (
-                  <div key={`${x.v}-${i}`} className="border-line p-6 last:border-r-0 md:border-r">
-                    <p className="font-display text-4xl font-semibold text-brand">{x.v}</p>
-                    <p className="mt-2 text-sm leading-relaxed">{x.l}</p>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+            {c.ortamlar.istatistikler.some((x) => x.v.trim() || x.l.trim()) && (
+              <Reveal className="card mt-6 overflow-hidden">
+                <div className="grid md:grid-cols-3">
+                  {c.ortamlar.istatistikler
+                    .filter((x) => x.v.trim() || x.l.trim())
+                    .map((x, i) => (
+                      <div key={`${x.v}-${i}`} className="border-line p-6 last:border-r-0 md:border-r">
+                        {x.v.trim() && <p className="font-display text-4xl font-semibold text-brand">{x.v}</p>}
+                        {x.l.trim() && <p className="mt-2 text-sm leading-relaxed">{x.l}</p>}
+                      </div>
+                    ))}
+                </div>
+              </Reveal>
+            )}
             <p className="mt-6 leading-relaxed">{c.ortamlar.altMetin}</p>
           </section>
 
@@ -578,8 +586,8 @@ export function EgitimView() {
             </SectionTitle>
             <Reveal className="mt-6">
               <div className="surface-dark rounded-3xl p-8">
-                <p className="text-sm font-semibold text-blue-300">{c.bep.kutuUst}</p>
-                <p className="mt-3 font-display text-xl font-semibold leading-relaxed">{c.bep.kutuMetin}</p>
+                {c.bep.kutuUst.trim() && <p className="text-sm font-semibold text-blue-300">{c.bep.kutuUst}</p>}
+                <p className={`${c.bep.kutuUst.trim() ? "mt-3" : ""} font-display text-xl font-semibold leading-relaxed`}>{c.bep.kutuMetin}</p>
               </div>
             </Reveal>
             <p className="mt-6 leading-relaxed">{c.bep.altMetin}</p>
@@ -622,12 +630,14 @@ export function EgitimView() {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-sm text-muted">{c.aac.altNot}</p>
+              {c.aac.altNot.trim() && <p className="mt-3 text-sm text-muted">{c.aac.altNot}</p>}
             </Reveal>
-            <Reveal className="card mt-6 p-6">
-              <p className="text-lg font-semibold text-heading">{c.aac.ornekBaslik}</p>
-              <p className="mt-2 leading-relaxed">{c.aac.ornekMetin}</p>
-            </Reveal>
+            {(c.aac.ornekBaslik.trim() || c.aac.ornekMetin.trim()) && (
+              <Reveal className="card mt-6 p-6">
+                {c.aac.ornekBaslik.trim() && <p className="text-lg font-semibold text-heading">{c.aac.ornekBaslik}</p>}
+                {c.aac.ornekMetin.trim() && <p className="mt-2 leading-relaxed">{c.aac.ornekMetin}</p>}
+              </Reveal>
+            )}
           </section>
 
           {/* DESTEK */}

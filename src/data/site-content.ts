@@ -1,3 +1,4 @@
+import defaultJson from "./default-content.json";
 import { beklentiler, tepkiler, type Tepki } from "./aile-tepkileri";
 import { glossary, type GlossaryTerm } from "./glossary";
 import { books, films, videos, type Book, type Film, type Video } from "./media";
@@ -651,7 +652,10 @@ const rawDefaultContent = {
 export type SiteContent = typeof rawDefaultContent;
 
 /** Değişmez fabrika varsayılanları (sıfırlama işlemleri için referans). */
-export const defaultSiteContent: SiteContent = clone(rawDefaultContent);
+export const defaultSiteContent: SiteContent = mergeSiteContent(
+  clone(rawDefaultContent),
+  defaultJson,
+);
 
 export function cloneDefaultContent(): SiteContent {
   return clone(defaultSiteContent);

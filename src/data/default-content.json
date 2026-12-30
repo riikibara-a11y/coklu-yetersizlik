@@ -1,0 +1,2109 @@
+{
+  "genel": {
+    "siteAdi": "Çoklu Yetersizlik",
+    "nav": [
+      {
+        "href": "/tanimlar",
+        "label": "Tanımlar"
+      },
+      {
+        "href": "/anlamak",
+        "label": "Anlamak"
+      },
+      {
+        "href": "/egitim",
+        "label": "Eğitim ve Destek"
+      },
+      {
+        "href": "/aileler",
+        "label": "Aileler"
+      },
+      {
+        "href": "/turkiye",
+        "label": "Türkiye"
+      },
+      {
+        "href": "/oyunlar",
+        "label": "Oyunlar"
+      },
+      {
+        "href": "/medya",
+        "label": "Film ve Kitap"
+      }
+    ],
+    "hakkimizdaEtiketi": "Hakkımızda",
+    "footerBolumlerBaslik": "Bölümler",
+    "footerAciklama": "Bu site Özel Eğitim ve Kaynaştırma dersi kapsamında yapılmıştır. Siteye dair herhangi bir hatayı tespit ederseniz aşağıdaki iletişim adresimden bana ulaşabilirsiniz.",
+    "iletisimEposta": "riikibara@gmail.com",
+    "footerDaireler": [
+      "Görme",
+      "İşitme",
+      "Hareket"
+    ]
+  },
+  "oyunListesi": [
+    {
+      "slug": "okul-kosusu",
+      "title": "Okul Koşusu",
+      "genre": "Sonsuz Koşu",
+      "short": "Engellerden kaç, soru kartlarını topla, 150.000 puana ulaş.",
+      "color": "bg-blue-600"
+    },
+    {
+      "slug": "mit-avcisi",
+      "title": "Mit Avcısı",
+      "genre": "Nişancı",
+      "short": "Dört yönden gelen yaratıkları vur; mitleri avla, gerçeklere dokunma.",
+      "color": "bg-[#c44a5d]"
+    },
+    {
+      "slug": "destek-yilani",
+      "title": "Destek Yılanı",
+      "genre": "Yılan",
+      "short": "Beş öğrenciye doğru destekleri topla, yanlışlardan kaçın.",
+      "color": "bg-success"
+    },
+    {
+      "slug": "engeli-kir",
+      "title": "Engeli Kır",
+      "genre": "Tuğla Kırma",
+      "short": "Ortamdaki engelleri kır, güçlendirmeleri topla, üç bölümü bitir.",
+      "color": "bg-[#c0683f]"
+    },
+    {
+      "slug": "birlesik-etki",
+      "title": "Birleşik Etki Laboratuvarı",
+      "genre": "Keşif",
+      "short": "Yetersizlikleri birleştir, gerçek hayattan bir günün nasıl değiştiğini oku.",
+      "color": "bg-[#6a55b8]"
+    },
+    {
+      "slug": "onun-yerinde",
+      "title": "Onun Yerinde",
+      "genre": "3B Simülasyon",
+      "short": "5 farklı öğrencinin gözünden okulda sınıfına ulaşmaya çalış; çevresel engelleri yaşa.",
+      "color": "bg-navy-700"
+    }
+  ],
+  "anaSayfa": {
+    "heroBaslikOn": "Yetersizlikler ",
+    "heroBaslikVurgu": "toplanmaz,",
+    "heroBaslikSon": " etkileşir.",
+    "heroAciklama": "Çoklu yetersizlik, birden fazla yetersizliğin aynı bireyde birlikte görülmesidir. Asıl mesele sayıları değil, birlikte yarattıkları yeni ihtiyaçlardır.",
+    "heroKalinIfade": "yeni ihtiyaçlardır",
+    "butonBir": "Tanımlarla Başla",
+    "butonIki": "Oyunları Keşfet",
+    "istatistikler": [
+      {
+        "value": "%0,5–1",
+        "label": "Okul çağındaki çocuklar içinde tahmini oran"
+      },
+      {
+        "value": "%20–40",
+        "label": "İşitme yetersizliği olan çocuklarda ek yetersizlik görülme oranı"
+      },
+      {
+        "value": "%16",
+        "label": "ABD’de zamanının çoğunu genel sınıfta geçiren çoklu yetersizliği olan öğrenciler"
+      },
+      {
+        "value": "?",
+        "label": "Türkiye’de kesin sayı ve oran bilinmiyor"
+      }
+    ],
+    "anaFikirKicker": "",
+    "anaFikirBaslik": "Neden 1 + 1 ≠ 2?",
+    "anaFikirMetin": "ABD’nin IDEA düzenlemesine göre çoklu yetersizlikte belirleyici olan, yetersizliklerin birleşik etkisinin tek bir yetersizliğe yönelik özel eğitim programıyla karşılanamayacak ihtiyaçlar doğurmasıdır. Görme yetersizliğinde kullanılan Braille, ince motor güçlüğü de olan bir çocuk için tek başına çözüm olmaz. İki ayrı çözüm yan yana konunca ortaya yeni bir ihtiyaç çıkar.",
+    "vennSol": "Görme",
+    "vennSag": "Bedensel",
+    "vennOrtaUst": "Yeni",
+    "vennOrtaAlt": "İhtiyaçlar",
+    "vennOrtaNot": "sesli kitap",
+    "vennBaglanti": "Birleşik Etki Laboratuvarı’nda Kendin Dene",
+    "bolumlerKicker": "",
+    "bolumlerBaslik": "Sitede Neler Var?",
+    "bolumKartlari": [
+      {
+        "href": "/tanimlar",
+        "title": "Tanımlar",
+        "desc": "IDEA, MEB ve Türk mevzuatına göre çoklu yetersizlik; aranabilir terimler sözlüğü."
+      },
+      {
+        "href": "/anlamak",
+        "title": "Çoklu Yetersizliği Anlamak",
+        "desc": "Yaygınlık, nedenler, beş gelişim alanında özellikler ve sağlık boyutu."
+      },
+      {
+        "href": "/egitim",
+        "title": "Eğitim ve Destek",
+        "desc": "Tanılama, eğitim ortamları, BEP, öğretim yöntemleri, AAC ve yardımcı teknoloji."
+      },
+      {
+        "href": "/aileler",
+        "title": "Aileler",
+        "desc": "Ailelerin yaşadığı güçlükler, iş birliği ve annelerin kendi sözleriyle tepkileri."
+      },
+      {
+        "href": "/turkiye",
+        "title": "Türkiye’de Durum",
+        "desc": "Mevzuattaki boşluk, MEB programları ve Türkçe araştırmalar."
+      },
+      {
+        "href": "/oyunlar",
+        "title": "Oyunlar",
+        "desc": "Konuyu oynayarak öğrenmek için kısa oyunlar."
+      },
+      {
+        "href": "/medya",
+        "title": "Film, Kitap ve Video",
+        "desc": "Filmler, kitaplar ve kısa eğitim videoları."
+      }
+    ],
+    "oyunlarUst": "",
+    "oyunlarBaslik": "Oyunlar",
+    "oyunOynaEtiketi": "Oyna →",
+    "alinti": "Farklı renkler, farklı tuvaller."
+  },
+  "tanimlar": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Çoklu Yetersizlik Nedir?",
+      "lead": "Birden fazla yetersizliğin aynı bireyde eş zamanlı görülmesidir. Çoklu yetersizlikler farklı ihtiyaçlar doğurur."
+    },
+    "idea": {
+      "kicker": "",
+      "title": "IDEA’ya Göre Çoklu Yetersizlik",
+      "enLabel": "İngilizce Tanım",
+      "enQuote": "“Multiple disabilities means concomitant impairments (such as intellectual disability-blindness or intellectual disability-orthopedic impairment), the combination of which causes such severe educational needs that they cannot be accommodated in special education programs solely for one of the impairments. Multiple disabilities does not include deaf-blindness.”",
+      "trLabel": "Türkçe Açıklama",
+      "trText": "Çoklu yetersizlik; zihinsel yetersizlik–körlük ya da zihinsel yetersizlik–ortopedik yetersizlik gibi eş zamanlı görülen yetersizliklerin, birleşik etkileri nedeniyle yalnızca bu yetersizliklerden birine yönelik özel eğitim programlarında karşılanamayacak kadar ağır eğitsel ihtiyaçlar doğurmasıdır. İşitme-görme yetersizliği bu kategoriye dâhil değildir.",
+      "kartlar": [
+        {
+          "t": "Eş Zamanlılık",
+          "d": "Yetersizlikler aynı anda vardır; biri diğerinin geçici sonucu değildir."
+        },
+        {
+          "t": "Birleşik Etki",
+          "d": "Belirleyici olan, yetersizliklerin birlikte yarattığı eğitsel ihtiyaçtır."
+        },
+        {
+          "t": "Bir İstisna",
+          "d": "İşitme-görme yetersizliği IDEA’da ayrı bir kategori olarak tanımlanır."
+        }
+      ],
+      "calloutTitle": "Terimin Söylemedikleri",
+      "calloutBody": "“Çoklu yetersizlik” geniş bir terimdir: kaç yetersizlik olduğunu, hangileri olduğunu ya da her birinin ne kadar ağır olduğunu tek başına söylemez. Bu yüzden her çocuk ayrı ayrı tanınmalıdır."
+    },
+    "meb": {
+      "kicker": "",
+      "title": "MEB’e Göre Çoklu Yetersizlik",
+      "lead": "MEB’e göre çoklu yetersizlik, “birden fazla yetersizlik türünün bireyde eş zamanlı olarak görülmesi durumu”dur.",
+      "kartMetin": "Çoklu yetersizliği olan bireyler, tek bir yetersizlikten etkilenen bireylere sunulan özel eğitim hizmetlerinden yararlanamayan ve kendilerine özel hazırlanmış programlara ve uyarlamalara ihtiyaç duyan bireylerdir. Her birey, etkilendiği yetersizlik türü ve derecesi bakımından biriciktir.",
+      "ornekBaslik": "Örnek Kombinasyonlar",
+      "kombinasyonlar": [
+        "Zihin + İşitme",
+        "Zihin + Görme",
+        "Zihin + Bedensel",
+        "Zihin + Otizm Spektrum Bozukluğu",
+        "İşitme + Otizm Spektrum Bozukluğu",
+        "Görme + Bedensel"
+      ],
+      "altNot": ""
+    },
+    "mevzuat": {
+      "kicker": "",
+      "title": "Yönetmelikte Çoklu Yetersizlik",
+      "lead": "",
+      "kart2006Etiket": "2006 · Resmî Gazete 26184",
+      "kart2006Metin": "“Birden fazla yetersizliği olan birey: Birden fazla alanda görülen yetersizlik nedeniyle özel eğitim ve destek eğitim hizmetine ihtiyacı olan birey...”",
+      "kart2018Etiket": "2018 · Resmî Gazete 30471 (yürürlükte)",
+      "kart2018Metin": "Tanımlar maddesinde bu ifadeye ayrı bir tanım olarak yer verilmez. Konu, Madde 13 “Birden fazla yetersizliği olan bireylerin eğitimi” başlığı altında yalnızca eğitim ortamı açısından düzenlenir.",
+      "calloutTitle": "Neden Önemli?",
+      "calloutBody": "Mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup yoktur; ağır düzeyde yetersizlik daha çok zihinsel yetersizliğin bir alt dalı olarak ele alınır. Tanımın olmaması, hizmetlerin planlanmasını ve istatistik tutulmasını zorlaştırır.",
+      "yakinTanimBaslik": "MEB Yayınlarında En Yakın Tanım",
+      "yakinTanimMetin": "MEB’in ortaöğretim kaynaştırma rehberinde çok ağır düzeyde zihinsel yetersizliği olan birey, zihinsel yetersizliğin yanı sıra diğer yetersizlikleri de taşıyan; öz bakım, günlük yaşam ve temel akademik becerileri edinemediği için ömür boyu bakım ve sürekli gözetime ihtiyaç duyan birey olarak tanımlanır."
+    },
+    "acy": {
+      "kicker": "",
+      "title": "Ağır ve Çoklu Yetersizlik (PIMD)",
+      "lead": "Uluslararası alanyazında, ileri düzeyde zihinsel ve motor yetersizliğin birlikte görüldüğü grup için “profound intellectual and multiple disabilities” (PIMD) terimi kullanılır.",
+      "kartlar": [
+        {
+          "deger": "IQ ",
+          "aciklama": "Ağır ve çoklu yetersizliği olan bireylerin IQ puanları 35’in altındadır."
+        },
+        {
+          "deger": "GMFCS IV–V",
+          "aciklama": "Serebral palsili (SP) bireylerde kaba motor fonksiyonların en ileri düzeyde kısıtlandığı iki sınıflandırma basamağını ifade eder."
+        }
+      ],
+      "altNot": "Uluslararası literatürde GMFCS IV–V + IQ kuralı, bir bireyin PIMD (Ağır Zihinsel ve Çoklu Yetersizlikler) grubuna dahil edilebilmesi için ağır bilişsel ve ağır motor sınırlılıkları aynı anda taşıması gerektiğini belirten temel ölçüttür. Fakat aynı zamanda PIMD resmî bir tıbbi tanı kodu olmadığı için tanım ve terminolojisinde henüz tam bir birlik yoktur."
+    },
+    "ortak": {
+      "kicker": "",
+      "title": "Tanımların Ortak Noktası",
+      "maddeler": [
+        {
+          "t": "Birden Fazla Yetersizlik",
+          "d": ""
+        },
+        {
+          "t": "Birleşik Etki",
+          "d": ""
+        },
+        {
+          "t": "Bireyselleştirme",
+          "d": ""
+        }
+      ]
+    },
+    "sozlukBolumu": {
+      "kicker": "",
+      "title": "Terimler Sözlüğü",
+      "lead": "Sitede ve kaynaklarda sık geçen terimler. Arayabilir ya da kategoriye göre filtreleyebilirsiniz."
+    },
+    "sonraki": {
+      "label": "Çoklu Yetersizliği Anlamak",
+      "desc": "Ne kadar yaygın, neden olur, hangi özellikleri gösterir?"
+    }
+  },
+  "sozluk": [
+    {
+      "term": "Çoklu Yetersizlik",
+      "aka": "Multiple disabilities",
+      "category": "Temel kavram",
+      "definition": "Birden fazla yetersizlik türünün bireyde eş zamanlı olarak görülmesi. Belirleyici olan, yetersizliklerin birleşik etkisinin tek bir yetersizliğe yönelik hizmetlerle karşılanamayacak eğitsel ihtiyaçlar doğurmasıdır.",
+      "cite": [
+        "meb2024",
+        "cfr300"
+      ]
+    },
+    {
+      "term": "Ağır ve Çoklu Yetersizlik (AÇY)",
+      "aka": "PIMD / PMLD",
+      "category": "Temel kavram",
+      "definition": "İleri düzeyde zihinsel yetersizliğe ileri düzeyde motor yetersizliğin ve çoğu zaman başka yetersizlik ve sağlık sorunlarının eşlik ettiği durum. Uluslararası alanyazında tanım ve terimler konusunda tam bir birlik yoktur.",
+      "cite": [
+        "zandbelt2025",
+        "kizir2018"
+      ]
+    },
+    {
+      "term": "Birleşik Etki",
+      "category": "Temel kavram",
+      "definition": "Yetersizliklerin toplanmayıp etkileşmesi. Örneğin görme yetersizliğinde kullanılan Braille, ince motor güçlüğü olan bir çocuk için tek başına çözüm olmaz; bu yüzden yeni ve birleşik destekler gerekir.",
+      "cite": [
+        "cfr300",
+        "cpir"
+      ]
+    },
+    {
+      "term": "İşitme-Görme Yetersizliği",
+      "category": "Temel kavram",
+      "definition": "Görme ve işitme yetersizliğinin birlikte görülmesi. ABD’deki IDEA düzenlemesi bu durumu çoklu yetersizlik kategorisinin dışında, ayrı bir kategori olarak tanımlar.",
+      "cite": [
+        "cfr300"
+      ]
+    },
+    {
+      "term": "Başat Yetersizlik",
+      "category": "Temel kavram",
+      "definition": "Bireyde en belirgin olan yetersizlik. Evrensel bir tanı ölçütü olmadığı için çoklu yetersizliği olan bireyler çoğu zaman başat yetersizlikleriyle tanılanır; bu da yaygınlığın tahminini zorlaştırır.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "IDEA",
+      "category": "Mevzuat ve hizmet",
+      "definition": "ABD’deki Engelli Bireyler Eğitim Yasası’nın (IDEA) uygulama yönetmeliğinde, çoklu yetersizlik 34 C.F.R. § 300.8(c)(7) bendinde tanımlanır.",
+      "cite": [
+        "cfr300"
+      ]
+    },
+    {
+      "term": "Özel Eğitim Hizmetleri Yönetmeliği",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Türkiye’de özel eğitim hizmetlerini düzenleyen yönetmelik. 2006 metni “birden fazla yetersizliği olan birey” tanımını içeriyordu; yürürlükteki 2018 metninde bu tanım tanımlar maddesinde yer almaz, konu Madde 13’te düzenlenir.",
+      "cite": [
+        "oehy2006",
+        "oehy2018"
+      ]
+    },
+    {
+      "term": "BEP",
+      "aka": "Bireyselleştirilmiş Eğitim Programı",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Özel eğitim ihtiyacı olan bireyin gelişim özellikleri, eğitim ihtiyaçları ve performansı doğrultusunda hazırlanan, destek eğitim hizmetlerini de içeren özel eğitim programı.",
+      "cite": [
+        "oehy2018"
+      ]
+    },
+    {
+      "term": "RAM",
+      "aka": "Rehberlik ve Araştırma Merkezi",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Türkiye’de özel gereksinimli bireylerin eğitsel değerlendirme ve tanılama sürecini yürüten MEB birimi.",
+      "cite": [
+        "yurekli2022"
+      ]
+    },
+    {
+      "term": "Eğitsel Değerlendirme ve Tanılama",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Bireyin eğitim ihtiyaçlarını belirlemek için yapılan çok yönlü değerlendirme. Ağır ve çoklu yetersizlikte standart testler çoğu zaman uygun değildir; gözlem, aile görüşmesi ve portfolyo gibi yöntemler öne çıkar.",
+      "cite": [
+        "meb2025b",
+        "isitan2023"
+      ]
+    },
+    {
+      "term": "Kaynaştırma / Bütünleştirme",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Özel eğitim ihtiyacı olan bireylerin destek eğitim hizmetleri de sunularak akranlarıyla birlikte tam zamanlı ya da özel eğitim sınıflarında yarı zamanlı eğitim alması.",
+      "cite": [
+        "oehy2018"
+      ]
+    },
+    {
+      "term": "Destek Eğitim Odası",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Tam zamanlı kaynaştırma/bütünleştirme yoluyla eğitim alan öğrencilere ihtiyaç duydukları alanlarda destek eğitim verilen ortam.",
+      "cite": [
+        "oehy2018"
+      ]
+    },
+    {
+      "term": "Evde Eğitim",
+      "category": "Mevzuat ve hizmet",
+      "definition": "Sağlık sorunu nedeniyle en az on iki hafta örgün eğitime devam edemeyeceği uzman hekimlerce belgelenen öğrencilere sunulan eğitim hizmeti.",
+      "cite": [
+        "oehy2018"
+      ]
+    },
+    {
+      "term": "AAC",
+      "aka": "Alternatif ve Destekleyici İletişim",
+      "category": "İletişim ve teknoloji",
+      "definition": "Konuşmayı destekleyen ya da onun yerini alan iletişim yolları: jestler, işaretler, nesneler, resim kartları, iletişim panoları ve sesli çıktı veren cihazlar.",
+      "cite": [
+        "meb2024",
+        "harding2011"
+      ]
+    },
+    {
+      "term": "Nesne Referansı",
+      "category": "İletişim ve teknoloji",
+      "definition": "Bir etkinliği ya da kavramı temsil eden somut nesne. Sembolik iletişime henüz geçmemiş çocuklar için kullanılır; örneğin bir kaşık “yemek zamanı”nı anlatır.",
+      "cite": [
+        "harding2011"
+      ]
+    },
+    {
+      "term": "Sembolik Olmayan İletişim",
+      "category": "İletişim ve teknoloji",
+      "definition": "Bakış, nefes alıp verme, gülümseme, beden hareketi gibi kişiye özgü iletişim davranışları. Çevredekilerin bu sinyalleri tanıması iletişimin ilk adımıdır.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Yardımcı Teknoloji",
+      "category": "İletişim ve teknoloji",
+      "definition": "Bireyin işlevselliğini ve bağımsızlığını artıran araç ve cihazlar; bilgisayar araçları, uyarlanmış klavyeler, anahtarlar (switch) ve tekerlekli sandalyelerdir.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Anahtar (Switch) ve Tarama",
+      "category": "İletişim ve teknoloji",
+      "definition": "Elini ya da parmaklarını kullanmakta güçlük çeken bireyler için tek bir büyük düğme. Seçenekler sırayla vurgulanır (tarama), birey istediği seçenek vurgulandığında düğmeye basar."
+    },
+    {
+      "term": "İşlevsel Beceri",
+      "category": "Öğretim",
+      "definition": "Bireyin günlük yaşamda doğrudan kullanacağı beceri. Örneğin kaşıkla yemek yemek, resim kartıyla alışveriş yapmak.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Toplum Temelli Öğretim",
+      "category": "Öğretim",
+      "definition": "Becerinin, kullanılacağı gerçek ortamda öğretilmesi. Örneğin para hesaplamanın markette öğretilmesi. Genellemeyi kolaylaştırır.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Görev Analizi",
+      "category": "Öğretim",
+      "definition": "Bir beceriyi küçük, öğretilebilir adımlara bölme. Ağır yetersizliği olan öğrencilerin akademik öğretiminde de etkili bulunmuştur.",
+      "cite": [
+        "knight2010"
+      ]
+    },
+    {
+      "term": "Sistematik İpucu",
+      "aka": "Sabit bekleme süreli / eş zamanlı ipucuyla öğretim",
+      "category": "Öğretim",
+      "definition": "Öğretmenin ipuçlarını planlı biçimde sunup giderek geri çektiği kanıta dayalı öğretim yöntemleri.",
+      "cite": [
+        "knight2010",
+        "altindag2023"
+      ]
+    },
+    {
+      "term": "Çok Disiplinli Ekip",
+      "category": "Öğretim",
+      "definition": "Aile, öğretmenler, hekim, fizyoterapist, dil ve konuşma terapisti ile odyolog gibi farklı uzmanların birlikte çalışmasıdır; çoklu yetersizliğin tanılanması ve eğitimi bu yaklaşımı gerektirir.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Problem Davranış",
+      "category": "Öğretim",
+      "definition": "Kendine ya da çevreye zarar veren davranışlar. Çoğu zaman yetersiz iletişim becerilerinden ya da görevi tamamlayacak becerinin eksikliğinden kaynaklanır; yani bir şey anlatma çabası olabilir.",
+      "cite": [
+        "meb2024"
+      ]
+    },
+    {
+      "term": "Serebral Palsi (SP)",
+      "category": "Sağlık",
+      "definition": "Gelişmekte olan beyindeki hasara bağlı hareket ve duruş bozukluğu. Beslenme, epilepsi, görme ve dil-konuşma sorunları eşlik edebilir; her SP’li çocukta zihinsel yetersizlik yoktur.",
+      "cite": [
+        "meb2025a"
+      ]
+    },
+    {
+      "term": "Epilepsi",
+      "category": "Sağlık",
+      "definition": "Beyindeki düzensiz elektriksel etkinliğe bağlı tekrarlayan nöbetler. Çoklu yetersizliği olan bireylerde sık görülür; serebral palsili çocukların %22–40’ında eşlik eder.",
+      "cite": [
+        "meb2025a",
+        "zandbelt2025"
+      ]
+    },
+    {
+      "term": "GMFCS",
+      "aka": "Kaba Motor Fonksiyon Sınıflama Sistemi",
+      "category": "Sağlık",
+      "definition": "Hareket becerilerini beş düzeyde sınıflayan sistem. IV ve V. düzeyler ileri motor yetersizliği ifade eder ve ağır ve çoklu yetersizlik tanımlarında kullanılır.",
+      "cite": [
+        "zandbelt2025"
+      ]
+    },
+    {
+      "term": "Serebral (Kortikal) Görme Bozukluğu",
+      "aka": "CVI",
+      "category": "Sağlık",
+      "definition": "Göz sağlıklı olduğu hâlde beynin görsel bilgiyi işlemesindeki sorundan kaynaklanan görme güçlüğü. Çoklu yetersizliği olan bireylerde görülebilen sağlık durumlarındandır.",
+      "cite": [
+        "meb2024"
+      ]
+    }
+  ],
+  "anlamak": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Çoklu Yetersizliği Anlamak",
+      "lead": "Ne kadar yaygın? Neden ortaya çıkar? Çoklu yetersizliği olan bireyler hangi özellikleri gösterir?"
+    },
+    "yayginlik": {
+      "kicker": "",
+      "title": "Ne Kadar Yaygın?",
+      "lead": "Çoklu yetersizlik için evrensel bir tanı ölçütü yoktur; bireyler çoğu zaman başat yetersizlikleriyle tanılanır. Bu yüzden sayıları kesin olarak bilmek zordur.",
+      "kartlar": [
+        {
+          "deger": "%0,5–1",
+          "aciklama": "Okul çağındaki çocuklar içinde çoklu yetersizliği olanların tahmini oranı.",
+          "vurgulu": false
+        },
+        {
+          "deger": "≤ %2",
+          "aciklama": "ABD’de IDEA kapsamında hizmet alan 3–21 yaş öğrenciler içindeki pay.",
+          "vurgulu": false
+        },
+        {
+          "deger": "Bilinmiyor",
+          "aciklama": "Türkiye’de çoklu yetersizliği olan bireylerin genel nüfus içindeki sayısı ve oranı.",
+          "vurgulu": true
+        }
+      ],
+      "callout1Title": "Sayım Kuralı Neden Önemli?",
+      "callout1Body": "ABD istatistiklerinde birden fazla yetersizliği olduğu hâlde yalnızca birinden hizmet alan çocuk o kategoride sayılır; ancak birden fazla kategoride hizmet alan çocuk “çoklu yetersizlik” olarak kaydedilir. Yani resmî rakamlar gerçek yaygınlığı olduğundan düşük gösterebilir.",
+      "callout2Title": "Ek Yetersizlik İstisna Değil",
+      "callout2Body": "MEB’e göre işitme yetersizliği olan çocukların yaklaşık %20–40’ında otizm, zihinsel yetersizlik, DEHB, serebral palsi, Down sendromu ya da öğrenme güçlüğü gibi ek yetersizlikler görülebilir. Zihinsel yetersizliğe ek yetersizlik ve sağlık sorunlarının eşlik etmesi de oldukça fazla rastlanılan bir durumdur."
+    },
+    "nedenler": {
+      "kicker": "",
+      "title": "Neden Ortaya Çıkar?",
+      "lead": "Nedenlerin çoğu bilinmez fakat bilinenler üç döneme ayrılır:",
+      "donemler": [
+        {
+          "t": "Doğum Öncesi",
+          "items": [
+            "Kızamıkçık (rubella) gibi viral enfeksiyonlar",
+            "Annenin yetersiz beslenmesi",
+            "Toksik maddelere maruz kalma",
+            "Kromozom anomalileri ve genetik bozukluklar"
+          ]
+        },
+        {
+          "t": "Doğum Sırası",
+          "items": [
+            "Erken doğum (prematürite)",
+            "Düşük doğum ağırlığı",
+            "Oksijensiz kalma (hipoksi)",
+            "Göbek kordonunun dolanması gibi komplikasyonlar"
+          ]
+        },
+        {
+          "t": "Doğum Sonrası",
+          "items": [
+            "Menenjit gibi enfeksiyonlar",
+            "Yetersiz beslenme ve çevresel yoksunluk",
+            "Yüksek ateş ya da havale",
+            "Beyin hasarları ve kazalara bağlı yaralanmalar"
+          ]
+        }
+      ],
+      "altMetin": "Bu etmenler tek başına ya da bir arada etkili olabilir. Tıptaki ilerlemeler sayesinde eskiden yaşama şansı düşük olan çocukların artık daha uzun yaşaması, çoklu yetersizliği olan çocukların sayısında artışa yol açmıştır."
+    },
+    "ozellikler": {
+      "kicker": "",
+      "title": "Hangi Özellikleri Gösterir?",
+      "lead": "Çoklu yetersizliği olan bireylerin farklılıkları benzerliklerinden fazladır. Yine de beş gelişim alanında sık görülen ortak özellikler vardır. ",
+      "alanlar": [
+        {
+          "id": "bilissel",
+          "label": "Bilişsel",
+          "items": [
+            "Dikkati yöneltme ve odaklanmada güçlük",
+            "Gözleyerek öğrenme ve bellekte sınırlılık",
+            "Becerileri birleştirme ve genellemede güçlük",
+            "Yeni beceriler için daha fazla zaman ve tekrar ihtiyacı",
+            "Soyut bilgilerin somut öğelerle sunulması gereği",
+            "Öğrenileni farklı ortam, kişi ve materyale aktarmak için ek öğretim"
+          ]
+        },
+        {
+          "id": "iletisim",
+          "label": "Dil ve İletişim",
+          "items": [
+            "Konuşmayı anlamlı biçimde kullanmada sınırlılık",
+            "Bakış, nefes alıp verme, beden hareketi gibi sembolik olmayan iletişim",
+            "Kişiye özgü sinyaller: “evet” için dil çıkarma, “hayır” için başını çevirme gibi",
+            "Bu sinyaller tanınmadığında ilişki kurmada ve sürdürmede güçlük"
+          ]
+        },
+        {
+          "id": "motor",
+          "label": "Psiko-Motor",
+          "items": [
+            "Büyük kas becerilerinde (oturma, ayakta durma, yürüme) güçlük",
+            "Küçük kas becerilerinde (tutma, kavrama) güçlük",
+            "Duruş bozuklukları",
+            "Tekerlekli sandalye ya da uyarlanmış hareket araçları ihtiyacı"
+          ]
+        },
+        {
+          "id": "sosyal",
+          "label": "Sosyal ve Davranışsal",
+          "items": [
+            "Sınırlı iletişime bağlı sosyal etkileşim ve oyun güçlükleri",
+            "Zamanın çoğunu evde, pasif etkinliklerle geçirme riski",
+            "Kendine ya da çevreye yönelik problem davranışlar",
+            "Problem davranışın çoğu zaman bir iletişim çabası olması"
+          ]
+        },
+        {
+          "id": "saglikalan",
+          "label": "Sağlık",
+          "items": [
+            "Epilepsi nöbetleri ve kasılmalar",
+            "Beslenme, solunum ve reflü sorunları",
+            "Görme ve işitme problemleri, serebral görme bozukluğu",
+            "Kullanılan ilaçlara bağlı yorgunluk ve konsantrasyon güçlüğü",
+            "Ameliyat ya da uzun hastane yatışları"
+          ]
+        }
+      ]
+    },
+    "saglik": {
+      "kicker": "",
+      "title": "Eğitim ve Sağlık Birlikte Planlanmalı",
+      "lead": "Ağır ve çoklu yetersizliği olan çocuklarda en sık görülen sağlık sorunları şunlardır:",
+      "sorunlar": [
+        "Epilepsi",
+        "Solunum Yolu Enfeksiyonları",
+        "Beslenme Güçlükleri",
+        "Gastroözofageal Reflü",
+        "Skolyoz",
+        "Görme Yetersizliği"
+      ],
+      "calloutTitle": "",
+      "calloutBody": "Serebral palsiye beslenme sorunları, bilişsel sorunlar, epilepsi, dil-konuşma ve görme sorunları eşlik edebilir. Serebral palsili çocukların %22–40’ında epilepsi görülür. Ancak her serebral palsili çocukta bilişsel sorun yoktur; bazılarında zekâ ortalamanın üzerindedir."
+    },
+    "sonraki": {
+      "label": "Eğitim ve Destek",
+      "desc": "Tanılama, eğitim ortamları, BEP, öğretim yöntemleri ve AAC."
+    }
+  },
+  "egitim": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Eğitim ve Destek",
+      "lead": "Çoklu yetersizliği olan bireyler yoğun, tutarlı ve sürekli desteğe ihtiyaç duyar."
+    },
+    "tanilama": {
+      "kicker": "",
+      "title": "Tanılama ve Değerlendirme",
+      "lead": "Çoklu yetersizliğin tanılanması çok disiplinli bir yaklaşım ve uzman iş birliği gerektirir. Karar verilirken yetersizliklerin tek tek değil, birlikte öğrenmeyi nasıl etkilediğine bakılır.",
+      "adimlar": [
+        {
+          "t": "Aile Görüşmesi",
+          "d": "Ailenin gözlemleri ve gelişim öyküsü alınır."
+        },
+        {
+          "t": "Tıbbi Muayene",
+          "d": "Sağlık durumu ve eşlik eden hastalıklar belirlenir."
+        },
+        {
+          "t": "Gelişimsel Tarama",
+          "d": "Hangi alanlarda yetersizlik olduğu taranır."
+        },
+        {
+          "t": "Psikolojik Değerlendirme",
+          "d": "Bilişsel ve duygusal gelişim değerlendirilir."
+        },
+        {
+          "t": "Fiziksel Değerlendirme",
+          "d": "Fizyoterapist ya da ortopedist motor durumu inceler."
+        },
+        {
+          "t": "Eğitsel Değerlendirme",
+          "d": "Okuldaki performans ve öğrenme ihtiyaçları belirlenir."
+        }
+      ],
+      "callout1Title": "Standart Testlerin Sınırı",
+      "callout1Body": "Standart testlerin norm gruplarında ağır ve çoklu yetersizliği olan bireyler yer almaz; testler belirli süre ve kurallarla uygulanır. Öğrencinin düşük performansının duyu kaybından mı yoksa fiziksel yetersizlikten mi kaynaklandığı anlaşılamadığında sonuçlar doğru yorumlanamaz.",
+      "callout2Title": "Türkiye’de RAM Süreci",
+      "callout2Body": "Antalya’daki üç RAM’da yapılan bir çalışma, ağır ve çoklu yetersizliği olan bireylerin değerlendirme sürecinin bütün aşamalarında sorun yaşandığını gösterdi. ",
+      "sinifBaslik": "Sınıfta En Sık Kullanılan Değerlendirme Yöntemleri",
+      "sinifYontemler": [
+        "Aile Görüşmesi",
+        "Öğrenci Gözlemi",
+        "Kaba Değerlendirme Araçları",
+        "Önceki Kurumdan Bilgi",
+        "Portfolyo"
+      ],
+      "sinifAciklama": "Öğretmenlerin en çok yaşadığı sorunlar: uzman ve aileyle iş birliği eksikliği, çocuğun fiziksel olarak hazır olmaması, materyal yetersizliği ve okulda uzman bulunmaması. Değerlendirmenin sık ve öğretim sırasında yapılması, bu öğrencilerde ilerlemenin daha net görülmesini sağlar."
+    },
+    "ortamlar": {
+      "kicker": "",
+      "title": "Eğitim Ortamları ve Kaynaştırma",
+      "kartlar": [
+        {
+          "c": "Madde 13",
+          "t": "Özel Eğitim Okulu / Sınıfı",
+          "d": "İlköğretim veya ortaöğretim programlarına devam edemeyecek öğrenciler için öncelikle özel eğitim okulları; okul yoksa diğer okullarda özel eğitim sınıfları."
+        },
+        {
+          "c": "Madde 4",
+          "t": "Kaynaştırma / Bütünleştirme",
+          "d": "Destek eğitim hizmetleri de sunularak akranlarla tam zamanlı ya da özel eğitim sınıfında yarı zamanlı eğitim."
+        },
+        {
+          "c": "Madde 14",
+          "t": "Evde Eğitim",
+          "d": "Sağlık sorunu nedeniyle en az 12 hafta örgün eğitime devam edemeyeceği uzman hekimlerce belgelenen öğrenciler için."
+        }
+      ],
+      "istatistikler": [],
+      "altMetin": "Öğrencilerin öğrendikleri becerileri akranlarıyla birlikte sergileyebilmeleri için kaynaştırma/bütünleştirme uygulamalarının sürdürülmesi gerekir. Ek yetersizliği olan çocuklar için aileye önerilen ise bütün yetersizlik alanlarında programı bulunan kurumları seçmektir; aksi hâlde bazı alanlardaki çalışmalar eksik kalır."
+    },
+    "bep": {
+      "kicker": "",
+      "title": "Bireyselleştirilmiş Eğitim Programı (BEP)",
+      "lead": "BEP; bireyin gelişim özellikleri, eğitim ihtiyaçları ve performansı doğrultusunda hazırlanan, destek eğitim hizmetlerini de içeren özel eğitim programıdır.",
+      "kutuUst": "",
+      "kutuMetin": "Bedensel yetersizliği olan bireyin zihinsel, görme, işitme gibi başka bir yetersizliği de varsa, o ek yetersizlik alanının programındaki modüllerden uygun hedefler seçilerek bireyin eğitim programına eklenmelidir.",
+      "altMetin": "Yani MEB’in çoklu yetersizliğe ayrılmış bir destek eğitim programı yoktur; çoklu yetersizlikte BEP, tek yetersizliğe göre hazırlanmış programlardan hedefler birleştirilerek, ekip çalışmasıyla oluşturulur. BEP işlevsel becerileri, iletişimi, öz bakımı, hareketi ve sağlık gereksinimlerini birlikte ele almalıdır."
+    },
+    "yontemler": {
+      "kicker": "",
+      "title": "Öğretim Yöntemleri",
+      "kartlar": [
+        {
+          "t": "İşlevsel Program",
+          "d": "Günlük yaşamda kullanılacak becerilere öncelik verilir. Bağımsız yemek yiyemeyen bir öğrenci için kaşıkla yemek yemek önceliklidir."
+        },
+        {
+          "t": "Toplum Temelli Öğretim",
+          "d": "Beceriler kullanılacakları gerçek ortamlarda öğretilir: para hesaplama markette, sipariş verme restoranda."
+        },
+        {
+          "t": "Seçim Yapma ve Karar Verme",
+          "d": "Çok zaman alsa bile öğrenciye seçim fırsatı tanınmalı, onun yerine seçim yapılmamalıdır. Bu, öz saygıyı ve motivasyonu artırır."
+        },
+        {
+          "t": "Akademik Beceriler de Öğretilir",
+          "d": "Görev analizi ve sistematik ipucu gibi kanıta dayalı yöntemlerle ağır yetersizliği olan öğrenciler de akademik içerik öğrenebilir."
+        }
+      ],
+      "calloutTitle": "Matematik Örneği",
+      "calloutBody": "2005–2017 araştırmalarını inceleyen bir sistematik derleme, somut temsiller, demirlenmiş (anchored) öğretim ve öğretim teknolojisinin umut verici olduğunu bildirdi. Türkçe bir derleme de manipülatifleri, görsel temsilleri, şema temelli strateji öğretimini, sabit bekleme süreli öğretimi ve eş zamanlı ipucuyla öğretimi etkili buldu."
+    },
+    "aac": {
+      "kicker": "",
+      "title": "AAC ve Yardımcı Teknoloji",
+      "lead": "Konuşarak iletişim kuramayan öğrenciler için alternatif ve destekleyici iletişim (AAC) teknikleri kullanılabilir. İletişim becerilerinin artması öz saygıyı ve sosyal kabulü artırır, problem davranışları azaltır.",
+      "duzeyler": [
+        {
+          "t": "Teknoloji Gerektirmeyen",
+          "ex": "Jestler, işaretler, bakışla seçim, nesne referansları"
+        },
+        {
+          "t": "Düşük Teknoloji",
+          "ex": "Resim kartları, iletişim panoları, iletişim defteri"
+        },
+        {
+          "t": "Orta Teknoloji",
+          "ex": "Kayıtlı mesaj çalan basit cihazlar, anahtarla (switch) çalışan oyuncaklar"
+        },
+        {
+          "t": "Yüksek Teknoloji",
+          "ex": "Sesli çıktı veren tabletler, göz takip sistemleri, tarama yazılımları"
+        }
+      ],
+      "altNot": "AAC tek bir cihaz değil, bir yelpazedir. Çocuğa uygun olan çoğu zaman birkaç yöntemin birlikte kullanılmasıdır.",
+      "ornekBaslik": "Araştırmadan Bir Örnek",
+      "ornekMetin": "Ağır ve çoklu öğrenme yetersizliği olan altı yaşındaki iki çocukla yapılan bir çalışmada nesne referansları, jestler ve işaretlerden oluşan bir AAC planı uygulandı ve her iki çocuğun iletişim becerileri gelişti. Başarının anahtarları: çocuğun alıcı dil düzeyini anlamak ve ekip üyelerinin uzlaştığı tutarlı bir yaklaşım."
+    },
+    "destek": {
+      "kicker": "",
+      "title": "Destek Hizmetleri ve Öğretmenler",
+      "lead": "Çoklu yetersizliği olan bireyler için iyi yetiştirilmiş eğitimciler, ilişkili hizmetler (fizyoterapi, dil ve konuşma terapisi, sağlık hizmetleri) ve yoğun, tutarlı, sürekli eğitim gereklidir.",
+      "kartlar": [
+        {
+          "t": "Uzaktan Eğitim",
+          "d": "Görme ve çoklu yetersizliği olan öğrencilerle çalışan öğretmenler; yetersizlik düzeyi, internete erişim ve teknoloji kullanımında olumsuz deneyimler bildirdi, aile desteğiyle uyarlamalar yaptı."
+        },
+        {
+          "t": "Öğretmen Adayları",
+          "d": "Bu öğrencilerle yapılan öğretmenlik uygulaması adayların algılarını olumlu yönde değiştirdi; adaylar kuramsal derslerin uygulamayla desteklenmesi gerektiğini belirtti."
+        },
+        {
+          "t": "Öğretmen Algıları",
+          "d": "218 özel eğitim öğretmeninin metaforları “yoğun ilgi ve destek gereksinimi”, “bireysel farklılık” ve “eşsiz ve biriciklik” gibi kategorilerde toplandı."
+        }
+      ]
+    },
+    "sonraki": {
+      "label": "Aileler",
+      "desc": "Ailelerin yaşadığı güçlükler ve iş birliğinin önemi."
+    }
+  },
+  "aileler": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Aileler",
+      "lead": "Çoklu yetersizliği olan bir çocuğun en sürekli öğretmeni ailesidir."
+    },
+    "deneyim": {
+      "kicker": "",
+      "title": "Ailelerin Deneyimi",
+      "lead": "Bakımın en büyük yükü çoğu zaman birincil bakıcı olan annelere düşer. Ağır ve çoklu yetersizliği olan çocuğu bulunan beş anneyle yapılan nitel bir çalışmada anneler aşağıdaki alanlarda sorun yaşadıklarını anlattı; kendilerini yalnız ve güçsüz hisseden annelerin baş etme yollarının oldukça sınırlı olduğu görüldü.",
+      "guclukler": [
+        {
+          "t": "Tanı Sonrası Süreç",
+          "d": "Tanının ardından ne yapılacağını bilememe ve yönlendirme eksikliği."
+        },
+        {
+          "t": "Eğitim ve Sağlık",
+          "d": "Uygun eğitim kurumu ve sağlık hizmetlerine erişimde güçlükler."
+        },
+        {
+          "t": "Ulaşım ve Çevre",
+          "d": "Çocukla birlikte ulaşım ve çevrenin tutumlarından kaynaklanan sorunlar."
+        },
+        {
+          "t": "Aile İlişkileri",
+          "d": "Eş ve diğer aile üyeleriyle ilişkilerde yaşanan zorlanmalar."
+        },
+        {
+          "t": "Maddi Güçlükler",
+          "d": "Bakım, tedavi ve ulaşım masraflarının yarattığı ekonomik yük."
+        },
+        {
+          "t": "Gelecek Kaygısı",
+          "d": "“Ben olmadığımda çocuğuma kim bakacak?” sorusunun yarattığı endişe."
+        }
+      ],
+      "calloutTitle": "Tek Yetersizliğe Göre Seçilen Kurum Yetmeyebilir",
+      "calloutBody": "MEB’in görme yetersizliği aile rehberi, ek yetersizliği olan çocuklar için bütün yetersizlik alanlarında programı bulunan kurumların seçilmesini önerir; aksi hâlde bazı alanlardaki çalışmalar eksik kalır."
+    },
+    "isbirligi": {
+      "kicker": "",
+      "title": "Okul-Aile İş Birliği",
+      "lead": "Çoklu yetersizlikte aile, ekibin vazgeçilmez üyesidir. Aile görüşmesi öğretmenlerin en sık başvurduğu değerlendirme yöntemlerinden biridir; ama aileyle iş birliği eksikliği de en sık bildirilen sorunlar arasındadır. Ailelerin eğitim ekibiyle düzenli buluşup çocuğun ilerlemesini birlikte değerlendirmesi önerilir.",
+      "adimlar": [
+        {
+          "t": "Bilgi Paylaş",
+          "d": "Ailenin gözlemleri eğitsel değerlendirmenin ilk adımıdır."
+        },
+        {
+          "t": "BEP’e Katıl",
+          "d": "Aile BEP geliştirme biriminin doğal üyesidir."
+        },
+        {
+          "t": "Evde Sürdür",
+          "d": "Okulda öğretilen beceriler evde de çalışılır."
+        },
+        {
+          "t": "Birlikte İzle",
+          "d": "İlerleme düzenli olarak okul ve aile arasında konuşulur."
+        }
+      ],
+      "altNot": "BEP geliştirme biriminin üyeleri ve aile katılımı Özel Eğitim Hizmetleri Yönetmeliği’nde tanımlanır."
+    },
+    "evde": {
+      "kicker": "",
+      "title": "Evde Yapılabilecekler",
+      "oneriler": [
+        "Çocuğunuzun kendine özgü sinyallerini (bakış, ses, hareket) not alın ve okulla paylaşın.",
+        "Gün içindeki rutinleri öğrenme fırsatına çevirin: yemek, giyinme, alışveriş.",
+        "Seçim fırsatları sunun: iki tişört, iki yiyecek, iki oyuncak. Seçimi o yapsın.",
+        "Okulda kullanılan iletişim kartlarını ya da panoyu evde de kullanın; tutarlılık öğrenmeyi hızlandırır.",
+        "Nöbet, beslenme ve ilaç bilgilerini yazılı bir sağlık planında toplayın.",
+        "Kendinize de zaman ayırın; aile danışmanlığı ve aile eğitimi programlarından yararlanın."
+      ]
+    },
+    "tepkilerBolumu": {
+      "kicker": "",
+      "title": "Ailelerin Tepkileri",
+      "lead": "Çoklu yetersizliği olan çocukların anneleriyle yapılan görüşmelerde anneler tanıyı öğrendikleri günden bugüne neler yaşadıklarını kendi sözleriyle anlattı. Aşağıdaki kartlar bu anlatımlardan derlendi.",
+      "tepkiler": [
+        {
+          "tema": "İlk Şok",
+          "soz": "Sanki dünyam başıma yıkıldı.",
+          "ozet": "Tanıyı öğrendiği gün bu sorunu yaşayan dünyadaki tek insanmış gibi hissettiğini anlatıyor."
+        },
+        {
+          "tema": "Neden Biz?",
+          "soz": "Niye biz dedi niye bizde.",
+          "ozet": "Eşi uzun süre “neden biz” diye sordu; anne bu soruların bir anlamı olmadığını, daha kötüsünün de olabileceğini söyleyerek onu yatıştırmaya çalıştı."
+        },
+        {
+          "tema": "Kabullenmenin Uzun Yolu",
+          "soz": "Hayat bizim için durdu.",
+          "ozet": "Tedavisi olmadığını öğrendiklerinde bütün kapıların kapandığını hissettiler; iki yıl sonra bile tam kabullendiklerini söyleyemiyorlar."
+        },
+        {
+          "tema": "Evdeki Sessizlik",
+          "soz": "Evimizin içinde hep bi sessizlik vardı.",
+          "ozet": "Eşler konuyu uzun süre hiç konuşmadı, birbirinden gizli ağladı ve aile büyüklerine nasıl söyleyeceklerini kara kara düşündü."
+        },
+        {
+          "tema": "İçine Kapanma",
+          "soz": "Kendimi eve kapatmıştım.",
+          "ozet": "İlk yıl neredeyse kimseyle görüşmediğini, bütün gün evde kaldığını ve stresten sağlığının bozulduğunu anlatıyor."
+        },
+        {
+          "tema": "Suçlanmak",
+          "soz": "Bu derdi bu sıkıntıyı sen getirdin.",
+          "ozet": "Eşinin ailesi “bizim ailemizde böyle bir şey yok” diyerek anneyi suçladı; anne kendini dışlanmış hissetti."
+        },
+        {
+          "tema": "Acıma Değil, Yardım",
+          "soz": "Bana oturduğun yerden acıma.",
+          "ozet": "“Ah vah” denmesini istemiyor; ona göre gerçek iyilik, birkaç saat çocuğa bakıp annenin bir nefes almasını sağlamak."
+        },
+        {
+          "tema": "Destek Bulan Aileler",
+          "soz": "Hepsi bana çok destek olarak yanaştılar.",
+          "ozet": "Bazı anneler ise ailelerinden destek gördü; yakınları çocukla nasıl iletişim kurulacağını birlikte araştırdı."
+        },
+        {
+          "tema": "Yetmeyen Eğitim",
+          "soz": "Haftada iki gün eğitim asla yeterli değil.",
+          "ozet": "Haftada iki gün 40 dakikalık bireysel ders ve fizik tedavinin çocuğunun ihtiyacını karşılamadığını söylüyor."
+        },
+        {
+          "tema": "Bedenin Yorgunluğu",
+          "soz": "Bi yarım günüm gidiyo.",
+          "ozet": "Kasılmaları olan çocuğunu kucağında yıkamak, giydirmek ve taramak saatler sürüyor; anne bel fıtığıyla bu yükü taşımaya çalışıyor."
+        },
+        {
+          "tema": "Gelecek Kaygısı",
+          "soz": "Ben öldükten sonra benim gibi bakabilirler mi?",
+          "ozet": "En büyük endişesi kendisi olmadığında çocuğuna kimin, nasıl bakacağı."
+        }
+      ],
+      "cevreBaslik": "Çevreden Beklediklerimiz",
+      "cevreMaddeler": [
+        "Rahatsız edici şekilde bakmamaları",
+        "Yadırgamamaları",
+        "Sevgi ve saygı göstermeleri",
+        "Anlayış göstermeleri",
+        "Acımamaları"
+      ],
+      "devletBaslik": "Devletten Beklediklerimiz",
+      "devletMaddeler": [
+        "Çoklu yetersizliğe özgü okullar açılması",
+        "Maddi ve manevi destek",
+        "Anne baba öldüğünde çocuğa sahip çıkılması",
+        "Alanda uzman öğretmen yetiştirilmesi"
+      ]
+    },
+    "sonraki": {
+      "label": "Türkiye’de Durum",
+      "desc": "Mevzuat, hizmetler ve Türkçe araştırmalar."
+    }
+  },
+  "turkiye": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Türkiye’de Çoklu Yetersizlik",
+      "lead": "Mevzuatta tanımın kaybolmasından MEB’in son yıllardaki yayınlarına, Türkiye’de çoklu yetersizliğin nerede durduğuna bakıyoruz."
+    },
+    "zaman": {
+      "kicker": "",
+      "title": "Zaman Çizelgesi",
+      "olaylar": [
+        {
+          "y": "2006",
+          "t": "Özel Eğitim Hizmetleri Yönetmeliği",
+          "d": "“Birden fazla yetersizliği olan birey” ilk kez tanımlar maddesinde yer aldı."
+        },
+        {
+          "y": "2018",
+          "t": "Yeni Yönetmelik",
+          "d": "Tanım maddesi kaldırıldı; konu Madde 13’te eğitim ortamı açısından düzenlendi."
+        },
+        {
+          "y": "2021",
+          "t": "Destek Eğitim Programları",
+          "d": "Bedensel yetersizlik programına ek yetersizlik alanlarından hedef ekleme kuralı yazıldı."
+        },
+        {
+          "y": "2024",
+          "t": "“Çoklu Yetersizlik” Kitapçığı",
+          "d": "MEB ÖERHGM konuya özgü ilk bilgilendirme kitapçığını yayımladı."
+        },
+        {
+          "y": "2025",
+          "t": "Aile ve Öğretmen Rehberleri",
+          "d": "Aile kitapçıkları, eğitsel değerlendirme kitapçığı ve ortaöğretim kaynaştırma rehberi yenilendi."
+        }
+      ]
+    },
+    "bosluk": {
+      "kicker": "",
+      "title": "Veri ve Tanım Boşluğu",
+      "callout1Title": "Sayı Bilinmiyor",
+      "callout1Body": "Türkiye’de çoklu yetersizliği olan bireylerin sayısı ve oranı kesin olarak bilinmemektedir. Bireyler çoğu zaman başat yetersizlikleriyle tanılanır.",
+      "callout2Title": "Ayrı Bir Kategori Yok",
+      "callout2Body": "Mevzuatta “ağır ve çoklu yetersizlik” adı altında ayrı bir grup bulunmaz; ağır düzey çoğunlukla zihinsel yetersizliğin bir alt dalı olarak ele alınır.",
+      "callout3Title": "RAM Raporuna Yazılır",
+      "callout3Body": "MEB’in zihinsel yetersizlik aile rehberine göre, çocukta zihinsel yetersizliğe ek yetersizlik ya da sağlık sorunu varsa bu durum RAM raporunda belirtilir."
+    },
+    "arastirmalar": {
+      "kicker": "",
+      "title": "Türkçe Araştırmalar Neye Odaklanıyor?",
+      "lead": "Türkiye’deki araştırmaların çoğu nitel desende ve görece küçük örneklemlerle yürütülmüş; deneysel müdahale araştırmaları ise sınırlı kalmıştır.",
+      "basliklar": [
+        "Tanılama ve Değerlendirme",
+        "Öğretmen ve Aday Algıları",
+        "Görme + Çoklu Yetersizlik, Uzaktan Eğitim",
+        "Matematik Öğretimi",
+        "Ailelerin Güçlükleri",
+        "Lisansüstü Tezlerin Haritası"
+      ]
+    },
+    "ihtiyaclar": {
+      "kicker": "",
+      "title": "Öne Çıkan İhtiyaçlar",
+      "maddeler": [
+        "RAM’larda bu gruba özgü değerlendirme prosedürü ve ölçme araçları",
+        "Öğretmenlere hizmet öncesi ve hizmet içi uygulamalı eğitim",
+        "Ailelere yönelik destek hizmetlerinin güçlendirilmesi",
+        "Uzaktan eğitimde öğretmen eğitimi ve öğrencilerin dijital erişimi",
+        "Mevzuatta çoklu yetersizlik tanımının ve hizmetlerin açıkça düzenlenmesi"
+      ]
+    },
+    "sonraki": {
+      "label": "İnteraktif Oyunlar",
+      "desc": "Öğrendiklerini beş oyunla dene."
+    }
+  },
+  "medya": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Film, Kitap ve Video",
+      "lead": "Çoklu yetersizliği ve iletişimi anlatan filmler, kitaplar ve eğitim videoları."
+    },
+    "sinemaKicker": "",
+    "sinemaBaslik": "Filmler",
+    "filmler": [
+      {
+        "title": "Out of My Mind",
+        "year": 2024,
+        "country": "ABD",
+        "summary": "Altıncı sınıftaki Melody serebral palsilidir, konuşamaz ve tekerlekli sandalye kullanır. Zekâsı keskindir ama okulda kimse bunu görmez; ta ki bir iletişim cihazıyla kendini ifade etmeye başlayana dek. Başrol oyuncusu da serebral palsili.",
+        "kaynaklar": [
+          {
+            "ad": "Fragman",
+            "src": "https://www.youtube.com/watch?v=AvVxyoQQzFs"
+          },
+          {
+            "ad": "Kaynak 2",
+            "src": ""
+          },
+          {
+            "ad": "Kaynak 3",
+            "src": ""
+          }
+        ]
+      },
+      {
+        "title": "Benim Dünyam",
+        "year": 2013,
+        "country": "Türkiye",
+        "summary": "Ela iki yaşında geçirdiği hastalıkla hem görme hem işitme yetisini kaybeder. Hayatı, kendini ona adayan Mahir Hoca’yla tanışınca değişir. Başrollerde Beren Saat ve Uğur Yücel.",
+        "kaynaklar": [
+          {
+            "ad": "Fragman",
+            "src": "https://www.youtube.com/watch?v=wNqX4XWmUX4"
+          },
+          {
+            "ad": "Film",
+            "src": "https://www.youtube.com/embed/HK-DXhApYcw"
+          },
+          {
+            "ad": "Kaynak 3",
+            "src": ""
+          }
+        ]
+      },
+      {
+        "title": "Marie’nin Hikâyesi",
+        "original": "Marie Heurtin",
+        "year": 2014,
+        "country": "Fransa",
+        "summary": "19. yüzyıl Fransası’nda görme ve işitme yetersizliği olan Marie, bir rahibenin sabırlı çabasıyla dokunsal işaretlerle iletişim kurmayı öğrenir. Gerçek bir hikâyeye dayanır.",
+        "kaynaklar": [
+          {
+            "ad": "Fragman",
+            "src": "https://www.youtube.com/watch?v=Ci0ijeiTOxA"
+          },
+          {
+            "ad": "Kaynak 2",
+            "src": ""
+          },
+          {
+            "ad": "Kaynak 3",
+            "src": ""
+          }
+        ]
+      }
+    ],
+    "okumaKicker": "",
+    "okumaBaslik": "Kitaplar",
+    "kitaplar": [
+      {
+        "title": "Haben",
+        "author": "Haben Girma",
+        "publisher": "Twelve (Hachette)",
+        "summary": "Harvard Hukuk Fakültesi’nden mezun olan ilk görme-işitme yetersizliği olan kişinin anısı. Erişilebilirliğin bir lütuf değil, birlikte tasarlanacak bir hak olduğunu gösteriyor.",
+        "kapak": "haben.jpg",
+        "oku": "",
+        "turkce": "Yakamoz Kitap, 2022 · Çeviri: Şafak Tahmaz",
+        "kunye": [
+          [
+            "Özgün ad",
+            "Haben: The Deafblind Woman Who Conquered Harvard Law"
+          ],
+          [
+            "Yazar",
+            "Haben Girma"
+          ],
+          [
+            "Yayınevi",
+            "Twelve (Hachette Book Group)"
+          ],
+          [
+            "Yayın tarihi",
+            "6 Ağustos 2019"
+          ],
+          [
+            "Sayfa",
+            "288"
+          ],
+          [
+            "Özgün dil",
+            "İngilizce"
+          ],
+          [
+            "Türkçe baskı",
+            "Var: Yakamoz Kitap (İstanbul, 2022), çeviren Şafak Tahmaz"
+          ],
+          [
+            "Tür",
+            "Anı / otobiyografi"
+          ],
+          [
+            "Konu",
+            "Görme-işitme yetersizliği (sağır-körlük)"
+          ],
+          [
+            "ISBN",
+            "978-1-5387-2872-7"
+          ]
+        ],
+        "ozet": [
+          "Haben Girma 1988’de Kaliforniya’nın Oakland kentinde doğar. Annesi Eritre’deki bağımsızlık savaşından kaçarak Sudan’a sığınmış, oradan Amerika’ya göç etmiş; babası ise Etiyopyalıdır. Haben hem görme hem işitme yetersizliğiyle büyür. Kitabın ilk bölümleri, ailesinin savaş ve göçle örülü geçmişini Haben’in kendi çocukluğuyla iç içe anlatır: bir yanda yeni bir ülkede tutunmaya çalışan ebeveynler, öte yanda dünyayı dokunarak, artık görme ve işitmesini kullanarak ve sürekli yeni yollar deneyerek tanıyan bir çocuk.",
+          "Okul yılları, kitabın en öğretici kısımlarından biridir. Haben Braille öğrenir, genel eğitim sınıflarında okur ve kendisine yapılacak uyarlamaları istemeyi, gerektiğinde bunlar için ısrar etmeyi erken yaşta keşfeder. Yazar, “yapamaz” diye düşünülen her etkinliğin aslında doğru düzenlemeyle mümkün olduğunu küçük sahnelerle gösterir. Ailesi onu korumak ile özgür bırakmak arasında gidip gelirken Haben, bağımsızlığın risk almayı da içerdiğini öğrenir.",
+          "Gençlik yıllarında Mali’de bir okulun inşasına gönüllü olarak katılması, ufkunu genişleten bir dönüm noktasıdır. Ardından Lewis & Clark Üniversitesi’nde öğrenciyken yemekhane menülerinin kendisi için erişilebilir olmadığını fark eder ve okul yönetimiyle bu konuda mücadele eder. Küçük gibi görünen bu talep, ona erişilebilirliğin bir hak olduğunu ve kurumların değişebileceğini gösterir. Bu dönemde rehber köpeği Maxine ile birlikte eğitim alır; Maxine kitabın en sevimli karakterlerinden biridir.",
+          "Haben’in maceraları sınıfla sınırlı kalmaz: Alaska’da bir buzula tırmanır, salsa dansı öğrenir, yeni şehirlerde tek başına yolunu bulur. Kitap boyunca konuşmalar, Haben’in kullandığı iletişim yöntemine uygun biçimde aktarılır: karşısındaki kişi bir klavyeye yazar, Haben yazılanı Braille ekranından okur ve sesli yanıt verir. Bu anlatım, okura görme-işitme yetersizliği olan biriyle iletişimin nasıl kurulabileceğini doğrudan deneyimletir.",
+          "Harvard Hukuk Fakültesi’ne kabul edilmesiyle hikâye doruğa ulaşır. Haben, 2013’te bu okuldan mezun olan ilk görme-işitme yetersizliği olan kişi olur ve engelli hakları avukatı olarak çalışmaya başlar; dijital erişilebilirlik davalarında görev alır, Beyaz Saray’da onurlandırılır. Kitap, mizahi ve sıcak bir dille yazılmış olsa da güçlü bir mesaj taşır: engeli yaratan çoğu zaman kişinin bedeni değil, onu hesaba katmayan çevredir. Çoklu yetersizliği olan bireylerle çalışan öğretmenler ve aileler için iletişim, uyarlama ve öz savunuculuk üzerine somut örneklerle dolu bir kaynaktır."
+        ]
+      },
+      {
+        "title": "Raising a Rare Girl",
+        "author": "Heather Lanier",
+        "publisher": "Penguin Press",
+        "summary": "Nadir görülen Wolf-Hirschhorn sendromuyla doğan kızı Fiona’yı büyüten bir annenin anısı. “Normal” ve “mükemmel” kavramlarını sorgulayan dürüst ve şiirsel bir anlatı.",
+        "kapak": "raising-a-rare-girl.jpg",
+        "oku": "",
+        "turkce": "",
+        "kunye": [
+          [
+            "Özgün ad",
+            "Raising a Rare Girl: A Memoir"
+          ],
+          [
+            "Yazar",
+            "Heather Lanier"
+          ],
+          [
+            "Yayınevi",
+            "Penguin Press"
+          ],
+          [
+            "Yayın tarihi",
+            "7 Temmuz 2020"
+          ],
+          [
+            "Sayfa",
+            "320"
+          ],
+          [
+            "Özgün dil",
+            "İngilizce"
+          ],
+          [
+            "Türkçe baskı",
+            "Yok; yalnızca İngilizce okunabilir"
+          ],
+          [
+            "Tür",
+            "Anı"
+          ],
+          [
+            "Konu",
+            "Wolf-Hirschhorn sendromu (4. kromozomda nadir delesyon)"
+          ],
+          [
+            "ISBN",
+            "978-0-525-55963-4"
+          ]
+        ],
+        "ozet": [
+          "Şair ve deneme yazarı Heather Lanier, hamileliği boyunca “her şeyi doğru yapmaya” çalışır: sağlıklı beslenir, ebeveynlik kitaplarını okur ve çocuğuna en iyi başlangıcı vermek ister. Kitabın açılışı, pek çok ebeveynin tanıdığı bir beklentiyi dürüstçe ortaya koyar: çocuğun sağlıklı, hızlı gelişen ve “başarılı” olması. Kızı Fiona doğduğunda ise beklenenden çok küçüktür ve büyümesi de yavaştır.",
+          "Uzun tetkiklerin ardından Fiona’ya, 4. kromozomun bir bölümünün eksik olmasından kaynaklanan Wolf-Hirschhorn sendromu tanısı konur. Bu çok nadir sendrom büyüme geriliği, gelişimsel gecikmeler, beslenme güçlükleri ve nöbetler gibi pek çok zorlukla ilişkilidir. Hekimlerin olasılıklar üzerine konuşması, çizilen kasvetli tablolar ve aileye sunulan istatistikler, Lanier için hem korkutucu hem de yabancılaştırıcıdır. Kitap, tanı anının bir ailenin hayatında yarattığı sarsıntıyı içtenlikle anlatır.",
+          "Sonraki bölümler hastane randevuları, terapiler, beslenme planları ve sürekli ölçülen gelişim basamaklarıyla doludur. Lanier, kızının her gün bir tabloya, bir yüzdelik dilime ya da “henüz yapamadığı” bir beceriye indirgenmesinden rahatsız olmaya başlar. Fiona’yı “düzeltilmesi gereken bir sorun” olarak gören bakış ile onu olduğu gibi tanımak isteyen annelik arasında sıkışır. Bu gerilim kitabın düşünsel omurgasını oluşturur.",
+          "Zamanla Fiona kendi kişiliğiyle öne çıkar: neşelidir, kahkahası bulaşıcıdır, insanlarla kendine özgü yollarla bağ kurar ve kendi hızında yeni şeyler öğrenir. Lanier, kızını izledikçe “normal” kavramının ne kadar dar, “başarı” ölçütlerinin ne kadar keyfi olduğunu fark eder. Kendi mükemmeliyetçiliğiyle, korkularıyla ve önyargılarıyla yüzleşir; annelik onun için bir tür ruhsal pratiğe dönüşür.",
+          "Kitap, Lanier’nin geniş kitlelere ulaşan konuşmasında da dile getirdiği fikre varır: “iyi” ve “kötü” gibi etiketler bir insanın hikâyesini anlatmakta hep eksik kalır. Raising a Rare Girl, okuru farklı bedenleri ve zihinleri acıma ya da korkuyla değil, merak ve kabulle karşılamaya davet eder. Tanı sonrasında ailelerin yaşadığı duygusal süreci anlamak isteyen öğretmenler, terapistler ve sağlık çalışanları için de güçlü ve düşündürücü bir kaynaktır."
+        ]
+      },
+      {
+        "title": "The Boy in the Moon",
+        "author": "Ian Brown",
+        "publisher": "Random House Canada",
+        "summary": "Gazeteci Ian Brown’ın, konuşamayan ve ağır çoklu yetersizliği olan oğlu Walker’ın iç dünyasını anlama arayışı. 2010 Charles Taylor Ödülü sahibi.",
+        "kapak": "the-boy-in-the-moon.jpg",
+        "oku": "",
+        "turkce": "",
+        "kunye": [
+          [
+            "Özgün ad",
+            "The Boy in the Moon: A Father’s Search for His Disabled Son"
+          ],
+          [
+            "Yazar",
+            "Ian Brown"
+          ],
+          [
+            "Yayınevi",
+            "Random House Canada"
+          ],
+          [
+            "Yayın yılı",
+            "2009"
+          ],
+          [
+            "Sayfa",
+            "304"
+          ],
+          [
+            "Özgün dil",
+            "İngilizce"
+          ],
+          [
+            "Türkçe baskı",
+            "Yok; yalnızca İngilizce okunabilir"
+          ],
+          [
+            "Tür",
+            "Anı / edebi kurgu dışı"
+          ],
+          [
+            "Konu",
+            "Kardiyo-fasiyo-kütanöz (CFC) sendromu"
+          ],
+          [
+            "Ödüller",
+            "Charles Taylor Ödülü, B.C. National Award, Trillium Ödülü (2010)"
+          ],
+          [
+            "ISBN",
+            "978-0-307-35710-6"
+          ]
+        ],
+        "ozet": [
+          "Kanadalı gazeteci Ian Brown’ın oğlu Walker, 1996’da dünyada yalnızca birkaç yüz kişide tanımlanmış kardiyo-fasiyo-kütanöz (CFC) sendromuyla doğar. Walker konuşamaz, tüple beslenir, ağır zihinsel yetersizliği vardır ve kendine vurma gibi davranışlar gösterir. Brown, eşi gazeteci Johanna Schneller ve kızları Hayley ile birlikte yıllar boyunca Walker’ın yoğun bakım ihtiyacını karşılamaya çalışır.",
+          "Kitabın ilk bölümleri bu bakımın gündelik gerçekliğini hiçbir şeyi güzellemeden anlatır: geceleri nöbetleşe uyanmalar, ağlamaları dindirmeye çalışmak, beslenme tüpünü değiştirmek, bitmeyen hekim randevuları ve tükenmişlik. Brown, sevgiyle yorgunluğun, öfkeyle şefkatin aynı anda var olabildiğini cesurca kabul eder. Bu dürüstlük, bakım veren pek çok ailenin kendini kitapta bulmasını sağlar.",
+          "Anlatı önce The Globe and Mail gazetesinde yayımlanan bir yazı dizisi olarak doğar ve bir babanın sorusu etrafında genişler: Walker’ın zihninde neler oluyor, ne düşünüyor, ne hissediyor ve onun gibi bir hayatın anlamı nedir? Brown bu soruların peşinde CFC sendromlu çocukları ve yetişkinleri olan aileleri ziyaret eder, sendromun genetik kökenini araştıran bilim insanlarıyla ve hekimlerle görüşür.",
+          "Yolculuk onu Fransa’ya, zihinsel yetersizliği olan kişilerle yardımcılarının birlikte yaşadığı L’Arche topluluklarına ve kurucusu Jean Vanier’e götürür. Burada Brown, değeri verimlilik ve başarıyla ölçmeyen bir yaşam biçimiyle karşılaşır. Walker’ın konuşmadan da bir bağ kurabildiğini, insanların hayatına anlam katabildiğini görmeye başlar.",
+          "Kitap aynı zamanda ailenin vermek zorunda kaldığı en zor kararın, Walker’ın bir bakım evinde yaşamaya başlamasının ve bunun getirdiği suçluluk ile rahatlamanın da hikâyesidir. Brown, ağır yetersizliği olan bireylerin değerini sorgulayan bakışlara karşı çıkarken bakım veren ailelerin yalnız bırakılmaması gerektiğini güçlü biçimde savunur. Kitap 2010’da Charles Taylor Edebi Kurgu Dışı Ödülü, B.C. National Award ve Trillium Ödülü’nü kazanmıştır."
+        ]
+      }
+    ],
+    "videoKicker": "",
+    "videoBaslik": "Kısa Videolar",
+    "videolar": [
+      {
+        "title": "Çoklu Yetersizlik – Kamu Spotu",
+        "channel": "Salihli RAM",
+        "youtubeId": "T2F7fauENSo",
+        "summary": "Çoklu yetersizliği tanıtan kısa kamu spotu."
+      },
+      {
+        "title": "What is AAC?",
+        "channel": "Cincinnati Children’s",
+        "youtubeId": "r3m8_YmTDDM",
+        "summary": "Alternatif ve destekleyici iletişimin ne olduğunu kısa ve anlaşılır biçimde anlatıyor."
+      },
+      {
+        "title": "Communicating with Partner Assisted Scanning",
+        "channel": "Cincinnati Children’s",
+        "youtubeId": "nGpSXQKrmR4",
+        "summary": "İletişim partnerinin seçenekleri sırayla sunduğu “partner destekli tarama” yöntemi."
+      },
+      {
+        "title": "Helping Your Child with Multiple Disabilities Engage with the World Around Them",
+        "channel": "Perkins School for the Blind",
+        "youtubeId": "qkfhsr3gX90",
+        "summary": "Çoklu yetersizliği olan çocukların çevreyle etkileşimini destekleme üzerine ailelere yönelik sunum."
+      },
+      {
+        "title": "Assistive Technology in Minutes for Students Who Are Blind with Multiple Disabilities",
+        "channel": "Perkins School for the Blind",
+        "youtubeId": "ywyTLCQCiQc",
+        "summary": "Görme ve ek yetersizliği olan öğrenciler için yardımcı teknolojilere kısa örnekler."
+      },
+      {
+        "title": "Strategies for Assessing and Teaching Students with Visual and Multiple Disabilities",
+        "channel": "Perkins School for the Blind",
+        "youtubeId": "X34jC73JihY",
+        "summary": "Görme ve çoklu yetersizliği olan öğrencilerde değerlendirme ve öğretim stratejileri."
+      }
+    ]
+  },
+  "oyunlarSayfasi": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Oynayarak Anla",
+      "lead": "Her oyun çoklu yetersizliğin farklı bir yönünü konu alıyor."
+    }
+  },
+  "hakkimizda": {
+    "hero": {
+      "eyebrow": "",
+      "title": "Hakkımızda",
+      "lead": "Bu site, Necmettin Erbakan Üniversitesi Özel Eğitim ve Kaynaştırma dersi kapsamında poster materyali olarak hazırlanmıştır. İçerikteki bilgiler farklı makalelerden derlenmiştir; hata veya eksik görürseniz iletişim adresimden bana ulaşabilirsiniz."
+    },
+    "ekipKicker": "",
+    "ekipBaslik": "Grup 8",
+    "ekip": [
+      "Berat Mercan",
+      "Semih Bayoğlu",
+      "Zelluh Ölgün",
+      "Fahrettin Serin"
+    ]
+  },
+  "oyunVerileri": {
+    "okulKosusu": {
+      "sorular": [
+        {
+          "soru": "Çoklu yetersizlik nedir?",
+          "siklar": [
+            "Birden fazla yetersizliğin aynı bireyde eş zamanlı görülmesi",
+            "Tek bir yetersizliğin çok ağır olması",
+            "Bir sınıfta birden fazla öğrencinin yetersizliği olması",
+            "Yetersizliğin yıllar içinde değişmesi"
+          ],
+          "dogru": 0,
+          "aciklama": "Yetersizlikler aynı kişide, aynı anda görülür."
+        },
+        {
+          "soru": "IDEA'ya göre hangisi “çoklu yetersizlik” kategorisine girmez?",
+          "siklar": [
+            "Zihinsel + bedensel yetersizlik",
+            "Görme-işitme yetersizliği",
+            "Zihinsel + görme yetersizliği",
+            "Zihinsel + işitme yetersizliği"
+          ],
+          "dogru": 1,
+          "aciklama": "Görme-işitme yetersizliği IDEA'da ayrı bir kategoridir."
+        },
+        {
+          "soru": "Çoklu yetersizlikte asıl belirleyici olan nedir?",
+          "siklar": [
+            "Yetersizliklerin sayısı",
+            "Birleşik etkinin doğurduğu yeni ihtiyaçlar",
+            "Tanının konduğu yaş",
+            "Ailenin gelir düzeyi"
+          ],
+          "dogru": 1,
+          "aciklama": "Etkiler toplanmaz, etkileşir; ortaya yeni ihtiyaçlar çıkar."
+        },
+        {
+          "soru": "AAC ne anlama gelir?",
+          "siklar": [
+            "Alternatif ve destekleyici iletişim",
+            "Ağır ve çoklu yetersizlik",
+            "Aile ağı merkezi",
+            "Aktif algı çalışması"
+          ],
+          "dogru": 0,
+          "aciklama": "Konuşmayı destekleyen ya da yerine geçen iletişim yollarıdır."
+        },
+        {
+          "soru": "BEP'in açılımı nedir?",
+          "siklar": [
+            "Birleşik eğitim planı",
+            "Bireyselleştirilmiş eğitim programı",
+            "Bireysel engel puanı",
+            "Bölgesel eğitim projesi"
+          ],
+          "dogru": 1,
+          "aciklama": "BEP, öğrencinin ihtiyacına göre hazırlanan kişiye özel programdır."
+        },
+        {
+          "soru": "Türkiye'de eğitsel tanılama ve yerleştirmeyi hangi kurum yapar?",
+          "siklar": [
+            "Belediye",
+            "Halk eğitim merkezi",
+            "Rehberlik ve Araştırma Merkezi (RAM)",
+            "Aile sağlığı merkezi"
+          ],
+          "dogru": 2,
+          "aciklama": "Eğitsel değerlendirme ve yönlendirme RAM tarafından yapılır."
+        },
+        {
+          "soru": "“Switch” nedir?",
+          "siklar": [
+            "Tek bir düğmeyle cihaz kullanmayı sağlayan araç",
+            "Bir oyun konsolu",
+            "Sınıf değiştirme yöntemi",
+            "Bir ölçme testi"
+          ],
+          "dogru": 0,
+          "aciklama": "Hareketi sınırlı öğrenciler switch ile bilgisayar ya da AAC cihazı kullanabilir."
+        },
+        {
+          "soru": "İşitme yetersizliği olan çocuklarda ek yetersizlik görülme oranı yaklaşık kaçtır?",
+          "siklar": [
+            "%1–2",
+            "%5",
+            "%20–40",
+            "%90"
+          ],
+          "dogru": 2,
+          "aciklama": "Bu çocukların önemli bir kısmında ek bir yetersizlik de vardır."
+        },
+        {
+          "soru": "Nesne ipuçları (gerçek nesnelerle iletişim) en çok kime yardımcı olur?",
+          "siklar": [
+            "Görme ve işitme yetersizliği birlikte olanlara",
+            "Yalnızca okuma yazma bilenlere",
+            "Üstün yetenekli öğrencilere",
+            "Yalnızca yetişkinlere"
+          ],
+          "dogru": 0,
+          "aciklama": "Dokunarak tanınan nesneler, sırada ne olacağını anlatır."
+        },
+        {
+          "soru": "Çoklu yetersizliği olan bir öğrenciye en iyi kim destek olur?",
+          "siklar": [
+            "Tek bir uzman",
+            "Yalnızca aile",
+            "Yalnızca sınıf öğretmeni",
+            "Aileyle birlikte çalışan çok disiplinli ekip"
+          ],
+          "dogru": 3,
+          "aciklama": "Öğretmen, terapistler, sağlık ekibi ve aile birlikte çalışmalıdır."
+        },
+        {
+          "soru": "Görev analizi nedir?",
+          "siklar": [
+            "Bir beceriyi küçük, öğretilebilir adımlara bölmek",
+            "Öğrenciyi sınamak için yapılan test",
+            "Ödev listesi",
+            "Öğretmenin performans değerlendirmesi"
+          ],
+          "dogru": 0,
+          "aciklama": "Örneğin el yıkama 8–10 küçük adıma bölünerek öğretilir."
+        },
+        {
+          "soru": "Problem davranış çoğu zaman neyin işareti olabilir?",
+          "siklar": [
+            "Tembelliğin",
+            "Bir şey anlatma çabasının",
+            "Kötü niyetin",
+            "Şımarıklığın"
+          ],
+          "dogru": 1,
+          "aciklama": "İletişim yolu kısıtlı olan çocuk ihtiyacını davranışla anlatabilir."
+        },
+        {
+          "soru": "Serebral palsi en çok hangi alanı etkiler?",
+          "siklar": [
+            "Yalnızca görmeyi",
+            "Hareket ve kas kontrolünü",
+            "Yalnızca işitmeyi",
+            "Yalnızca okuma becerisini"
+          ],
+          "dogru": 1,
+          "aciklama": "Serebral palsi hareket ve duruşu etkiler; başka yetersizlikler eşlik edebilir."
+        },
+        {
+          "soru": "2018 Özel Eğitim Hizmetleri Yönetmeliği'nde “birden fazla yetersizliği olan birey” için ayrı bir tanım var mı?",
+          "siklar": [
+            "Evet, Madde 4'te",
+            "Hayır, ayrı bir tanım yok",
+            "Evet, ek listede",
+            "Evet, Madde 1'de"
+          ],
+          "dogru": 1,
+          "aciklama": "Konu yalnızca Madde 13'te eğitim ortamı açısından ele alınır."
+        },
+        {
+          "soru": "Çoklu yetersizliği olan öğrencilerde öğretimin odağında genellikle ne olur?",
+          "siklar": [
+            "Ezber",
+            "Yalnızca akademik sınavlar",
+            "Günlük yaşamda işe yarayan beceriler",
+            "Yalnızca sanat etkinlikleri"
+          ],
+          "dogru": 2,
+          "aciklama": "İşlevsel beceriler öğrencinin bağımsızlığını artırır."
+        }
+      ]
+    },
+    "mitAvcisi": {
+      "mitler": [
+        {
+          "metin": "Çoklu yetersizliği olan çocuk öğrenemez.",
+          "aciklama": "Uygun destekle her çocuk öğrenir; hız ve yol farklı olabilir."
+        },
+        {
+          "metin": "Konuşamayan çocuğun söyleyecek bir şeyi yoktur.",
+          "aciklama": "AAC, işaret ve nesnelerle iletişim kurulabilir."
+        },
+        {
+          "metin": "Bu çocuklar yalnızca evde eğitim almalı.",
+          "aciklama": "Öncelik en az kısıtlayıcı ortamdır; okul ve kaynaştırma mümkündür."
+        },
+        {
+          "metin": "İki yetersizlik = iki kat zorluk, o kadar.",
+          "aciklama": "Etkiler toplanmaz, etkileşir; yeni ihtiyaçlar doğar."
+        },
+        {
+          "metin": "Problem davranış sadece yaramazlıktır.",
+          "aciklama": "Davranış çoğu zaman bir ihtiyacı anlatma yoludur."
+        },
+        {
+          "metin": "Görmeyen çocuğa yalnızca sesli anlatım yeter.",
+          "aciklama": "İşitme de etkilenmişse dokunsal yollar gerekir."
+        },
+        {
+          "metin": "Aileler süreçte yalnızca izleyicidir.",
+          "aciklama": "Aile, ekibin en önemli üyesidir."
+        },
+        {
+          "metin": "Tanı konduktan sonra yapılacak bir şey kalmaz.",
+          "aciklama": "Erken müdahale ve sürekli destek büyük fark yaratır."
+        },
+        {
+          "metin": "Bu çocuklar arkadaşlık kuramaz.",
+          "aciklama": "Doğru ortam ve destekle sosyal ilişkiler kurulur."
+        },
+        {
+          "metin": "Bir uzman her şeyi tek başına çözer.",
+          "aciklama": "Çok disiplinli ekip çalışması gerekir."
+        }
+      ],
+      "gercekler": [
+        {
+          "metin": "AAC, konuşmayı engellemez; destekler.",
+          "aciklama": "Araştırmalar AAC'nin konuşmayı geriletmediğini gösterir."
+        },
+        {
+          "metin": "Her çocuğun ihtiyaçları farklıdır.",
+          "aciklama": "Aynı tanı, aynı ihtiyaç demek değildir."
+        },
+        {
+          "metin": "Erken müdahale büyük fark yaratır.",
+          "aciklama": "İlk yıllar gelişim için kritik dönemdir."
+        },
+        {
+          "metin": "Davranış bir iletişim biçimi olabilir.",
+          "aciklama": "Davranışın işlevini anlamak gerekir."
+        },
+        {
+          "metin": "Aile, eğitim ekibinin bir parçasıdır.",
+          "aciklama": "Aile çocuğu en iyi tanıyan kişidir."
+        },
+        {
+          "metin": "Dokunsal ipuçları öğrenmeyi kolaylaştırır.",
+          "aciklama": "Özellikle görme-işitme yetersizliğinde temel bir yoldur."
+        },
+        {
+          "metin": "Görev analizi beceriyi küçük adımlara böler.",
+          "aciklama": "Karmaşık beceriler adım adım öğretilir."
+        },
+        {
+          "metin": "Rutinler güven ve öngörülebilirlik sağlar.",
+          "aciklama": "Ne olacağını bilmek kaygıyı azaltır."
+        },
+        {
+          "metin": "Kaynaştırma tüm öğrencilere yarar sağlar.",
+          "aciklama": "Akranlar da empati ve iş birliği öğrenir."
+        },
+        {
+          "metin": "Yardımcı teknoloji bağımsızlığı artırır.",
+          "aciklama": "Switch, tablet, uyarlanmış araçlar katılımı açar."
+        }
+      ]
+    },
+    "destekYilani": {
+      "ogrenciler": [
+        {
+          "ad": "Ali",
+          "ihtiyac": "Serebral palsi + az görme",
+          "dogru": [
+            "Büyük puntolu kitap",
+            "Kalın saplı kalem",
+            "Eğimli okuma sehpası",
+            "Geniş sıra arası",
+            "Yüksek kontrastlı kâğıt"
+          ],
+          "yanlis": [
+            "İşitme cihazı",
+            "Küçük puntolu test",
+            "Üst kattaki sınıf",
+            "Parlayan beyaz tahta",
+            "İşaret dili kartları"
+          ]
+        },
+        {
+          "ad": "Elif",
+          "ihtiyac": "İşitme + zihinsel yetersizlik",
+          "dogru": [
+            "FM sistemi",
+            "Resimli ders programı",
+            "Kısa ve net yönerge",
+            "Öğretmene yakın sıra",
+            "Resimli kelime kartı"
+          ],
+          "yanlis": [
+            "Braille alfabe",
+            "Yalnız sesli anlatım",
+            "Uzun yazılı yönerge",
+            "Arka sırada oturma",
+            "Gürültülü sınıf"
+          ]
+        },
+        {
+          "ad": "Can",
+          "ihtiyac": "Otizm + zihinsel yetersizlik",
+          "dogru": [
+            "Görsel günlük program",
+            "Sessiz mola köşesi",
+            "Önceden haber verme",
+            "Sosyal öykü",
+            "Adım adım görev"
+          ],
+          "yanlis": [
+            "Habersiz program değişimi",
+            "Kalabalık gürültülü masa",
+            "Soyut, uzun açıklama",
+            "Sık sık yer değiştirme",
+            "Ani yüksek sesli zil"
+          ]
+        },
+        {
+          "ad": "Zeynep",
+          "ihtiyac": "Görme + işitme yetersizliği",
+          "dogru": [
+            "Dokunsal nesne ipucu",
+            "Elle (dokunsal) işaret",
+            "Hep aynı iletişim eşi",
+            "Dokunsal günlük program",
+            "Kabartma etiketler"
+          ],
+          "yanlis": [
+            "Tahtaya yazılı not",
+            "Sesli kitap",
+            "Uzaktan işaret dili",
+            "Renkli resim kartı",
+            "Sözlü yönerge"
+          ]
+        },
+        {
+          "ad": "Mert",
+          "ihtiyac": "Bedensel yetersizlik + konuşamıyor",
+          "dogru": [
+            "AAC tableti",
+            "Tek düğmeli switch",
+            "Evet / hayır kartları",
+            "Uyarlanmış oturma",
+            "Göz bakışı panosu"
+          ],
+          "yanlis": [
+            "Sözlü cevap zorunluluğu",
+            "Hızlı el yazısı sınavı",
+            "Merdivenli laboratuvar",
+            "Sesli okuma sırası",
+            "Küçük tuşlu klavye"
+          ]
+        }
+      ]
+    },
+    "engeliKir": {
+      "bolumler": [
+        {
+          "ad": "Bölüm 1 · Fiziksel ortam",
+          "aciklama": "Okul binasındaki fiziksel engelleri kır.",
+          "engeller": [
+            {
+              "engel": "Basamaklı giriş",
+              "cozum": "Girişe rampa yapıldı"
+            },
+            {
+              "engel": "Dar kapı",
+              "cozum": "Kapı genişletildi"
+            },
+            {
+              "engel": "Yüksek lavabo",
+              "cozum": "Lavabo alçaltıldı"
+            },
+            {
+              "engel": "Asansör yok",
+              "cozum": "Asansör eklendi"
+            },
+            {
+              "engel": "Kaygan zemin",
+              "cozum": "Zemin kaymaz yapıldı"
+            }
+          ]
+        },
+        {
+          "ad": "Bölüm 2 · İletişim ve materyal",
+          "aciklama": "Öğrenmeyi zorlaştıran iletişim engellerini kır.",
+          "engeller": [
+            {
+              "engel": "Küçük punto",
+              "cozum": "Büyük puntolu materyal"
+            },
+            {
+              "engel": "Yalnız sözel ders",
+              "cozum": "Görsel destekli anlatım"
+            },
+            {
+              "engel": "Gürültülü sınıf",
+              "cozum": "Sessiz köşe ve FM sistemi"
+            },
+            {
+              "engel": "İletişim aracı yok",
+              "cozum": "AAC panosu verildi"
+            },
+            {
+              "engel": "Karışık pano",
+              "cozum": "Sade, düzenli pano"
+            }
+          ]
+        },
+        {
+          "ad": "Bölüm 3 · Tutum ve sistem",
+          "aciklama": "En sert engeller: önyargılar ve eksik hizmetler.",
+          "engeller": [
+            {
+              "engel": "Önyargı",
+              "cozum": "Farkındalık eğitimi"
+            },
+            {
+              "engel": "Ekip yok",
+              "cozum": "Çok disiplinli ekip kuruldu"
+            },
+            {
+              "engel": "Aile dışarıda",
+              "cozum": "Aile ile iş birliği"
+            },
+            {
+              "engel": "Plan yok",
+              "cozum": "BEP hazırlandı"
+            },
+            {
+              "engel": "Dışlanma",
+              "cozum": "Ortak etkinlikler"
+            }
+          ]
+        }
+      ]
+    },
+    "birlesikEtki": {
+      "kartlar": {
+        "zihinsel": {
+          "ad": "Zihinsel",
+          "renk": "#6d84e3",
+          "tekBasina": "Somut materyal, bol tekrar, küçük adımlar"
+        },
+        "gorme": {
+          "ad": "Görme",
+          "renk": "#2b8a6c",
+          "tekBasina": "Braille, kabartma materyal, büyütme"
+        },
+        "isitme": {
+          "ad": "İşitme",
+          "renk": "#d9a531",
+          "tekBasina": "İşaret dili, dudak okuma, görsel ipucu"
+        },
+        "bedensel": {
+          "ad": "Bedensel",
+          "renk": "#e0566a",
+          "tekBasina": "Erişilebilir ortam, uyarlanmış araçlar"
+        },
+        "osb": {
+          "ad": "Otizm",
+          "renk": "#8b74d6",
+          "tekBasina": "Görsel program, düzenli ve öngörülebilir ortam"
+        },
+        "saglik": {
+          "ad": "Sağlık",
+          "renk": "#4a5486",
+          "tekBasina": "Sağlık planı, ilaç ve nöbet takibi"
+        }
+      },
+      "senaryolar": {
+        "gorme+zihinsel": {
+          "cocuk": "Ayşe",
+          "an": "Pazartesi sabahı, okuma saati",
+          "sahne": "Öğretmen Ayşe'nin önüne Braille alfabesi koyuyor. Ayşe parmaklarını noktaların üzerinde gezdiriyor ama haftalardır hiçbir harfi ayırt edemiyor.",
+          "neden": "Braille, soyut sembollerden oluşan bir sistem. Görmeyen bir çocuk için harika ama zihinsel yetersizliği de olan Ayşe için fazla soyut.",
+          "cozum": "Masaya gerçek bir kaşık konuyor: “Kaşık = yemek zamanı.” Ayşe nesneye dokunarak ne olacağını anlıyor ve gülümsüyor."
+        },
+        "isitme+zihinsel": {
+          "cocuk": "Emre",
+          "an": "Salı, matematik dersi",
+          "sahne": "Tercüman hızlıca işaret diliyle anlatıyor. Emre ellere bakıyor ama işaretlerin çoğunu tanımıyor; sıkılıp pencereye dönüyor.",
+          "neden": "İşaret dili de bir dil: kelime dağarcığı ve dilbilgisi ister. Emre'nin öğrenme hızı bu dili de yavaş öğrenmesine yol açıyor.",
+          "cozum": "Sınıf yalnızca 20 temel işaret ve resimli kartlarla anlaşmaya başlıyor. Herkes aynı işaretleri kullanıyor; Emre derse katılıyor."
+        },
+        "bedensel+zihinsel": {
+          "cocuk": "Deniz",
+          "an": "Çarşamba, sayma etkinliği",
+          "sahne": "Arkadaşları boncukları ipe dizerek sayıyor. Deniz'in elleri boncuğu tutmaya izin vermiyor; boncuklar yere dökülüyor.",
+          "neden": "Zihinsel yetersizlikte “yaparak öğrenme” önerilir ama Deniz'in bedensel yetersizliği bu somut materyali kullanmasını engelliyor.",
+          "cozum": "İri, tutma yeri olan sayma blokları ve büyük bir tuşla (switch) çalışan sayma oyunu getiriliyor. Deniz tuşa basarak sayıyor."
+        },
+        "osb+zihinsel": {
+          "cocuk": "Kerem",
+          "an": "Perşembe, beden eğitimi saati değişti",
+          "sahne": "Ders son anda değişince Kerem ağlamaya ve kendine vurmaya başlıyor. Öğretmen sözlü olarak açıklıyor ama Kerem sakinleşmiyor.",
+          "neden": "Otizm değişikliği zorlaştırıyor, zihinsel yetersizlik de sözlü açıklamayı anlamayı. İkisi birlikte uzun cümleleri işe yaramaz kılıyor.",
+          "cozum": "Görsel programdaki “spor salonu” resmi kaldırılıp yerine “bahçe” resmi konuyor; değişiklik önceden gösteriliyor. Kerem kartı alıp kapıya yürüyor."
+        },
+        "saglik+zihinsel": {
+          "cocuk": "Melis",
+          "an": "Bütün bir dönem",
+          "sahne": "Melis bu ay iki kez hastaneye yattı. Döndüğünde sınıf yeni konudaydı; Melis yorgun, ilaçlar uykusunu getiriyor.",
+          "neden": "Zihinsel yetersizlik tekrar gerektiriyor ama sağlık sorunları bu tekrarları sık sık bölüyor.",
+          "cozum": "Kısa çalışma süreleri, hastanede de sürdürülebilen bir program ve öğretmen-aile-hastane arasında haftalık kısa mesajlaşma."
+        },
+        "gorme+isitme": {
+          "cocuk": "Zeynep",
+          "an": "Okulun ilk günü",
+          "sahne": "Öğretmen tahtaya resim asıyor, sonra sesli anlatıyor. Zeynep ikisini de algılayamıyor; kimin yanında olduğunu bile bilmiyor.",
+          "neden": "Dünyayı tanımanın iki ana yolu birlikte etkilenmiş. Ne görmeye ne de işitmeye dayalı bir destek tek başına işe yarıyor.",
+          "cozum": "Zeynep'e her gün aynı kişi eşlik ediyor; avucuna işaretler yapıyor, her etkinlik için dokunabileceği bir nesne veriyor."
+        },
+        "bedensel+gorme": {
+          "cocuk": "Ali",
+          "an": "Salı, okuma saati",
+          "sahne": "Ali'ye kabartma harfli kitap veriliyor. Ama Ali'nin parmakları noktaları hissedecek kadar ince hareket edemiyor.",
+          "neden": "Görme yetersizliğinde önerilen Braille ve dokunsal materyaller, bedensel yetersizliği olan Ali'nin yapamadığı ince el becerisi istiyor.",
+          "cozum": "Sesli kitap ve büyük tuşla açılıp kapanan bir okuyucu. Ali başını hafifçe tuşa değdirerek sayfayı çeviriyor."
+        },
+        "gorme+osb": {
+          "cocuk": "Yusuf",
+          "an": "Her sabah, güne başlarken",
+          "sahne": "Sınıftaki resimli günlük program Yusuf'a hiçbir şey söylemiyor; resimleri göremiyor. Sıradaki etkinliği bilmemek onu çok geriyor.",
+          "neden": "Otizmde en çok önerilen destek görsel program. Ama Yusuf görme yetersizliği yüzünden onu kullanamıyor.",
+          "cozum": "Nesne kutuları: Her etkinliğin bir nesnesi var (top = bahçe, kaşık = yemek). Yusuf sıradaki kutuya dokunuyor, rahatlıyor."
+        },
+        "gorme+saglik": {
+          "cocuk": "Ece",
+          "an": "Bir nöbetin ertesi günü",
+          "sahne": "Dün büyük harfleri rahatça seçen Ece bugün aynı sayfaya bakıp hiçbir şey göremiyor. Öğretmen şaşırıyor.",
+          "neden": "Beyin kaynaklı görme sorunları gün içinde değişebilir; nöbetler ve yorgunluk bunu artırır. Dünkü değerlendirme bugüne uymuyor.",
+          "cozum": "Öğretmen her sabah kısa bir gözlem yapıyor; Ece'nin yorgun olduğu günlerde daha sade, daha büyük ve az renkli materyal kullanılıyor."
+        },
+        "bedensel+isitme": {
+          "cocuk": "Burak",
+          "an": "Teneffüste arkadaşlarıyla",
+          "sahne": "Burak arkadaşına bir şey söylemek istiyor. İşaret dili biliyor ama kollarını istediği gibi hareket ettiremiyor; işaretler anlaşılmıyor.",
+          "neden": "İşitme yetersizliğinin en güçlü desteği işaret dili, ama işaret dili elleri ve kolları kullanmayı gerektiriyor.",
+          "cozum": "Tekerlekli sandalyesine takılı resimli iletişim panosu ve sesli konuşan bir tablet. Burak resme dokunuyor, tablet söylüyor."
+        },
+        "isitme+osb": {
+          "cocuk": "Selin",
+          "an": "Değerlendirme toplantısında",
+          "sahne": "Selin adı söylendiğinde dönmüyor, göz teması kurmuyor. Biri “duymuyor”, öteki “otizmden” diyor; ekip anlaşamıyor.",
+          "neden": "İkisi de iletişimi ve sosyal ilişkileri etkiler. Hangi güçlüğün hangisinden geldiğini ayırmak çok zor.",
+          "cozum": "İki alanı da bilen bir ekip, Selin'i farklı ortamlarda uzun süre gözlemliyor; görsel destekli iletişimle başlanıyor."
+        },
+        "isitme+saglik": {
+          "cocuk": "Mina",
+          "an": "Kış ayları",
+          "sahne": "Mina sık sık kulak enfeksiyonu geçiriyor. İşitme cihazını haftalarca takamıyor; sınıfta söylenenleri kaçırıyor.",
+          "neden": "İşitme cihazı işe yarıyor ama sağlık sorunları cihazın düzenli kullanımını engelliyor.",
+          "cozum": "Cihaz bakımı sağlık planına ekleniyor; cihazsız günlerde öğretmen yazılı ve görsel özet veriyor, aileyle her gün haberleşiliyor."
+        },
+        "bedensel+osb": {
+          "cocuk": "Can",
+          "an": "Etkinlik geçişlerinde",
+          "sahne": "Can'ın görsel programı duvarda asılı. Ama tekerlekli sandalyesiyle oraya ulaşıp kartı alamıyor; her geçişte huzursuzlanıyor.",
+          "neden": "Otizm için hazırlanan görsel program, bedensel yetersizlik yüzünden Can'ın erişebileceği yerde değil.",
+          "cozum": "Program Can'ın masasına sabitleniyor; kartları büyük tutmaçlı yapılıyor. Can sıradaki kartı kendisi çeviriyor."
+        },
+        "bedensel+saglik": {
+          "cocuk": "Elif",
+          "an": "Öğle yemeği",
+          "sahne": "Elif yemek yerken öksürüyor, nefesi daralıyor. Aynı gün kısa bir nöbet de geçiriyor; sınıf telaşa kapılıyor.",
+          "neden": "Serebral palsiye epilepsi, yutma ve solunum sorunları eşlik edebilir. Yalnızca erişilebilir sınıf yetmiyor.",
+          "cozum": "Yazılı bir nöbet planı, beslenme ve oturuş pozisyonu planı. Fizyoterapist ve okul hemşiresi öğretmenle birlikte çalışıyor."
+        },
+        "osb+saglik": {
+          "cocuk": "Ömer",
+          "an": "Matematik dersinin ortasında",
+          "sahne": "Ömer birden masaya vurmaya, bağırmaya başlıyor. “Yine yaramazlık yapıyor” deniyor. Sonra kulağında iltihap olduğu anlaşılıyor.",
+          "neden": "Ağrısını kelimelerle anlatamayan çocuk, onu davranışla anlatır. Sağlık sorunu otizm yüzünden “davranış sorunu” sanılıyor.",
+          "cozum": "Ekip her ani davranış değişikliğinde önce şunu soruyor: “Bir yeri ağrıyor olabilir mi?” Ömer'e ağrı kartları öğretiliyor."
+        }
+      },
+      "metinler": {
+        "sayfaAciklamasi": "İki ya da üç kart seç; kesişimde yaşayan bir çocuğun okuldaki bir anını oku.",
+        "kartBasligi": "1. Kartları seç (en fazla 3)",
+        "kartAltNotu": "Kartların altında, o yetersizlik tek başına olsaydı işe yarayacak destek yazıyor.",
+        "bosDiyagram": "Kart seçtikçe daireler burada kesişecek",
+        "sahneBasligi": "2. Kesişimde bir gün",
+        "hicKartYok": "İki ya da üç kart seç. Her kesişim için okuldan gerçekçi bir an göreceksin: tek başına işe yarayan destek neden yetmedi, sonunda ne işe yaradı?",
+        "tekKart": "{kart} tek başına olsaydı: {destek}. Şimdi ikinci bir kart ekle.",
+        "nedenBasligi": "Neden olmadı?",
+        "cozumBasligi": "Ne işe yaradı?",
+        "bastanBasla": "Baştan başla"
+      },
+      "ucluNot": "Üç kart seçtin: Artık üç ayrı çakışma ve ortada bir tane daha var. Gerçek hayatta çocuklar böyle: her birinin ihtiyacı başka. Bu yüzden tek bir uzman yetmez; aileyle birlikte çalışan bir ekip ve tamamen kişiye özel bir plan gerekir."
+    },
+    "onunYerinde": {
+      "ogrenciler": {
+        "ali": {
+          "ad": "Ali",
+          "durum": "Serebral palsi + az görme",
+          "mekan": "Okul bahçesi ve ana giriş",
+          "renk": "#6d84e3",
+          "tanitim": "Ali tekerlekli sandalye kullanıyor ve çevresini bulanık görüyor. Bugün sınıfına kendi başına ulaşmak istiyor.",
+          "kurallar": [
+            "Tekerlekli sandalyedesin: merdivenden ve dar kapıdan geçemezsin.",
+            "Görüşün bulanık; uzağı seçemezsin.",
+            "Rampayı bulmalısın."
+          ],
+          "cozumler": [
+            "Her kata rampa ya da asansör",
+            "En az 90 cm genişliğinde kapılar",
+            "Büyük ve yüksek kontrastlı yön tabelaları",
+            "Koridorlarda engelsiz geniş geçiş"
+          ]
+        },
+        "elif": {
+          "ad": "Elif",
+          "durum": "İşitme + zihinsel yetersizlik",
+          "mekan": "Koridor ve müzik odası",
+          "renk": "#d9a531",
+          "tanitim": "Elif duymuyor ve uzun sözlü açıklamaları anlamakta zorlanıyor. Okul hoparlöründen bir anons yapılıyor...",
+          "kurallar": [
+            "Anonsları duyamazsın; ekranda anlamsız işaretler görürsün.",
+            "Ne yapacağını anlamak için resimli panoyu bulmalısın.",
+            "Pano sana nereye gideceğini resimle gösterir."
+          ],
+          "cozumler": [
+            "Anonsların ekranda yazılı ve resimli gösterilmesi",
+            "Resimli yön panoları ve sınıf kapılarında semboller",
+            "Kısa, somut ve görsel yönergeler",
+            "Işıklı uyarı sistemleri (zil yerine ışık)"
+          ]
+        },
+        "can": {
+          "ad": "Can",
+          "durum": "Otizm + zihinsel yetersizlik",
+          "mekan": "Kantin ve alt koridor",
+          "renk": "#8b74d6",
+          "tanitim": "Can için gürültü ve kalabalık çok yorucu. Kaygı çubuğu dolarsa durup sakinleşmesi gerekiyor.",
+          "kurallar": [
+            "Yemekhane gürültülü; içinden geçmek kaygıyı hızla artırır.",
+            "Kalabalığa yaklaşmak da kaygıyı artırır.",
+            "Mavi sessiz köşede kaygın hızla azalır.",
+            "Kaygı çubuğu dolarsa bir süre hareket edemezsin."
+          ],
+          "cozumler": [
+            "Sınıfta ve okulda sessiz mola köşeleri",
+            "Kalabalık saatlerden önce sınıfa geçiş izni",
+            "Görsel günlük program ve önceden haber verme",
+            "Gürültü önleyici kulaklık"
+          ]
+        },
+        "zeynep": {
+          "ad": "Zeynep",
+          "durum": "Görme + işitme yetersizliği",
+          "mekan": "Okul bahçesi",
+          "renk": "#2b8a6c",
+          "tanitim": "Zeynep görmüyor ve duymuyor. Yolunu ayaklarının altındaki kabartmalı yolu hissederek buluyor.",
+          "kurallar": [
+            "Etrafını neredeyse hiç göremezsin; harita yok.",
+            "Kabartmalı sarı yolun üstündeyken 'hissediyorsun' göstergesi yanar.",
+            "Telefonda kabartmalı yolda titreşim hissedersin.",
+            "Yolu takip edersen sınıfa ulaşırsın."
+          ],
+          "cozumler": [
+            "Okulun her yerinde kesintisiz kabartmalı yol",
+            "Kapılarda ve köşelerde dokunsal işaretler",
+            "Hep aynı iletişim eşi (refakatçi)",
+            "Dokunsal günlük program ve nesne ipuçları"
+          ]
+        },
+        "mert": {
+          "ad": "Mert",
+          "durum": "Bedensel yetersizlik + konuşamıyor",
+          "mekan": "Kütüphane ve idare katı",
+          "renk": "#e0566a",
+          "tanitim": "Mert tekerlekli sandalye kullanıyor ve konuşamıyor. Sınıfın önündeki görevli ona bir soru soracak.",
+          "kurallar": [
+            "Merdivenden ve dar kapıdan geçemezsin.",
+            "Görevliye konuşarak cevap veremezsin; iletişim panonu kullanmalısın.",
+            "Yanlış sembol seçersen anlaşılmazsın ve zaman kaybedersin."
+          ],
+          "cozumler": [
+            "Herkesin tanıdığı bir iletişim panosu ya da AAC cihazı",
+            "Personelin AAC kullanımı konusunda eğitilmesi",
+            "Rampa, asansör ve geniş kapılar",
+            "Soruları evet/hayır ile cevaplanabilecek şekilde sorma"
+          ]
+        }
+      },
+      "engeller": {
+        "merdiven": "Merdiven! Tekerlekli sandalyeyle çıkamazsın. Rampayı bulman gerekiyor.",
+        "darKapi": "Kapı çok dar; tekerlekli sandalye sığmıyor. Başka bir yol bul.",
+        "gurultu": "Yemekhane çok gürültülü. Kaygın hızla artıyor!",
+        "kalabalik": "Çok kalabalık... Kaygın artıyor.",
+        "kaygiDoldu": "Çok bunaldın. Biraz durup sakinleşmen gerekiyor...",
+        "sessizKose": "Sessiz köşe. Burada sakinleşiyorsun.",
+        "anons": "Anons: ~~ ~~~~ ~ ~~~~~ ~~ ~~~ (Ne söylendiğini anlayamadın.)",
+        "anonsHerkes": "Anons: Herkes sınıfına geçsin.",
+        "anonsSesli": "Sevgili öğrenciler, ders başlamak üzere. Herkes sınıfına geçsin.",
+        "sinifBos": "Sınıf boş. Herkes nereye gitti? Ne olduğunu anlamak için panoya bak.",
+        "duyamiyorsun": "Duyamıyorsun",
+        "pano": "Pano: Bugünkü dersin müzik odasında. Nota sembollü kapıyı bul.",
+        "gorevliSoru": "Görevli: “Nereye gidiyorsun?”",
+        "gorevliAnladi": "Görevli anladı ve kapıyı açtı.",
+        "gorevliAnlamadi": "Görevli seni anlamadı. Tekrar dene.",
+        "gorevliKonusan": "Görevliye “Sınıfa gidiyorum” dedin.",
+        "islakZemin": "Islak zemin! Yavaşladın.",
+        "kabartma": "Kabartmalı yolu hissediyorsun"
+      },
+      "iletisimPanosu": [
+        {
+          "simge": "🏫",
+          "ad": "Sınıf",
+          "dogru": true
+        },
+        {
+          "simge": "🚻",
+          "ad": "Tuvalet"
+        },
+        {
+          "simge": "🍽️",
+          "ad": "Yemek"
+        },
+        {
+          "simge": "🏠",
+          "ad": "Eve"
+        },
+        {
+          "simge": "⚽",
+          "ad": "Oyun"
+        },
+        {
+          "simge": "💧",
+          "ad": "Su"
+        }
+      ],
+      "genel": {
+        "baslik": "Onun Yerinde",
+        "altBaslik": "5 öğrenci · 1 okul · bambaşka 5 yol",
+        "aciklama": "Bir öğrenci seç ve onun gözünden okul girişinden sınıfına ulaşmaya çalış. Her öğrencinin önündeki engeller farklı.",
+        "kontrolPc": "W / ↑ ileri · S / ↓ geri · A D / ← → dön",
+        "kontrolMobil": "Sol çubukla yürü ve dön",
+        "sesIpucu": "Sesini aç: okul zili, anons ve kalabalığın uğultusu duyulacak.",
+        "sessiz": "Bu öğrenci okulun seslerini duymuyor; sen de duymayacaksın.",
+        "hedefSinif": "Hedef: Yeşil ışıklı sınıf kapısına ulaş.",
+        "hedefBilinmiyor": "Hedef: Ne yapacağını öğrenmek için resimli panoyu bul.",
+        "hedefMuzik": "Hedef: Nota sembollü müzik odasına ulaş.",
+        "bitti": "Sınıfına ulaştın!",
+        "sure": "Süre",
+        "karsilasilan": "Karşılaştığın engeller",
+        "neKaldirir": "Bu engelleri ne kaldırırdı?",
+        "hicEngelYok": "Bu sefer hiçbir engele takılmadın. Peki bu yol ona hep açık mı?",
+        "baskaOgrenci": "Başka bir öğrenciyi dene",
+        "tekrar": "Tekrar oyna"
+      }
+    }
+  }
+}

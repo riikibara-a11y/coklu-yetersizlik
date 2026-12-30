@@ -58,7 +58,7 @@ export function AilelerView() {
                   </li>
                 ))}
               </ol>
-              <p className="mt-3 text-sm text-muted">{c.isbirligi.altNot}</p>
+              {c.isbirligi.altNot.trim() && <p className="mt-3 text-sm text-muted">{c.isbirligi.altNot}</p>}
             </Reveal>
           </section>
 
@@ -85,7 +85,7 @@ export function AilelerView() {
                 <Reveal as="li" key={`${x.tema}-${i}`} delay={(i % 2) * 0.06} className="card flex flex-col p-6">
                   <p className="text-sm font-semibold text-brand">{x.tema}</p>
                   <blockquote className="mt-3 font-display text-xl leading-snug text-heading">“{x.soz}”</blockquote>
-                  <p className="mt-3 leading-relaxed text-muted">{x.ozet}</p>
+                  {x.ozet.trim() && <p className="mt-3 leading-relaxed text-muted">{x.ozet}</p>}
                 </Reveal>
               ))}
             </ul>
