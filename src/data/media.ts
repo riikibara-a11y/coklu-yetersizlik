@@ -36,13 +36,13 @@ export type Film = {
 
 export const films: Film[] = [
   {
-    title: "Out of My Mind",
-    year: 2024,
+    title: "The Unbreakable Boy",
+    year: 2025,
     country: "ABD",
     summary:
-      "Altıncı sınıftaki Melody serebral palsilidir, konuşamaz ve tekerlekli sandalye kullanır. Zekâsı keskindir ama okulda kimse bunu görmez; ta ki bir iletişim cihazıyla kendini ifade etmeye başlayana dek. Başrol oyuncusu da serebral palsili.",
+      "Austin hem otizmli hem de cam kemik hastasıdır; kemikleri kolayca kırılır ama neşesi eksilmez. Film, onu ve ailesini babası Scott’ın gözünden anlatır. LeRette ailesinin gerçek hikâyesine dayanır.",
     kaynaklar: [
-      { ad: "Fragman", src: "https://www.youtube.com/watch?v=AvVxyoQQzFs" },
+      { ad: "Fragman", src: "https://www.youtube.com/watch?v=pGbLX3__m60" },
       { ad: "Kaynak 2", src: "" },
       { ad: "Kaynak 3", src: "" },
     ],
@@ -60,14 +60,13 @@ export const films: Film[] = [
     ],
   },
   {
-    title: "Marie’nin Hikâyesi",
-    original: "Marie Heurtin",
-    year: 2014,
-    country: "Fransa",
+    title: "Black",
+    year: 2005,
+    country: "Hindistan",
     summary:
-      "19. yüzyıl Fransası’nda görme ve işitme yetersizliği olan Marie, bir rahibenin sabırlı çabasıyla dokunsal işaretlerle iletişim kurmayı öğrenir. Gerçek bir hikâyeye dayanır.",
+      "Görme ve işitme yetersizliği olan Michelle, dünyayla iletişim kurmayı öğretmeni Debraj’dan öğrenir. Yıllar sonra Debraj Alzheimer’a yakalanınca bu kez Michelle ona destek olur. Başrollerde Rani Mukerji ve Amitabh Bachchan.",
     kaynaklar: [
-      { ad: "Fragman", src: "https://www.youtube.com/watch?v=Ci0ijeiTOxA" },
+      { ad: "Fragman", src: "https://www.youtube.com/watch?v=1lBPzx52YfY" },
       { ad: "Kaynak 2", src: "" },
       { ad: "Kaynak 3", src: "" },
     ],

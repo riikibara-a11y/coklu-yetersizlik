@@ -1,6 +1,5 @@
 "use client";
 
-import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useSiteContent } from "./ContentProvider";
 import { EmailCopy } from "./EmailCopy";
@@ -64,14 +63,8 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-wrap items-center justify-center gap-4 py-5 text-center text-sm sm:justify-between">
+        <div className="container-page flex flex-wrap items-center justify-center gap-4 py-5 text-center text-sm">
           <EmailCopy email={g.iletisimEposta} />
-          <Link
-            href="/yonetim"
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-blue-200/60 transition hover:bg-white/10 hover:text-white"
-          >
-            <Lock className="size-3.5" aria-hidden /> Yönetim Paneli
-          </Link>
         </div>
       </div>
     </footer>

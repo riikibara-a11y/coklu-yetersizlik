@@ -654,6 +654,12 @@ const rawDefaultContent = {
 
 export type SiteContent = typeof rawDefaultContent;
 
+/** Listeden çıkarılan film → yerine geçen film. Firebase'deki eski kayıt bu filmleri geri getirmesin diye. */
+const RETIRED_FILMS: Record<string, string> = {
+  "Out of My Mind": "The Unbreakable Boy",
+  "Marie’nin Hikâyesi": "Black",
+};
+
 /** Değişmez fabrika varsayılanları (sıfırlama işlemleri için referans). */
 export const defaultSiteContent: SiteContent = mergeSiteContent(
   clone(rawDefaultContent),
@@ -686,7 +692,18 @@ export function mergeSiteContent(base: SiteContent, incoming: unknown): SiteCont
       out[key] = iVal;
     }
   }
-  return out as unknown as SiteContent;
+  const merged = out as unknown as SiteContent;
+  merged.medya.filmler = replaceRetiredFilms(merged.medya.filmler);
+  return merged;
+}
+
+function replaceRetiredFilms(list: Film[]): Film[] {
+  return list.flatMap((film) => {
+    const nextTitle = RETIRED_FILMS[film.title];
+    if (!nextTitle) return [film];
+    const next = films.find((f) => f.title === nextTitle);
+    return next && !list.some((f) => f.title === nextTitle) ? [clone(next)] : [];
+  });
 }
 
 function mergePlainObject(base: Record<string, unknown>, inc: Record<string, unknown>): Record<string, unknown> {
