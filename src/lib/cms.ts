@@ -6,7 +6,7 @@ import {
 } from "@/data/site-content";
 import { firebaseEnabled, getDb } from "./firebase";
 
-export const CMS_LOCAL_CACHE_KEY = "cy-cms-content-v1";
+export const CMS_LOCAL_CACHE_KEY = "cy-cms-content-v2";
 export const CMS_SESSION_PW_KEY = "cy-cms-admin-pw";
 export const DEFAULT_ADMIN_SHA256 = "c1e7aff5f2111d208e530892038cad998bf982a523dc9411b6d5d5fc5f542933";
 

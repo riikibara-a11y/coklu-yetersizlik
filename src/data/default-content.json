@@ -1530,19 +1530,19 @@
     "mitAvcisi": {
       "mitler": [
         {
-          "metin": "Çoklu yetersizliği olan çocuk öğrenemez.",
+          "metin": "Çoklu yetersizliği olan çocuklar öğrenemez.",
           "aciklama": "Uygun destekle her çocuk öğrenir; hız ve yol farklı olabilir."
         },
         {
-          "metin": "Konuşamayan çocuğun söyleyecek bir şeyi yoktur.",
+          "metin": "Konuşamayan çocuğun kendini ifade etme şansı yoktur.",
           "aciklama": "AAC, işaret ve nesnelerle iletişim kurulabilir."
         },
         {
-          "metin": "Bu çocuklar yalnızca evde eğitim almalı.",
+          "metin": "Çoklu yetersizliği olanlar yalnızca evde eğitim almalı.",
           "aciklama": "Öncelik en az kısıtlayıcı ortamdır; okul ve kaynaştırma mümkündür."
         },
         {
-          "metin": "İki yetersizlik = iki kat zorluk, o kadar.",
+          "metin": "İki yetersizlik = iki kat zorluk",
           "aciklama": "Etkiler toplanmaz, etkileşir; yeni ihtiyaçlar doğar."
         },
         {

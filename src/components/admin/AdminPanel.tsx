@@ -40,6 +40,7 @@ import {
   buildFirestoreRulesText,
   CMS_SESSION_PW_KEY,
   DEFAULT_ADMIN_SHA256,
+  fetchRemoteSiteContent,
   sha256Hex,
 } from "@/lib/cms";
 import { getDb } from "@/lib/firebase";
@@ -177,6 +178,48 @@ function resetSlice(curr: SiteContent, tab: TabId): SiteContent {
   }
 }
 
+function applyTabSlice(target: SiteContent, source: SiteContent, tab: TabId): SiteContent {
+  switch (tab) {
+    case "genel":
+      return { ...target, genel: source.genel };
+    case "anaSayfa":
+      return { ...target, anaSayfa: source.anaSayfa };
+    case "tanimlar":
+      return { ...target, tanimlar: source.tanimlar };
+    case "sozluk":
+      return { ...target, sozluk: source.sozluk };
+    case "anlamak":
+      return { ...target, anlamak: source.anlamak };
+    case "egitim":
+      return { ...target, egitim: source.egitim };
+    case "aileler":
+      return { ...target, aileler: source.aileler };
+    case "turkiye":
+      return { ...target, turkiye: source.turkiye };
+    case "medya":
+      return { ...target, medya: source.medya };
+    case "oyunlarHakkimizda":
+      return {
+        ...target,
+        oyunlarSayfasi: source.oyunlarSayfasi,
+        oyunListesi: source.oyunListesi,
+        hakkimizda: source.hakkimizda,
+      };
+    case "okulKosusu":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, okulKosusu: source.oyunVerileri.okulKosusu } };
+    case "mitAvcisi":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, mitAvcisi: source.oyunVerileri.mitAvcisi } };
+    case "destekYilani":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, destekYilani: source.oyunVerileri.destekYilani } };
+    case "engeliKir":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, engeliKir: source.oyunVerileri.engeliKir } };
+    case "birlesikEtki":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, birlesikEtki: source.oyunVerileri.birlesikEtki } };
+    case "onunYerinde":
+      return { ...target, oyunVerileri: { ...target.oyunVerileri, onunYerinde: source.oyunVerileri.onunYerinde } };
+  }
+}
+
 export function AdminPanel() {
   const { content, remoteStatus, lastUpdatedAt, saveContent, applyLocalPreview, refreshRemote } = useSiteContent();
   const [adminPw, setAdminPw] = useState<string | null>(null);
@@ -186,6 +229,7 @@ export function AdminPanel() {
 
   const [draft, setDraft] = useState<SiteContent>(() => JSON.parse(JSON.stringify(content)) as SiteContent);
   const [dirty, setDirty] = useState(false);
+  const [dirtyTabs, setDirtyTabs] = useState<Set<TabId>>(() => new Set());
   const [activeTab, setActiveTab] = useState<TabId>("anaSayfa");
   const [globalSearch, setGlobalSearch] = useState("");
   const [saving, setSaving] = useState(false);
@@ -193,12 +237,27 @@ export function AdminPanel() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Uzaktan veri ilk kez yüklendiğinde kullanıcı henüz düzenlemeye başlamadıysa taslağı güncelle
+  // Sunucudan gelen yeni içerikleri yalnızca kullanıcının dokunmadığı sekmelere uygula
   useEffect(() => {
-    if (!dirty) {
-      setDraft(JSON.parse(JSON.stringify(content)) as SiteContent);
-    }
-  }, [content, dirty]);
+    setDraft((prev) => {
+      const fresh = JSON.parse(JSON.stringify(content)) as SiteContent;
+      if (dirtyTabs.size === 0) return fresh;
+      let merged = fresh;
+      for (const tab of dirtyTabs) {
+        merged = applyTabSlice(merged, prev, tab);
+      }
+      return merged;
+    });
+  }, [content, dirtyTabs]);
+
+  // Sekmeye geri dönüldüğünde sunucudaki son durumu çek
+  useEffect(() => {
+    const onFocus = () => {
+      void refreshRemote();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [refreshRemote]);
 
   // Oturum şifresini hatırla
   useEffect(() => {
@@ -209,6 +268,11 @@ export function AdminPanel() {
   const updateDraft = (fn: (prev: SiteContent) => SiteContent) => {
     setDraft((prev) => fn(prev));
     setDirty(true);
+    setDirtyTabs((prev) => {
+      const next = new Set(prev);
+      next.add(activeTab);
+      return next;
+    });
     setToast(null);
   };
 
@@ -248,9 +312,22 @@ export function AdminPanel() {
   const handleSave = async () => {
     if (!adminPw || saving) return;
     setSaving(true);
-    const res = await saveContent(draft, adminPw);
+    let toSave = draft;
+    if (dirtyTabs.size > 0) {
+      const latest = await fetchRemoteSiteContent();
+      if (latest.content) {
+        let merged = latest.content;
+        for (const tab of dirtyTabs) {
+          merged = applyTabSlice(merged, draft, tab);
+        }
+        toSave = merged;
+        setDraft(merged);
+      }
+    }
+    const res = await saveContent(toSave, adminPw);
     setSaving(false);
     setDirty(false);
+    setDirtyTabs(new Set());
     setToast({
       tone: res.ok ? "ok" : "warn",
       text: res.message,
@@ -312,6 +389,7 @@ export function AdminPanel() {
         setDraft(merged);
         applyLocalPreview(merged);
         setDirty(true);
+        setDirtyTabs(new Set(TABS.map((t) => t.id)));
         setToast({ tone: "ok", text: "Yedek dosyası yüklendi. Yayınlamak için 'Kaydet ve Yayınla' düğmesine basın." });
       } catch {
         setToast({ tone: "warn", text: "Geçersiz JSON yedek dosyası." });
